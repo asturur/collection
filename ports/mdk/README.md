@@ -21,6 +21,12 @@ Arrows and Enter navigate the menus. Esc pauses. WASD moves, Space jumps,
 Shift runs, Ctrl fires and the right mouse button switches to the sniper scope.
 On a mapped controller use the left stick to move, the right stick to aim,
 A to select or jump, RT to shoot, LT for sniper and Start to pause.
+A and B refer to your MiSTer button assignments. In Options → Gamepad, all
+four face buttons can be bound. Start and Esc cancel the binding prompt.
+With one physical pad, MDK also checks Linux for L2, R2, L3 and R3. Analog
+triggers count as pressed past halfway. With several pads or no access to the
+device, MDK uses the normal MiSTer mapping. Map through R3 in the core OSD
+if needed. No controller configuration files are changed.
 
 ## Video
 

@@ -77,7 +77,7 @@ index 60e4cdb3845291c7f49ea9c273983e88f45e124c..0932cb71378b810e4550ab523c9a09fd
  #include "engine/platform/HeadLook.h"
  #include "engine/platform/Input.h"
 diff --git a/src/engine/platform/Input.cpp b/src/engine/platform/Input.cpp
-index 861bc9ac44c6a8eda70d02e31be6c2d0891de7f6..72dad1861303b3575f4a2da13bf596b2edab6461 100644
+index 861bc9ac44c6a8eda70d02e31be6c2d0891de7f6..b96050d982f245cc0cd469e85f88bdbfdbd91508 100644
 --- a/src/engine/platform/Input.cpp
 +++ b/src/engine/platform/Input.cpp
 @@ -4,7 +4,11 @@
@@ -92,8 +92,55 @@ index 861bc9ac44c6a8eda70d02e31be6c2d0891de7f6..72dad1861303b3575f4a2da13bf596b2
  
  #include "core/DotNet.h"
  #include "engine/platform/GamepadMap.h"
+@@ -207,6 +211,7 @@ namespace Mdk::Engine::Platform
+     void Input::Press(MenuKey key)
+     {
+         _menuPressed.insert(key);
++        _pausePressed |= key == MenuKey::Back;
+         _anyPressed = true;
+     }
+ 
+@@ -220,6 +225,7 @@ namespace Mdk::Engine::Platform
+     {
+         _pressed.clear();
+         _menuPressed.clear();
++        _pausePressed = false;
+         _rawPressed.clear();
+         _clicked.clear();
+         _pointerMoved = false;
+@@ -325,6 +331,8 @@ namespace Mdk::Engine::Platform
+ 
+     void Input::ResetPadBindings()
+     {
++        // A binding can change while its old button is held in the options menu.
++        _pad.clear();
+         _padKeys.Clear();
+         for (int i = 0; i < PadButtonCount; i++)
+         {
+@@ -475,6 +483,7 @@ namespace Mdk::Engine::Platform
+             if (state == State::Down)
+             {
+                 _menuPressed.insert(menuKey);
++                _pausePressed |= menuKey == MenuKey::Back && repeat == Repeat::No;
+                 _menuDown.insert(menuKey);
+             }
+             else
+@@ -672,6 +681,13 @@ namespace Mdk::Engine::Platform
+         else if (_padHeld.insert(button).second)
+         {
+             _lastPadControl = GamepadMap::Name(button);
++            _pausePressed |= button == PadButton::Start;
++        }
++
++        // Pass releases through so a button held on entry cannot stick.
++        if (_capturePadBinding && state == State::Down)
++        {
++            return;
+         }
+ 
+         Key key;
 diff --git a/src/engine/platform/Input.h b/src/engine/platform/Input.h
-index 7e463dd9c96a5bcfc7a6073428becc922789de21..8a6d9731ead563ed9538ee67c5028bb8c8681b52 100644
+index 7e463dd9c96a5bcfc7a6073428becc922789de21..52229cd8267166e07dd264c4086618fc103862d5 100644
 --- a/src/engine/platform/Input.h
 +++ b/src/engine/platform/Input.h
 @@ -5,7 +5,11 @@
@@ -108,6 +155,28 @@ index 7e463dd9c96a5bcfc7a6073428becc922789de21..8a6d9731ead563ed9538ee67c5028bb8
  
  #include "core/Dictionary.h"
  #include "core/Numerics.h"
+@@ -127,6 +131,12 @@ namespace Mdk::Engine::Platform
+ 
+         bool WasPressed(MenuKey key) const { return _menuPressed.contains(key); }
+ 
++        // A face button can navigate back in a menu while bound to a gameplay action.
++        bool PausePressed() const { return _pausePressed; }
++
++        // Capture the next button without also pressing its menu or gameplay action.
++        void CapturePadBinding(bool active) { _capturePadBinding = active; }
++
+         // Held (the menus' sliders step again while a direction is held).
+         bool IsDown(MenuKey key) const { return _menuDown.contains(key) || _padMenu.contains(key); }
+ 
+@@ -296,6 +306,8 @@ namespace Mdk::Engine::Platform
+         bool _pointerMoved = false;
+         std::string _typed;
+         bool _anyPressed = false;
++        bool _pausePressed = false;
++        bool _capturePadBinding = false;
+         std::string _lastControl;
+         std::string _lastPadControl;
+         int _digit = NoDigit;
 diff --git a/src/engine/platform/Window.h b/src/engine/platform/Window.h
 index ef0b50c3fb064402098753c37d00a2434c803740..c92c64da3085fc3c049ec08c57b2223cf061acae 100644
 --- a/src/engine/platform/Window.h
@@ -141,11 +210,12 @@ index ef0b50c3fb064402098753c37d00a2434c803740..c92c64da3085fc3c049ec08c57b2223c
          std::optional<DisplaySetup> _setup;
 diff --git a/Window.Pinedra.cpp b/Window.Pinedra.cpp
 new file mode 100644
-index 0000000..ec9ee43
+index 0000000..c5fe295
 --- /dev/null
 +++ b/Window.Pinedra.cpp
-@@ -0,0 +1,310 @@
+@@ -0,0 +1,322 @@
 +#include "engine/platform/Window.h"
++#include "PadExtras.h"
 +#include "engine/platform/GamepadMap.h"
 +#include "engine/platform/TouchControls.h"
 +#include "engine/render/Renderer.h"
@@ -180,6 +250,8 @@ index 0000000..ec9ee43
 +#else
 +    SDL_GLContext context = nullptr;
 +    SDL_GameController* pad = nullptr;
++    PadExtras extras;
++    bool misterPad = false;
 +    using Clock = std::chrono::steady_clock;
 +    Clock::time_point last = Clock::now();
 +    std::array<bool, PadButtonCount> held{};
@@ -191,7 +263,10 @@ index 0000000..ec9ee43
 +    }
 +
 +    void open(int index) {
-+        if (!pad && SDL_IsGameController(index)) pad = SDL_GameControllerOpen(index);
++        if (pad || !SDL_IsGameController(index)) return;
++        pad = SDL_GameControllerOpen(index);
++        const char* name = pad ? SDL_GameControllerName(pad) : nullptr;
++        misterPad = name && std::strcmp(name, "MiSTer gamepad") == 0;
 +    }
 +
 +    void update(Input& input) {
@@ -201,6 +276,7 @@ index 0000000..ec9ee43
 +        last = now;
 +        if (!pad) return;
 +        const bool attached = SDL_GameControllerGetAttached(pad);
++        const auto extra = attached && misterPad ? extras.sample() : PadExtras::State{};
 +        const auto axis = [&](SDL_GameControllerAxis a) {
 +            return attached ? SDL_GameControllerGetAxis(pad, a) / 32767.f : 0.f;
 +        };
@@ -220,11 +296,16 @@ index 0000000..ec9ee43
 +        for (int i=0; i<int(std::size(buttons)); ++i) {
 +            auto b = static_cast<PadButton>(i);
 +            bool pressed = attached && SDL_GameControllerGetButton(pad,buttons[i]);
++            // Merge before edge detection so a mapped press is reported only once.
++            if (b == PadButton::LeftStick) pressed |= extra.l3;
++            if (b == PadButton::RightStick) pressed |= extra.r3;
 +            if (pressed != held[i]) input.SetPadButton(b,pressed ? Down : Up);
 +            held[i] = pressed;
 +        }
 +        for (auto b : {PadButton::LeftTrigger, PadButton::RightTrigger}) {
-+            bool pressed = axis(b == PadButton::LeftTrigger ? SDL_CONTROLLER_AXIS_TRIGGERLEFT : SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > .5f;
++            const bool leftTrigger = b == PadButton::LeftTrigger;
++            const bool pressed = axis(leftTrigger ? SDL_CONTROLLER_AXIS_TRIGGERLEFT : SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > .5f
++                              || (leftTrigger ? extra.l2 : extra.r2);
 +            if (pressed != held[int(b)]) input.SetPadButton(b,pressed ? Down : Up);
 +            held[int(b)] = pressed;
 +        }
@@ -454,4 +535,134 @@ index 0000000..ec9ee43
 +    };
 +#endif
 +}
++}
+diff --git a/PadExtras.h b/PadExtras.h
+new file mode 100644
+index 0000000..ae366fd
+--- /dev/null
++++ b/PadExtras.h
+@@ -0,0 +1,124 @@
++#pragma once
++
++// Pinedra's default button list ends at Start. Query only the additional
++// controls on the physical gamepad. MiSTer keeps ownership of the event stream.
++#include <array>
++#include <chrono>
++#include <cstdio>
++#include <cstring>
++#include <dirent.h>
++#include <fcntl.h>
++#include <linux/input.h>
++#include <sys/ioctl.h>
++#include <unistd.h>
++
++namespace Mdk::Engine::Platform {
++class PadExtras {
++public:
++    struct State {
++        bool l2 = false, r2 = false, l3 = false, r3 = false;
++    };
++
++    PadExtras() = default;
++    PadExtras(const PadExtras&) = delete;
++    PadExtras& operator=(const PadExtras&) = delete;
++    ~PadExtras() { disconnect(); }
++
++    State sample() {
++        using Clock = std::chrono::steady_clock;
++        const auto now = Clock::now();
++        if (now >= nextScan) {
++            nextScan = now + std::chrono::seconds(2);
++            const int event = singleGamepad();
++            if (event != current) {
++                disconnect();
++                if (event >= 0) connect(event);
++            }
++        }
++        if (fd < 0) return {};
++        Keys keys{};
++        if (ioctl(fd, EVIOCGKEY(sizeof keys), keys.data()) < 0) {
++            disconnect();
++            return {};
++        }
++        return {trigger(ABS_Z, key(keys, BTN_TL2)), trigger(ABS_RZ, key(keys, BTN_TR2)),
++                key(keys, BTN_THUMBL), key(keys, BTN_THUMBR)};
++    }
++
++    bool connected() const { return fd >= 0; }
++
++    static bool pulled(const input_absinfo& a, bool digital) {
++        if (a.minimum < 0 || a.maximum <= a.minimum) return digital;
++        return a.value > a.minimum + (a.maximum - a.minimum) / 2;
++    }
++
++private:
++    using Keys = std::array<unsigned char, (KEY_CNT + 7) / 8>;
++    int fd = -1, current = -1;
++    bool analog = false;
++    std::chrono::steady_clock::time_point nextScan{};
++
++    static bool key(const Keys& keys, int code) {
++        return (keys[code / 8] & (1u << (code % 8))) != 0;
++    }
++
++    // Only joystick devices with a hardware parent. A software pad (e.g.
++    // Zaparoo) has none. With several physical pads we cannot identify
++    // MiSTer's player one, so keep its normal SDL mapping exclusively.
++    static int singleGamepad() {
++        DIR* inputs = opendir("/sys/class/input");
++        if (!inputs) return -1;
++        int result = -1;
++        while (const auto* entry = readdir(inputs)) {
++            int js;
++            if (std::sscanf(entry->d_name, "js%d", &js) != 1) continue;
++            char path[96];
++            std::snprintf(path, sizeof path, "/sys/class/input/js%d/device", js);
++            DIR* pad = opendir(path);
++            if (!pad) continue;
++            int event = -1;
++            if (faccessat(dirfd(pad), "device", F_OK, 0) == 0) {
++                while (const auto* node = readdir(pad))
++                    if (std::sscanf(node->d_name, "event%d", &event) == 1) break;
++            }
++            closedir(pad);
++            if (event < 0) continue;
++            if (result >= 0) {
++                result = -1;
++                break;
++            }
++            result = event;
++        }
++        closedir(inputs);
++        return result;
++    }
++
++    void connect(int event) {
++        char path[64];
++        std::snprintf(path, sizeof path, "/dev/input/event%d", event);
++        fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
++        if (fd < 0) return;
++        Keys keys{};
++        if (ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys.data()) < 0 ||
++            !key(keys, BTN_SOUTH) || !key(keys, BTN_EAST)) {
++            disconnect();
++            return;
++        }
++        // Some pads use Z/RZ for the right stick. Require separate RX/RY.
++        input_absinfo a{};
++        analog = ioctl(fd, EVIOCGABS(ABS_RX), &a) == 0 && ioctl(fd, EVIOCGABS(ABS_RY), &a) == 0 &&
++                 ioctl(fd, EVIOCGABS(ABS_Z), &a) == 0 && ioctl(fd, EVIOCGABS(ABS_RZ), &a) == 0;
++        current = event;
++    }
++
++    bool trigger(int axis, bool digital) const {
++        input_absinfo a{};
++        return analog && ioctl(fd, EVIOCGABS(axis), &a) == 0 ? pulled(a, digital) : digital;
++    }
++
++    void disconnect() {
++        if (fd >= 0) close(fd);
++        fd = current = -1;
++    }
++};
 +}

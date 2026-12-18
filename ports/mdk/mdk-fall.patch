@@ -77,6 +77,27 @@ index a0fdba02343a161758480f05866a394d66116e44..17d2c0b35f3bc7aa6c9797fa1b2de455
              x += DigitWidth;
          }
      }
+diff --git a/src/game/fall/FallScreen.cpp b/src/game/fall/FallScreen.cpp
+index 80f7e7a22ff4a0868bc04795cd9e8fc396fa0da1..c04db25c0dd942b81057da46e860779c2fc8c9b8 100644
+--- a/src/game/fall/FallScreen.cpp
++++ b/src/game/fall/FallScreen.cpp
+@@ -24,7 +24,6 @@ namespace Mdk::Game::Fall
+     using Engine::Platform::Capture;
+     using Engine::Platform::Input;
+     using Engine::Platform::Key;
+-    using Engine::Platform::MenuKey;
+     using Engine::Platform::Visibility;
+     using Flow::Event;
+ 
+@@ -76,7 +75,7 @@ namespace Mdk::Game::Fall
+             return Paused(elapsed, screenshot);
+         }
+ 
+-        if (input.WasPressed(MenuKey::Back))
++        if (input.PausePressed())
+         {
+             _pause->Show();
+             _ui.Window().CaptureMouse(Capture::Off);
 diff --git a/src/game/fall/FallView.cpp b/src/game/fall/FallView.cpp
 index 8beb3f6454780b8545547f7865329cb73b86d555..1f95599f00a7da5812dc1a40e06481d5404e6ff1 100644
 --- a/src/game/fall/FallView.cpp

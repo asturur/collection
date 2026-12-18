@@ -1,8 +1,25 @@
 diff --git a/src/game/Viewer.cpp b/src/game/Viewer.cpp
-index 64e0bff3e003746c5f46f470f584bd10a698f63b..9a9a9fd4b1a61e87639303a74f842647e57de041 100644
+index 64e0bff3e003746c5f46f470f584bd10a698f63b..dd36ac7a285ba033f0d48631c3d8171b8a5b5140 100644
 --- a/src/game/Viewer.cpp
 +++ b/src/game/Viewer.cpp
-@@ -797,7 +797,21 @@ namespace Mdk::Game
+@@ -81,7 +81,6 @@ namespace Mdk::Game
+     using Engine::Platform::Capture;
+     using Engine::Platform::Input;
+     using Engine::Platform::Key;
+-    using Engine::Platform::MenuKey;
+     using Engine::Render::Renderer;
+     using Engine::Render::View;
+     using Flow::Event;
+@@ -450,7 +449,7 @@ namespace Mdk::Game
+             return paused == Event::None ? _next : paused;
+         }
+ 
+-        if (input.WasPressed(MenuKey::Back) && (_scripts->Strike == nullptr || !_scripts->Strike->Active))
++        if (input.PausePressed() && (_scripts->Strike == nullptr || !_scripts->Strike->Active))
+         {
+             _pause->Show();
+             _ui.Window().CaptureMouse(Capture::Off);
+@@ -797,7 +796,21 @@ namespace Mdk::Game
          auto render = _ui.Dev->Profiler.Measure(Section::Scene);
          // The camera's arena covers the other drawn one (ArenaBand); Kurt and his board are in front.
          auto cameraArena = _scripts->CameraArena(camera.Position);
@@ -151,11 +168,52 @@ index 615f173ce8741a07c4f349333faef6ed0abe77d5..fc9ffb701e7385831a6765df82b0c34d
          // SDL_GPU's driver, from the next start.
          Engine::Render::GpuBackend Backend = Engine::Render::GpuBackend::Auto;
          // The display's gamma (Renderer.Gamma): above 1 brighter.
+diff --git a/src/game/flow/TestPresses.cpp b/src/game/flow/TestPresses.cpp
+index baa79674bec659888f3aefbe8de4fd5bc7427213..56a388ff7cd66ebf232ca4e64cd72699fefc21ec 100644
+--- a/src/game/flow/TestPresses.cpp
++++ b/src/game/flow/TestPresses.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include "core/DotNet.h"
+ #include "core/EnumNames.h"
++#include "engine/platform/GamepadMap.h"
+ #include "engine/platform/Input.h"
+ #include "game/flow/EnumNames.h"
+ 
+@@ -29,6 +30,17 @@ namespace Mdk::Game::Flow
+         for (const auto& press : due)
+         {
+             _pending.erase(std::find(_pending.begin(), _pending.end(), press));
++            // Exercise rebinding through the same button edges as the SDL poller.
++            if (Str::StartsWith(press.Name, "Pad."))
++            {
++                if (auto button = Engine::Platform::GamepadMap::Parse(press.Name.substr(4)))
++                {
++                    input.SetPadButton(*button, Engine::Platform::Input::State::Down);
++                    input.SetPadButton(*button, Engine::Platform::Input::State::Up);
++                }
++                continue;
++            }
++
+             if (Str::StartsWith(press.Name, MenuPrefix))
+             {
+                 Engine::Platform::MenuKey menuKey{};
 diff --git a/src/game/menu/MenuItems.cpp b/src/game/menu/MenuItems.cpp
-index 9f1838b5962208df679adc573d15a912a21b2141..b8796e10ada3659d0af942f219b46d253244816b 100644
+index 9f1838b5962208df679adc573d15a912a21b2141..bd5b53d214b6276de5d59d04a6e70929aa34394d 100644
 --- a/src/game/menu/MenuItems.cpp
 +++ b/src/game/menu/MenuItems.cpp
-@@ -602,9 +602,16 @@ namespace Mdk::Game::Menu
+@@ -148,6 +148,10 @@ namespace Mdk::Game::Menu
+         FirstRow = 0;
+         _entries.clear();
+         _selected = -1;
++        if (_waiting && _waitingDevice == Device::Gamepad)
++        {
++            _ui.Input().CapturePadBinding(false);
++        }
+         _waiting = std::nullopt;
+         _repeat = 0.f;
+         _scrollRow = 0;
+@@ -602,9 +606,16 @@ namespace Mdk::Game::Menu
          ClearPage();
          _back = back;
          std::vector<std::pair<std::string, Show>> pages{
@@ -173,7 +231,7 @@ index 9f1838b5962208df679adc573d15a912a21b2141..b8796e10ada3659d0af942f219b46d25
          };
          if (HasTouchPage())
          {
-@@ -650,6 +657,43 @@ namespace Mdk::Game::Menu
+@@ -650,6 +661,43 @@ namespace Mdk::Game::Menu
      void MenuItems::ShowDisplay(std::function<void()> back)
      {
          ClearPage();
@@ -217,7 +275,7 @@ index 9f1838b5962208df679adc573d15a912a21b2141..b8796e10ada3659d0af942f219b46d25
          auto& s = _ui.Settings();
          for (auto item : DisplayMenu::Items(HdTextures::HdMenu::Current()))
          {
-@@ -706,6 +750,7 @@ namespace Mdk::Game::Menu
+@@ -706,6 +754,7 @@ namespace Mdk::Game::Menu
                      break;
              }
          }
@@ -225,6 +283,67 @@ index 9f1838b5962208df679adc573d15a912a21b2141..b8796e10ada3659d0af942f219b46d25
  
          EndPage(back);
      }
+@@ -978,6 +1027,7 @@ namespace Mdk::Game::Menu
+         for (const auto& [key, name] : Flow::Settings::PadActions())
+         {
+             auto entry = std::make_shared<Entry>(PadBindingText(key, name), Kind::Item, nullptr, nullptr);
++            entry->Label = [this, key, name] { return PadBindingText(key, name); };
+             std::weak_ptr<Entry> weak = entry;
+             entry->Press = [this, weak, key, name]
+             {
+@@ -985,7 +1035,9 @@ namespace Mdk::Game::Menu
+                 _waiting = key;
+                 _waitingDevice = Device::Gamepad;
+                 _waitingEntry = self;
+-                _armed = false;
++                // Button edges already exclude the press that opened this prompt.
++                _ui.Input().CapturePadBinding(true);
++                _armed = true;
+                 self->Text = std::format("{}: press a button...", name);
+             };
+             Add(entry);
+@@ -1092,20 +1144,35 @@ namespace Mdk::Game::Menu
+     void MenuItems::WaitForButton(Engine::Platform::Input& input, Key key)
+     {
+         auto button = input.LastPadControl();
+-        if (button.empty() && input.LastControl().empty())
++        if (button.empty() && !input.PausePressed())
+         {
+             return;
+         }
+ 
+-        if (!button.empty() && input.BindPad(key, button))
++        input.CapturePadBinding(false);
++        if (!input.PausePressed() && input.BindPad(key, button))
+         {
+-            _ui.Settings().PadBindings[key] = button;
++            // Replaying two saved assignments for one button could undo the new one on reload.
++            auto& bindings = _ui.Settings().PadBindings;
++            for (const auto& action : Flow::Settings::PadActions())
++            {
++                std::string previous;
++                if (action.first != key && bindings.TryGetValue(action.first, previous) && previous == button)
++                {
++                    bindings.Remove(action.first);
++                }
++            }
++            bindings[key] = button;
+             _ui.ApplySettings();
+         }
+ 
+-        const auto& actions = Flow::Settings::PadActions();
+-        auto action = std::find_if(actions.begin(), actions.end(), [key](const auto& a) { return a.first == key; });
+-        _waitingEntry->Text = PadBindingText(key, action->second);
++        for (const auto& entry : _entries)
++        {
++            if (entry->Label)
++            {
++                entry->Text = entry->Label();
++            }
++        }
+         _waiting = std::nullopt;
+     }
+ 
 diff --git a/src/game/menu/Slideshow.cpp b/src/game/menu/Slideshow.cpp
 index aa99a8fb6652e92dbfd7c9db6f239cb6dac14f99..dc0566b84475e851d9d2748e70e5314a01f2c9b1 100644
 --- a/src/game/menu/Slideshow.cpp
