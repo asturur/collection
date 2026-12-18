@@ -1,0 +1,291 @@
+diff --git a/src/game/Viewer.cpp b/src/game/Viewer.cpp
+index 64e0bff3e003746c5f46f470f584bd10a698f63b..9a9a9fd4b1a61e87639303a74f842647e57de041 100644
+--- a/src/game/Viewer.cpp
++++ b/src/game/Viewer.cpp
+@@ -797,7 +797,21 @@ namespace Mdk::Game
+         auto render = _ui.Dev->Profiler.Measure(Section::Scene);
+         // The camera's arena covers the other drawn one (ArenaBand); Kurt and his board are in front.
+         auto cameraArena = _scripts->CameraArena(camera.Position);
+-        _view->Draw(_scripts->DrawnArenas(), *_scripts->AnimatedTextures, cameraArena);
++        std::span<const std::string> visible = _scripts->DrawnArenas();
++#ifdef MDK_PINEDRA
++        // Before the first simulation tick an empty list would draw every reachable
++        // arena over the entrance. Leave the all-arena fallback for free flight.
++        if (visible.empty() && !_flying)
++        {
++            if (cameraArena.empty())
++            {
++                const auto& dti = *_level->Dti;
++                cameraArena = _space->ArenaAt(_kurt->Feet).value_or(dti.Arenas[dti.StartArena].Name);
++            }
++            visible = { &cameraArena, 1 };
++        }
++#endif
++        _view->Draw(visible, *_scripts->AnimatedTextures, cameraArena);
+         _view->DrawEnd(_scripts->EndLevel.get(), cameraArena);
+         DrawObjects(_renderer, *_objects, *_scripts, *_level, _looks, *_blend, cameraArena);
+         DrawBoard(camera.Position, eye.Forward);
+diff --git a/src/game/dev_tools/TechInfo.cpp b/src/game/dev_tools/TechInfo.cpp
+index c43e1316fbf43767887b9918da8a626df14e84a5..cdf5fb8e317edc416e58dea9ee1fad94ad647713 100644
+--- a/src/game/dev_tools/TechInfo.cpp
++++ b/src/game/dev_tools/TechInfo.cpp
+@@ -62,7 +62,11 @@ namespace Mdk::Game::DevTools
+     {
+         auto device = !gpu.Device.empty() ? gpu.Device : "unknown";
+         auto driver = !gpu.DriverVersion.empty() ? std::format(", driver {}", gpu.DriverVersion) : "";
++#ifdef MDK_PINEDRA
++        return std::format("GPU: {} (fixed-function OpenGL){}", device, driver);
++#else
+         return std::format("GPU: {} ({} via SDL_GPU){}", device, Engine::Render::GpuBackends::Name(gpu.Backend), driver);
++#endif
+     }
+ 
+     std::string TechInfo::Display(const ScreenInfo& screen)
+diff --git a/src/game/flow/Game.cpp b/src/game/flow/Game.cpp
+index 8140d5626e21a8fbdeab80acb42915b0bfa4b3df..e4116a5f9672186e0164a3c4873851fdbb47b535 100644
+--- a/src/game/flow/Game.cpp
++++ b/src/game/flow/Game.cpp
+@@ -153,7 +153,12 @@ namespace Mdk::Game::Flow
+         _settings = std::make_unique<Settings>(Settings::Load(Settings::PathIn(folder)));
+         auto& settings = *_settings;
+         auto visibility = _options.Display == Display::Hidden ? Visibility::Hidden : Visibility::Shown;
++#ifdef MDK_PINEDRA
++        // Open the saved HDMI size before the renderer primes the first framebuffer.
++        auto size = settings.ExclusiveSize.value_or(Engine::Platform::Resolution{});
++#else
+         auto size = visibility == Visibility::Shown ? settings.WindowSize : Settings::DefaultWindow;
++#endif
+         _window = std::make_unique<Engine::Platform::Window>("MDK", size.Width, size.Height, visibility);
+         _renderer = std::make_unique<Engine::Render::Renderer>(*_window, Backend(_options.Gpu, settings));
+         if (_options.HiddenSize.has_value())
+@@ -326,6 +331,12 @@ namespace Mdk::Game::Flow
+             }
+ 
+             _ui->Dev->Profiler.EndFrame();
++#ifdef MDK_PINEDRA
++            // The paused scene and HUD are already queued when the menu handles
++            // input. Change aspect only between complete frames.
++            _window->ApplyPendingSize();
++            _renderer->ResizeTarget(_window->Desktop().Size());
++#endif
+             WatchScreen();
+             LimitFrame(Since(clock), test ? TestRun::Yes : TestRun::No);
+             if (_perf != nullptr)
+@@ -439,6 +450,13 @@ namespace Mdk::Game::Flow
+                 Play();
+                 break;
+             case Event::Briefing:
++                // The final mission (menu 6, LEVEL5) has no map, briefing text
++                // or freefall. Enter it directly as the Gunter stream does.
++                if (_state->Level == GameState::Order.back())
++                {
++                    Play();
++                    break;
++                }
+                 Show([this]() { return std::make_shared<Menu::StatsScreen>(*_ui, *_state, *_saves, Menu::StatsPages::Briefing, std::nullopt); });
+                 break;
+             case Event::Statistics:
+diff --git a/src/game/flow/Settings.cpp b/src/game/flow/Settings.cpp
+index f460f7724033b83c4f5cc4aebe265ebdc56bdfb9..2ac02a710f0e27fee054c5feed81726693058a97 100644
+--- a/src/game/flow/Settings.cpp
++++ b/src/game/flow/Settings.cpp
+@@ -161,6 +161,11 @@ namespace Mdk::Game::Flow
+             std::format("render_scale={}", RenderScale),
+             std::format("vsync={}", EnumNames::Name(VSync, Names::VSync)),
+             std::format("frame_limit={}", FrameLimit),
++#ifdef MDK_PINEDRA
++            std::format("hud_scale={}", HudScale),
++            std::format("bilinear={}", BoolText(Bilinear)),
++            std::format("mipmaps={}", BoolText(Mipmaps)),
++#endif
+             std::format("gpu_backend={}", EnumNames::Name(Backend, Names::GpuBackend)),
+             std::format("gamma={}", Str::FromFloat(Gamma)),
+             std::format("difficulty={}", EnumNames::Name(Difficulty, Names::Difficulty)),
+@@ -320,6 +325,14 @@ namespace Mdk::Game::Flow
+         {
+             FrameLimit = Str::TryParseInt(value, number) && Contains(Engine::Platform::FrameLimiter::Limits, number) ? number : FrameLimit;
+         }
++#ifdef MDK_PINEDRA
++        else if (name == "hud_scale")
++        {
++            if (Str::TryParseInt(value, number) && (number == 1 || number == 2)) HudScale = number;
++        }
++        else if (name == "bilinear" && TryParseBool(value, flag)) Bilinear = flag;
++        else if (name == "mipmaps" && TryParseBool(value, flag)) Mipmaps = flag;
++#endif
+         else if (name == "gpu_backend")
+         {
+             TryParseDefined(value, Names::GpuBackend, Backend);
+@@ -400,7 +413,13 @@ namespace Mdk::Game::Flow
+         audio.SetBusGain(Engine::Audio::Bus::Music, Gain(MusicVolume));
+         audio.SetBusGain(Engine::Audio::Bus::Effects, Gain(EffectsVolume));
+         audio.MusicFilter = MusicFilter ? Engine::Audio::Filter::On : Engine::Audio::Filter::Off;
++#ifdef MDK_PINEDRA
++        window.SetFrameLimit(FrameLimit);
++        renderer.HudScale = HudScale;
++        renderer.SetTextureFiltering(Bilinear, Mipmaps);
++#else
+         window.Apply(Engine::Platform::DisplaySetup{Fullscreen, WindowSize, ExclusiveSize});
++#endif
+         renderer.RenderScale = RenderScale;
+         renderer.SetVSync(VSync);
+         renderer.Gamma = Gamma;
+diff --git a/src/game/flow/Settings.h b/src/game/flow/Settings.h
+index 615f173ce8741a07c4f349333faef6ed0abe77d5..fc9ffb701e7385831a6765df82b0c34d6fd5d60e 100644
+--- a/src/game/flow/Settings.h
++++ b/src/game/flow/Settings.h
+@@ -80,8 +80,16 @@ namespace Mdk::Game::Flow
+         int RenderScale = Engine::Render::Renderer::FullScale;
+ #endif
+         Engine::Render::VSync VSync = Engine::Render::VSync::On;
++#ifdef MDK_PINEDRA
++        // One frame every refresh or every other refresh on a 60 Hz output.
++        int FrameLimit = 60;
++        int HudScale = 1;
++        bool Bilinear = false;
++        bool Mipmaps = false;
++#else
+         // Frames a second at most with VSync off or adaptive (FrameLimiter.Limits).
+         int FrameLimit = Engine::Platform::FrameLimiter::Off;
++#endif
+         // SDL_GPU's driver, from the next start.
+         Engine::Render::GpuBackend Backend = Engine::Render::GpuBackend::Auto;
+         // The display's gamma (Renderer.Gamma): above 1 brighter.
+diff --git a/src/game/menu/MenuItems.cpp b/src/game/menu/MenuItems.cpp
+index 9f1838b5962208df679adc573d15a912a21b2141..b8796e10ada3659d0af942f219b46d253244816b 100644
+--- a/src/game/menu/MenuItems.cpp
++++ b/src/game/menu/MenuItems.cpp
+@@ -602,9 +602,16 @@ namespace Mdk::Game::Menu
+         ClearPage();
+         _back = back;
+         std::vector<std::pair<std::string, Show>> pages{
++#ifdef MDK_PINEDRA
++            {"Video", &MenuItems::ShowDisplay},
++#else
+             {"Display", &MenuItems::ShowDisplay}, {"Graphics", &MenuItems::ShowGraphics}, {"3D Stereo", &MenuItems::ShowStereo},
++#endif
+             {"Audio", &MenuItems::ShowAudio}, {"Keyboard & mouse", &MenuItems::ShowControls},
+-            {"Gamepad", &MenuItems::ShowGamepad}, {"Game", &MenuItems::ShowGame}, {"Mods", &MenuItems::ShowMods},
++            {"Gamepad", &MenuItems::ShowGamepad}, {"Game", &MenuItems::ShowGame},
++#ifndef MDK_PINEDRA
++            {"Mods", &MenuItems::ShowMods},
++#endif
+         };
+         if (HasTouchPage())
+         {
+@@ -650,6 +657,43 @@ namespace Mdk::Game::Menu
+     void MenuItems::ShowDisplay(std::function<void()> back)
+     {
+         ClearPage();
++#ifdef MDK_PINEDRA
++        auto& window = _ui.Window();
++        if (window.ExclusiveModes().size() == 1)
++        {
++            AddDisabled(std::format("CRT: {} (fixed)", window.Desktop().Size().ToString()));
++        }
++        else
++        {
++            AddOption([&window]
++                {
++                    auto size = window.Desktop().Size();
++                    auto aspect = size.Width * 3 == size.Height * 4 ? "4:3" : "16:9";
++                    return std::format("Resolution: {} ({})", size.ToString(), aspect);
++                },
++                [this, &window](int step)
++                {
++                    std::vector<Engine::Platform::Resolution> sizes;
++                    for (auto mode : window.ExclusiveModes())
++                    {
++                        sizes.push_back(mode.Size());
++                    }
++
++                    auto next = Engine::Platform::Resolutions::Step(sizes, window.Desktop().Size(), step);
++                    window.Apply({Fullscreen::Exclusive, {}, next});
++                    _ui.Settings().ExclusiveSize = window.Desktop().Size();
++                });
++        }
++        auto& settings = _ui.Settings();
++        AddOption([&settings] { return std::format("FPS cap: {}", settings.FrameLimit); },
++            [&settings](int) { settings.FrameLimit = settings.FrameLimit == 60 ? 30 : 60; });
++        AddOption([&settings] { return std::format("HUD scale: {}x", settings.HudScale); },
++            [&settings](int) { settings.HudScale = settings.HudScale == 1 ? 2 : 1; });
++        AddOption([&settings] { return std::format("Bilinear: {}", OnOff(settings.Bilinear)); },
++            [&settings](int) { settings.Bilinear = !settings.Bilinear; });
++        AddOption([&settings] { return std::format("Mipmaps: {}", OnOff(settings.Mipmaps)); },
++            [&settings](int) { settings.Mipmaps = !settings.Mipmaps; });
++#else
+         auto& s = _ui.Settings();
+         for (auto item : DisplayMenu::Items(HdTextures::HdMenu::Current()))
+         {
+@@ -706,6 +750,7 @@ namespace Mdk::Game::Menu
+                     break;
+             }
+         }
++#endif
+ 
+         EndPage(back);
+     }
+diff --git a/src/game/menu/Slideshow.cpp b/src/game/menu/Slideshow.cpp
+index aa99a8fb6652e92dbfd7c9db6f239cb6dac14f99..dc0566b84475e851d9d2748e70e5314a01f2c9b1 100644
+--- a/src/game/menu/Slideshow.cpp
++++ b/src/game/menu/Slideshow.cpp
+@@ -14,14 +14,21 @@ namespace Mdk::Game::Menu
+         _last = _video.Still();
+         _running = true;
+         _time = 0.f;
++#ifndef MDK_PINEDRA
+         if (_images.empty())
+         {
+             Load();
+         }
++#endif
+     }
+ 
+     void Slideshow::Update(float delta)
+     {
++#ifdef MDK_PINEDRA
++        // Use the five-second idle delay to decode one slide per frame.
++        // Loading the entire sequence on the last FLC frame stalls the ARM.
++        if (_running && !_loaded) Load();
++#endif
+         if (!_running || _images.empty())
+         {
+             return;
+@@ -73,16 +80,22 @@ namespace Mdk::Game::Menu
+ 
+     void Slideshow::Load()
+     {
+-        for (auto i = 1;; i++)
++        for (auto i = static_cast<int>(_images.size()) + 1;; i++)
+         {
+             auto path = _ui.Data()->PathOf(std::vformat(ImagePath, std::make_format_args(i)));
+             auto gif = File::Exists(path) ? Formats::Gif::Load(path) : nullptr;
+             if (gif == nullptr)
+             {
++#ifdef MDK_PINEDRA
++                _loaded = true;
++#endif
+                 return;
+             }
+ 
+             _images.push_back(gif);
++#ifdef MDK_PINEDRA
++            return;
++#endif
+         }
+     }
+ }
+diff --git a/src/game/menu/Slideshow.h b/src/game/menu/Slideshow.h
+index fff1ae6b0a9bbcd5b7fac2fa31bf95fd9d07f1db..7f9c85a105f89540bbb08528f83fa0c29a3944a1 100644
+--- a/src/game/menu/Slideshow.h
++++ b/src/game/menu/Slideshow.h
+@@ -54,6 +54,9 @@ namespace Mdk::Game::Menu
+         std::optional<VideoPlayer::StillImage> _last;
+         float _time = 0;
+         bool _running = false;
++#ifdef MDK_PINEDRA
++        bool _loaded = false;
++#endif
+         int _image = 0;
+ 
+         float Duration() const;
