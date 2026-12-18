@@ -23,10 +23,11 @@ On a mapped controller use the left stick to move, the right stick to aim,
 A to select or jump, RT to shoot, LT for sniper and Start to pause.
 A and B refer to your MiSTer button assignments. In Options → Gamepad, all
 four face buttons can be bound. Start and Esc cancel the binding prompt.
-With one physical pad, MDK also checks Linux for L2, R2, L3 and R3. Analog
-triggers count as pressed past halfway. With several pads or no access to the
-device, MDK uses the normal MiSTer mapping. Map through R3 in the core OSD
-if needed. No controller configuration files are changed.
+MDK reads MiSTer player 1 through Pinedra SDL2. Press a button on your
+preferred controller first. If a control is missing, open the MiSTer OSD
+(F12) while MDK runs and choose **Define joystick buttons**. Assign all
+twelve buttons, including L2, R2, L3 and R3 after Start. The triggers
+are digital and appear as LT and RT in the game.
 
 ## Video
 
