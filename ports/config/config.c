@@ -7259,7 +7259,7 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
              "with a ribbon parachute and a helmet-mounted sniper rifle. MDK SDL plays your original game "
              "files with Pinedra graphics. Options > Video controls resolution, frame limit and filtering. "
-             "https://github.com/asturur/mdk-mister" },
+             "https://github.com/asturur/mdk-sdl" },
 #ifdef PND_OVERLAY
 #include "overlay/config_descs.inc"
 #endif
