@@ -10,7 +10,7 @@ if [ ! -f "$MDK_DATA_DIR/TRAVERSE/TRAVSPRT.BNI" ]; then
     echo "Install the original MDK files in $MDK_DATA_DIR" >&2
     exit 1
 fi
-export PND_MSAA=0 MDK_PROFILE=hdmi
+export MDK_PROFILE=hdmi
 unset MDK_HDMI_MODE
 size=${pnd_w:-640}x${pnd_h:-480}
 case "$size" in
