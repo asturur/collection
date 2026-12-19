@@ -16,6 +16,8 @@ takes the slides and films when present. The catalogue picture comes from
 The default data folder is `/media/fat/games/pinedra/mdk/`. Saves and settings
 live in its `user/` directory, including when you move the data to another drive.
 The port contains no retail data.
+The MiSTer build omits the desktop HD texture generator and its HTTP clients.
+The game runs offline.
 
 Arrows and Enter navigate the menus. Esc pauses. WASD moves, Space jumps,
 Shift runs, Ctrl fires and the right mouse button switches to the sniper scope.

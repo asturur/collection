@@ -48,6 +48,11 @@ docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp -e WHEEL="$wh
     cmake -S . -B obj -DCMAKE_TOOLCHAIN_FILE="$PWD/armhf.cmake" -DCMAKE_BUILD_TYPE=Release
     cmake --build obj -j "$JOBS"
     arm-linux-gnueabihf-readelf -d obj/mdk | grep NEEDED
+    # libcurl was loaded at runtime, so the ELF dependency list alone cannot catch it.
+    if LC_ALL=C grep -aEq "libcurl|curl_easy_|Real-ESRGAN|download-test|upscale-textures|upscaler_url" obj/mdk; then
+        echo "Unexpected desktop download code in MDK" >&2
+        exit 1
+    fi
 '
 O=$W/mdk-mister
 mkdir -p "$O"

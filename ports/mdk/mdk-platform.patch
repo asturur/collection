@@ -1,21 +1,3 @@
-diff --git a/src/engine/platform/Curl.cpp b/src/engine/platform/Curl.cpp
-index a25253776233e426812e6241b7288461fa98bc05..2ad563836d5d5302e14e0537bf844a1991ed8cf0 100644
---- a/src/engine/platform/Curl.cpp
-+++ b/src/engine/platform/Curl.cpp
-@@ -6,7 +6,13 @@
- #include <format>
- #include <span>
- 
-+#ifdef MDK_PINEDRA
-+#include <SDL2/SDL_loadso.h>
-+using SDL_SharedObject = void;
-+using SDL_FunctionPointer = void*;
-+#else
- #include <SDL3/SDL_loadso.h>
-+#endif
- 
- #include "core/DotNet.h"
- #include "engine/platform/HttpDownload.h"
 diff --git a/src/engine/platform/Display.cpp b/src/engine/platform/Display.cpp
 index 8b588c8c9027dfbe23e59ef14cdf3a93174e259b..9b26ae13da31285b7a552223f2d554b7f20ef7e4 100644
 --- a/src/engine/platform/Display.cpp
