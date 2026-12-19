@@ -220,21 +220,22 @@ int gamecfg_read(const char *dir, const char *id, int data, int *w, int *h)
 /* key's value v into buf: replaced, or a line of its own at the end */
 static char *put(char *buf, size_t *len, const gcfg *c, const char *key, int v, int height, const char *nl)
 {
-    char ins[160];
+    char value[32], line[160];
+    const char *ins = value;
     size_t s, e;
-    if (find(buf, c, key, &s, &e)) {
-        if (height)
-            snprintf(ins, sizeof ins, "%dx%d", v, height);
-        else
-            snprintf(ins, sizeof ins, "%d", v);
-    } else {
+    if (height)
+        snprintf(value, sizeof value, "%dx%d", v, height);
+    else
+        snprintf(value, sizeof value, "%d", v);
+    if (!find(buf, c, key, &s, &e)) {
         const char *sep = *len && buf[*len - 1] != '\n' ? nl : "";
         if (c->fmt == CVAR)
-            snprintf(ins, sizeof ins, "%s%s%s \"%d\"%s", sep, c->prefix, key, v, nl);
+            snprintf(line, sizeof line, "%s%s%s \"%s\"%s", sep, c->prefix, key, value, nl);
         else if (c->fmt == INI)
-            snprintf(ins, sizeof ins, "%s%s=%d%s", sep, key, v, nl);
+            snprintf(line, sizeof line, "%s%s=%s%s", sep, key, value, nl);
         else
-            snprintf(ins, sizeof ins, "%spersistent extern INDEX %s=(INDEX)%d;%s", sep, key, v, nl);
+            snprintf(line, sizeof line, "%spersistent extern INDEX %s=(INDEX)%s;%s", sep, key, value, nl);
+        ins = line;
         s = e = *len;
     }
     size_t n = strlen(ins);

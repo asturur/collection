@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 T=$(mktemp -d "${TMPDIR:-/tmp}/mdkinst.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 ${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread
-${CC:-cc} -O1 -o "$T/mdkcfg" tests/mdkcfg.c gamecfg.c
+${CC:-cc} -O1 -o "$T/mdkcfg" tests/mdkcfg.c
 mkdir -p "$T"/{mdk/user,tools,install/game/{traverse,misc/flic,stream,fall3d}}
 cd "$T/install/game"
 touch traverse/{travsprt.bni,traverse.sni} stream/stream.{bni,mti}
@@ -28,6 +28,8 @@ test -f "$T/mdk/MISC/FLIC/MDKEND.FLC"
 test -f "$T/mdk/MISC/MDKS_001.GIF"
 test -f misc/skip.exe
 cd "$T/mdk"
+printf 'frame_limit=30\r\nhud_scale=2' > user/settings.cfg
+"$T/mdkcfg" missing
 printf 'frame_limit=30\r\nexclusive_size=800x600\r\nhud_scale=2\r\n' > user/settings.cfg
 "$T/mdkcfg"
 printf 'frame_limit=30\r\nexclusive_size=1280x720\r\nhud_scale=2\r\n' | cmp - user/settings.cfg
