@@ -7360,8 +7360,9 @@ static const struct { const char *id, *text; } DESCS[] = {
                 "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
                 "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
-             "with a ribbon parachute and a helmet-mounted sniper rifle. MDK SDL plays your original game "
-             "files with Pinedra graphics. Options > Video controls resolution, frame limit and filtering. "
+             "with a ribbon parachute and a helmet-mounted sniper rifle. "
+             "Ported to Mister by Andrea Bogazzi using Pinedra GPU. "
+             "Set resolution, FPS cap and filtering in Options > Video. "
              "https://github.com/asturur/mdk-sdl" },
 #ifdef PND_OVERLAY
 #include "overlay/config_descs.inc"
