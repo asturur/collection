@@ -7,10 +7,11 @@ Pinedra draws the scene. The Collection launcher uses the shared runtime.
 
 ## Install and play
 
-Put your own GOG offline setup file (`setup_mdk_2.1.0.29.exe`) or the installed
-game's `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders in Collection's install
-folder. Select MDK and install. The installer checks all six missions. It also
-takes the slides and films when present. The catalogue picture comes from
+Put your GOG offline installer (`setup_mdk_1.0_hotfix_(56405).exe`) in
+Collection's install folder. You can also use the installed game's `TRAVERSE`,
+`FALL3D`, `STREAM` and `MISC` folders. Select MDK and install.
+The installer checks all six missions and includes slides and films when
+present. The catalogue picture comes from
 `MISC/MDKS_001.GIF` and the music player reads a WAV cue from each mission's SNI.
 
 The default data folder is `/media/fat/games/pinedra/mdk/`. Saves and settings

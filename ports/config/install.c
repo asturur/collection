@@ -392,7 +392,7 @@ static const game_rules GAMES[] = {
       "game's folder Homeworld1Classic/Data"),
     G("tyrian", TY, 0, "Tyrian 2.1 is freeware: Get the game downloads it. Tyrian 2000 (GOG) works too.",
       "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
-    GS("mdk", MDK, "setup_mdk_2.1.0.29.exe", "The original MDK is on GOG.",
+    GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
 #ifdef PND_OVERLAY
 #include "overlay/install_games.inc"
