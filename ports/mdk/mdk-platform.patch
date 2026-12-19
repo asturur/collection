@@ -192,10 +192,10 @@ index ef0b50c3fb064402098753c37d00a2434c803740..c92c64da3085fc3c049ec08c57b2223c
          std::optional<DisplaySetup> _setup;
 diff --git a/Window.Pinedra.cpp b/Window.Pinedra.cpp
 new file mode 100644
-index 0000000..86a9ba5
+index 0000000..60bda39
 --- /dev/null
 +++ b/Window.Pinedra.cpp
-@@ -0,0 +1,252 @@
+@@ -0,0 +1,256 @@
 +#include "engine/platform/Window.h"
 +#include "PinedraPad.h"
 +#include "engine/platform/TouchControls.h"
@@ -210,6 +210,7 @@ index 0000000..86a9ba5
 +extern "C" {
 +#include "dev.h"
 +void capture_current_frame();
++int capture_msaa_enabled();
 +void resize_capture(int width, int height);
 +}
 +#endif
@@ -266,6 +267,7 @@ index 0000000..86a9ba5
 +    pnd_gl_config cfg{};
 +    cfg.width = size.Width;
 +    cfg.height = size.Height;
++    cfg.msaa = GetEnv("PND_MSAA") != "0";
 +    cfg.framebuffers = 2;
 +    cfg.discard_on_swap = cfg.fast = 1;
 +    cfg.vp_scale[0] = cfg.vp_scale[1] = 1;
@@ -424,6 +426,8 @@ index 0000000..86a9ba5
 +    _present = [this,prev=pnd_gl_stats{}](const auto& capture) mutable {
 +        if (capture) capture_current_frame();
 +        pnd_gl_swap();
++        if (capture_msaa_enabled() != (Samples() > 1))
++            throw std::runtime_error("MSAA setting disagrees with Pinedra framebuffer");
 +        const auto s = *pnd_gl_get_stats();
 +        if (capture || s.frame % 60 == 0) {
 +            std::fprintf(stderr,"frame=%u draws=%d triangles=%d emitted=%llu uploads=%llu uploadBytes=%llu heap=%u snapshots=%u unsupported=%llu dropped=%llu overflow=%u\n",

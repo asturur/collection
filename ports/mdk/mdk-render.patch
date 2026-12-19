@@ -125,7 +125,7 @@ index 4ac20b88e69e32be88f8feffc705497536b43abe..732c5f119374dc2d0a4a5f9bd888c74e
      {
          auto seed = std::hash<std::string>{}(key.Program);
 diff --git a/src/engine/render/Renderer.h b/src/engine/render/Renderer.h
-index 22f32e8488f10f17970c758719ad6618c62fbcf5..8dd3e8fd894c9bb325aa40031742aabe477aa8bd 100644
+index 22f32e8488f10f17970c758719ad6618c62fbcf5..6ed3bf5e6e476eb521de9076aa381ad8041a700b 100644
 --- a/src/engine/render/Renderer.h
 +++ b/src/engine/render/Renderer.h
 @@ -9,7 +9,9 @@
@@ -149,7 +149,7 @@ index 22f32e8488f10f17970c758719ad6618c62fbcf5..8dd3e8fd894c9bb325aa40031742aabe
  
          constexpr Material() = default;
          constexpr Material(int texture, int palette, Vector4 colour, int frameCount, Render::Pass pass, float rowShift = 0.0f,
-@@ -337,6 +343,13 @@ namespace Mdk::Engine::Render
+@@ -337,6 +343,15 @@ namespace Mdk::Engine::Render
          };
  
          explicit Renderer(Platform::Window& window, GpuBackend backend = GpuBackend::Auto);
@@ -158,12 +158,14 @@ index 22f32e8488f10f17970c758719ad6618c62fbcf5..8dd3e8fd894c9bb325aa40031742aabe
 +        explicit Renderer(void (*swap)());
 +        void ResizeTarget(Platform::Resolution size);
 +        int HudScale = 1;
++        bool MsaaAvailable() const;
++        void SetMsaa(bool enabled);
 +        void SetTextureFiltering(bool bilinear, bool mipmaps);
 +#endif
          // C#'s Dispose.
          ~Renderer();
          Renderer(const Renderer&) = delete;
-@@ -388,6 +401,10 @@ namespace Mdk::Engine::Render
+@@ -388,6 +403,10 @@ namespace Mdk::Engine::Render
  
          // An 8-bit index texture; frames of animated ones stacked vertically.
          int CreateIndexTexture(int width, int height, std::span<const byte> indices);
@@ -174,7 +176,7 @@ index 22f32e8488f10f17970c758719ad6618c62fbcf5..8dd3e8fd894c9bb325aa40031742aabe
  
          // New pixels for a texture of the same size (a video's frame, a fading palette).
          void UpdateTexture(int texture, int width, int height, std::span<const byte> pixels);
-@@ -540,6 +557,30 @@ namespace Mdk::Engine::Render
+@@ -540,6 +559,30 @@ namespace Mdk::Engine::Render
          long long ColourBytes() const;
  
      private:
@@ -205,7 +207,7 @@ index 22f32e8488f10f17970c758719ad6618c62fbcf5..8dd3e8fd894c9bb325aa40031742aabe
          // ---- Renderer.cs ----
  
          static constexpr SDL_GPUTextureFormat ColourFormat = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
-@@ -1251,5 +1292,6 @@ namespace Mdk::Engine::Render
+@@ -1251,5 +1294,6 @@ namespace Mdk::Engine::Render
          SDL_GPUTexture* ColoursOf(const Render::Material& material) const;
  
          void DisposeColours();
@@ -340,10 +342,10 @@ index 0000000000000000000000000000000000000000..b7faf90e05ab4f84f964595a3222c9a2
 +}
 diff --git a/Renderer.Pinedra.cpp b/Renderer.Pinedra.cpp
 new file mode 100644
-index 0000000..7ddd8c7
+index 0000000..9f923e3
 --- /dev/null
 +++ b/Renderer.Pinedra.cpp
-@@ -0,0 +1,608 @@
+@@ -0,0 +1,628 @@
 +// Fixed-function implementation of the original-look draw queue.
 +// The caller owns a current Pinedra GL context and outlives the renderer.
 +#include "engine/render/Renderer.h"
@@ -418,6 +420,7 @@ index 0000000..7ddd8c7
 +    std::vector<int> capacities;
 +    GLuint bound = 0;
 +    bool bilinear = false, mipmaps = false;
++    GLint contextSamples = 0;
 +    bool hasFrame = false;
 +    std::optional<DepthBand> band;
 +
@@ -592,6 +595,7 @@ index 0000000..7ddd8c7
 +    CreateDynamicMesh(4096 * 6);
 +#ifndef MDK_CPU_BENCH
 +    glViewport(0, 0, _targetWidth, _targetHeight);
++    glGetIntegerv(GL_SAMPLES, &_state->contextSamples);
 +    glMatrixMode(GL_PROJECTION);
 +    glLoadIdentity();
 +    glMatrixMode(GL_MODELVIEW);
@@ -611,6 +615,24 @@ index 0000000..7ddd8c7
 +    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 +#endif
 +}
++bool Renderer::MsaaAvailable() const { return _state->contextSamples > 1; }
++
++void Renderer::SetMsaa(bool enabled)
++{
++#ifndef MDK_CPU_BENCH
++    // Pinedra latches GL_MULTISAMPLE for the next frame at swap.
++    if (enabled && MsaaAvailable()) {
++        glEnable(GL_MULTISAMPLE);
++        _samples = _state->contextSamples;
++    } else {
++        glDisable(GL_MULTISAMPLE);
++        _samples = 1;
++    }
++#else
++    (void)enabled;
++#endif
++}
++
 +void Renderer::SetTextureFiltering(bool bilinear, bool mipmaps)
 +{
 +#ifndef MDK_CPU_BENCH

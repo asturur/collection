@@ -48,6 +48,11 @@ refresh rate at native 60 Hz. Large scenes and higher resolutions can run slower
 HUD scale is 1× or 2×. Bilinear filtering and mipmaps apply to the world
 independently, keeping Kurt, the HUD and menus sharp.
 
+MSAA smooths polygon edges. Switch it on or off in Video, including while
+paused. It defaults to On unless MDK already has a saved setting. If Video
+shows **MSAA: Off (driver)**, check for `msaa=0` in Collection's
+`settings/mdk.cfg`. Remove that line and relaunch to enable the switch.
+
 ## Build
 
 From the Collection root, with Docker, Git, curl and an authenticated GitHub CLI,
