@@ -34,6 +34,7 @@ run hh_install bash tests/hh_install.sh
 run openlara_install bash tests/openlara_install.sh
 run homeworld_install bash tests/homeworld_install.sh
 run mdk_install bash tests/mdk_install.sh
+run darkforces_install bash tests/darkforces_install.sh
 run gog_language bash tests/gog_language.sh
 run core_interface bash tests/core_interface.sh
 run gpu_trial bash tests/gpu_trial.sh
