@@ -39,6 +39,7 @@ p_Tyrian|tyrian|run
 p_Voodoo Lights|voodoo-lights|run
 p_Homeworld|homeworld|run
 p_MDK|mdk|run
+p_X-Wing|openxw|run
 p_Crazy Taxi|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2
 # Not a game: the SPEC VR2 core's own adjust program (its picture's width on a CRT), which Pinedra Collection's
 # Settings start on that core. It has no shortcut in MiSTer's menu.

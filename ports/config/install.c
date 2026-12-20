@@ -364,6 +364,50 @@ static const rule MDK[] = {
 };
 #undef MDK_LEVEL
 #undef MDK_FILE
+/* Extracted 1994 CD. Match OpenXW's startup checks, then take the remaining cutscenes,
+ * panels and missions. Do not mix in Windows resources or another game's fonts. */
+#define XW_FILE(dir, file) R(dir, file, dir, 1, 2, PAK_ANY, "../RESOURCE/ADLIB.LFD", NULL)
+#define XW_ROOT(file, need) R("", file, "", need, 2, PAK_ANY, "RESOURCE/ADLIB.LFD", NULL)
+static const rule OPENXW[] = {
+    XW_FILE("RESOURCE", "MAINMENU.LFD"),
+    XW_FILE("RESOURCE", "BLAST.LFD"),
+    XW_FILE("RESOURCE", "SFX.LFD"),
+    XW_FILE("RESOURCE", "SPEECH.LFD"),
+    XW_FILE("RESOURCE", "XWING.LFD"),
+    XW_FILE("RESOURCE", "SPECIES.LFD"),
+    XW_FILE("RESOURCE", "BWING.CFT"),
+    XW_FILE("RESOURCE", "ADLIB.LFD"),
+    XW_FILE("RESOURCE", "ROLAND.LFD"),
+    XW_FILE("RESOURCE", "GMIDI.LFD"),
+    XW_FILE("RESOURCE", "LGMUSIC.LFD"),
+    XW_FILE("RESOURCE", "TLMUSIC.LFD"),
+    XW_FILE("RESOURCE", "INMUSIC.LFD"),
+    XW_FILE("CP", "XWINGP.PNL"),
+    XW_FILE("CP", "YWINGP.PNL"),
+    XW_FILE("CP", "AWINGP.PNL"),
+    XW_FILE("CP", "BWINGP.PNL"),
+    XW_ROOT("TINY.FNT", 1),
+    XW_ROOT("MICRO.FNT", 1),
+    XW_ROOT("VGA.PAC", 1),
+    XW_FILE("CP", "PARTS.PNL"),
+    XW_FILE("CP", "CAMERAP.PNL"),
+    XW_FILE("CP", "CAMERA.LFD"),
+    XW_FILE("CP", "FILM.LFD"),
+    XW_FILE("CP", "XWING.INT"),
+    XW_FILE("CP", "YWING.INT"),
+    XW_FILE("CP", "AWING.INT"),
+    XW_FILE("CP", "BWING.INT"),
+    XW_FILE("RESOURCE", "MISSIONS.LFD"),
+    XW_ROOT("*.XID", 0),
+    R("RESOURCE", "*.LFD", "RESOURCE", 0, 2, PAK_ANY, "ADLIB.LFD", NULL),
+    R("RESOURCE", "*.CFT", "RESOURCE", 0, 2, PAK_ANY, "ADLIB.LFD", NULL),
+    R("CP", "*.LFD", "CP", 0, 2, PAK_ANY, "../RESOURCE/ADLIB.LFD", NULL),
+    R("CP", "*.PNL", "CP", 0, 2, PAK_ANY, "../RESOURCE/ADLIB.LFD", NULL),
+    XW_FILE("MISSION", "*.*"),
+    XW_FILE("CLASSIC", "*.*"),
+};
+#undef XW_FILE
+#undef XW_ROOT
 #ifdef PND_OVERLAY
 #include "overlay/install_rules.inc"
 #endif
@@ -433,6 +477,8 @@ static const game_rules GAMES[] = {
       "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
+    G("openxw", OPENXW, 2, "X-Wing Special Edition on GOG and Steam includes the 1994 Collector's CD-ROM.",
+      "the extracted 1994 CD folder with RESOURCE, CP, MISSION, CLASSIC, TINY.FNT, MICRO.FNT and VGA.PAC"),
 #ifdef PND_OVERLAY
 #include "overlay/install_games.inc"
 #endif
