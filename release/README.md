@@ -35,6 +35,8 @@ This release has:
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
+- Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
+  games' own programs, drawn by the Pinedra SPEC VR2 core)
 - Abuse (Abuse 1.0.9, ported by Turbochop)
 - Cave Story (NXEngine-evo)
 - Tyrian (OpenTyrian)
@@ -232,6 +234,17 @@ installed on a PC (GOG or Steam). GOG's setup file holds the game's texts in
 several languages: the install window has a Language row for them, set to
 English.
 
+Crazy Taxi is the arcade game and the Dreamcast game in one entry. The arcade
+game needs MAME's `crzytaxi.zip` and `naomi.zip`, both. The Dreamcast game
+needs the image of your own European disc, as a `.gdi` or a `.cue` with its
+track files, with Crazy Taxi in its name. Either one is enough. With both
+installed, Version on the game's page chooses which one starts. The programs
+are downloaded when you install the game, so the MiSTer has to be online
+then. Right after that the install prepares the game's files, which takes up
+to a minute. They run at full speed with the Processor clock at 1000 MHz
+(Settings, General). To leave, open the OSD and choose Quit to Pinedra
+Collection.
+
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
 add-on's files, into `addons` in Doom's games folder
@@ -297,6 +310,12 @@ the first half minute, Pinedra sets 100 MHz and goes back to Pinedra
 Collection by itself, and if your MiSTer froze completely, switching it off
 and on again does the same. The start animation shows the clock of the core
 that runs, in its corner under the core's version.
+
+The games of the Pinedra SPEC VR2 core, such as Crazy Taxi, have a clock of
+their own, once such a game is installed: Settings, General, GPU clock (SPEC
+VR2). 133 MHz is the clock that core is made to run at. Choose 120, 109 or
+100 MHz if a game freezes or shows wrong pixels. It takes effect from the
+next start of a game. No test runs for this clock.
 
 Settings, General, Performance overlay shows the frame rate and where each
 frame's time goes (processor, driver, GPU) in the top right corner of every
@@ -400,7 +419,12 @@ Higher resolutions (HDMI) aren't affected. Pick the largest value where
 Pinedra Collection's yellow frame shows on all four sides (with Pinedra Collection's Screen at
 640 × 480). If your CRT shows the picture off-center, the same page shifts
 it left, right, up and down for every game, like a TV's own position
-controls (HDMI isn't affected). Higher resolutions (800 × 600 up to
+controls (HDMI isn't affected). The games of the Pinedra SPEC VR2 core, such
+as Crazy Taxi, fill the whole picture, and the visible area doesn't reach
+them. For them the same page has "CRT picture width (SPEC VR2)", once such a
+game is installed: it loads that core with a test picture, where left and
+right make the picture narrower or wider, A keeps the width and B leaves it
+as it was. The height stays as it is. Higher resolutions (800 × 600 up to
 1920 × 1080) are for HDMI and VGA monitors: set them in Pinedra Collection or in the
 game. Pinedra Collection shows each resolution's aspect ratio (4:3, 16:9, 5:4).
 Pinedra Collection's own Screen setting is Auto: 1280 × 720 when a display is on HDMI

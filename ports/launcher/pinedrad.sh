@@ -8,7 +8,8 @@
 # each start's own, for an engine that ends with a status of its own, such as an _exit(0) on
 # SIGTERM) leaves things to that load. One that ends any other way on its own core (a crash, a start
 # that failed) gets Pinedra Collection's error screen (config/run.sh --error: how it ended, the
-# log's last lines, a bug report), then the menu.
+# log's last lines, a bug report), then the menu. A game on a core that is not the shared one gets
+# that screen too, on Pinedra Collection's core, which is loaded for it (failed_keep, failed_show).
 # Pinedra Collection's Play writes the game to start into /tmp/pinedra_next ("DIR SCRIPT", or "mgl PATH":
 # that shortcut as it is, for gibletto's ports, whose own MiSTer main starts them): the daemon
 # loads that game's shortcut in the menu folder (menu_dir, "/media/fat/_Pinedra Collection" or inside the
@@ -477,6 +478,7 @@ game_core=                      # the core name it was started for
 # "DIR SCRIPT"; written only when it changes)
 last_game() {
     [ "$1" = config ] && return 0
+    [ "$2" = adjust ] && return 0       # a core's adjust program (pinedra/vr2core/adjust.sh): no game to come back to
     [ "$(cat "$PND/settings/last" 2> /dev/null)" = "$1 $2" ] && return 0
     mkdir -p "$PND/settings" && echo "$1 $2" > "$PND/settings/last"
 }
@@ -496,6 +498,38 @@ main_program() {
     return 1
 }
 
+# A game on a core of its own that ended with a status other than 0 (a start that failed, a crash). Pinedra
+# Collection's error screen draws through the GL driver, which such a core does not serve, so until now the game
+# went back to where it came from without a word: players of Crazy Taxi whose files could not be made saw it
+# "fall back to Pinedra Collection" and nothing else. Now what failed and the log's end are kept (failed_keep) and
+# Pinedra Collection's core is loaded. At that load the screen comes first (failed_show): which game, how it
+# ended, the log's last lines, Save a bug report. After it Pinedra Collection starts, or MiSTer's menu is loaded
+# for a game that was started from there.
+FAILED=/tmp/pinedra_failed FAILED_FROM=/tmp/pinedra_launch.log
+failed_keep() {                 # failed_keep CORE STATUS menu|collection [the log's size at the game's start]
+    local at=${4:-0}
+    # (the log is every program's: the lines of this start alone, so that the reason is not below others' lines)
+    [[ $at =~ ^[0-9]+$ ]] && [ "$at" -le "$(stat -c %s "$FAILED_FROM" 2> /dev/null || echo 0)" ] || at=0
+    tail -c +$(( at + 1 )) "$FAILED_FROM" 2> /dev/null | tail -n 40 > "$FAILED.log"
+    printf '%s|%s|%s|%s\n' "$(date +%s)" "$3" "$2" "$1" > "$FAILED"
+}
+failed_show() {                 # failed_show CORE: 0 Pinedra Collection starts now, 1 nothing does (another core)
+    local t to status name
+    [ -f "$FAILED" ] || return 0
+    IFS='|' read -r t to status name < "$FAILED"
+    rm -f "$FAILED"
+    # (a note that was never shown, a core that did not load, is not for a later start of Pinedra Collection)
+    [[ $t =~ ^[0-9]+$ ]] && [[ $status =~ ^[0-9]+$ ]] && [ -n "$name" ] && [ $(( $(date +%s) - t )) -lt 30 ] || return 0
+    log "$name: the error screen (it ended with $status on its own core)"
+    "$PND/config/run.sh" --error "$name" "$status" "$FAILED.log" >> "$FAILED_FROM" 2>&1 < /dev/null
+    [ $? -eq 75 ] && return 1
+    [ "$(corename)" = "$1" ] || return 1
+    [ "$to" = menu ] || return 0
+    log "back to the menu"
+    mister_cmd "load_core $MENU"
+    return 1
+}
+
 run_game() {
     local core=$1 dir=$2 script=$3 prog p back=$MENU where="the menu"
     if [ "$dir" = - ]; then prog=$(user_prog "$script"); else prog=$PND/$dir/$script.sh; fi
@@ -512,6 +546,8 @@ run_game() {
     fi
     (
         exec 9>&-
+        # (before Pinedra Collection: the screen for a game that failed on a core of its own, failed_show)
+        if [ "$dir" = config ] && [ "$script" = run ]; then failed_show "$core" || exit 0; fi
         log "starting ${prog#$PND/} on $core"
         m=$(main_program)
         case "$m" in
@@ -525,6 +561,7 @@ run_game() {
         rm -f "$note"
         # (not for a game on a core of its own: the shared core's clock, and its frame count, are not that core's)
         [ "$dir" != config ] && [ -z "$(own_core "$core")" ] && gpu_trial_due && gpu_trial "$core" &
+        log_at=$(stat -c %s /tmp/pinedra_launch.log 2> /dev/null || echo 0)      # (failed_keep: this start's lines)
         PND_GONE_NOTE=$note "$prog" >> /tmp/pinedra_launch.log 2>&1 < /dev/null
         status=$?
         gone=; [ -f "$note" ] && gone=1; rm -f "$note"
@@ -540,6 +577,11 @@ run_game() {
                     >> /tmp/pinedra_launch.log 2>&1 < /dev/null
                 [ $? -eq 75 ] && exit 0
                 [ "$(corename)" = "$core" ] || exit 0
+            elif [ "$dir" != config ] && [ -x "$PND/config/run.sh" ] && [ -f "$PND/config/Pinedra Collection.rbf" ]; then
+                # a game on a core of its own: the screen on Pinedra Collection's core (failed_show, at its load)
+                if [ "$back" = "$MENU" ]; then p=menu; else p=collection; fi
+                failed_keep "$core" "$status" "$p" "$log_at"
+                back="$PND/config/Pinedra Collection.rbf" where="Pinedra Collection, for the error screen"
             fi
             log "back to $where"
             mister_cmd "load_core $back"
@@ -622,19 +664,27 @@ hello() {
 # with the tag "APOS" in the high word (cores before 0.9.0 do not read it). In the same word, bits
 # 17:16: the interlaced modes' lines mixed against their flicker, crt_mix (0 not, 1 lightly, 2 half
 # and half; cores from 0.12.0 on, older ones do not read the bits).
+# Bits 24:20, for the Pinedra SPEC VR2 core alone (its tag at 0x10, "PVR2"): the analog picture's width, which
+# that core narrows by its video clock, 100 percent less the value (0 to 20). settings/all.cfg's vr2_width
+# (80 to 100, none: the full width), which the player sets on that core itself (pinedra/vr2core/adjust.sh,
+# started from Pinedra Collection's Settings). With the word's tag that core takes its width from the word
+# and no longer from its OSD, so without this the picture has the full width whatever is set anywhere.
+# Another core is not given the bits: the width is that core's own, and so is what another core may read there.
 position() {
-    local x=0 y=0 m=0 k v
+    local x=0 y=0 m=0 w=0 k v
     if [ -f "$PND/settings/all.cfg" ]; then
         while IFS='=' read -r k v; do
             case "$k" in
                 crt_hpos) [[ $v =~ ^-?[0-9]+$ ]] && x=$v ;;
                 crt_vpos) [[ $v =~ ^-?[0-9]+$ ]] && y=$v ;;
                 crt_mix) [[ $v =~ ^[012]$ ]] && m=$v ;;
+                vr2_width) [[ $v =~ ^(8[0-9]|9[0-9]|100)$ ]] && w=$(( 100 - v )) ;;
             esac
         done < "$PND/settings/all.cfg"
     fi
     x=$(( x < -32 ? -32 : x > 30 ? 30 : x )) y=$(( y < -16 ? -16 : y > 15 ? 15 : y ))
-    devmem 0x31000048 32 $(( m << 16 | (y & 31) << 8 | (x >> 1 & 31) )) 2> /dev/null || return 0
+    [ "$w" = 0 ] || [ $(( $(devmem 0x31000010 32 2> /dev/null || echo 0) )) = $(( 0x32525650 )) ] || w=0
+    devmem 0x31000048 32 $(( w << 20 | m << 16 | (y & 31) << 8 | (x >> 1 & 31) )) 2> /dev/null || return 0
     devmem 0x3100004C 32 0x534F5041 2> /dev/null
 }
 
@@ -864,7 +914,7 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
 since() { awk -v a="$1" -v b="$(up)" 'BEGIN { printf "%.1f", b - a }'; }
 keeps_bit() { case "$(stat -f -c %t "$PND" 2> /dev/null)" in 2011bab0 | 4d44) return 1 ;; esac; return 0; }
 if keeps_bit; then
-    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister"
+    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister crzytaxi crazytaxi-dc"
     [ -f "$PND/overlay/executables" ] && _pnd_x="$_pnd_x $(cat "$PND/overlay/executables")"
     _pnd_f=
     for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done

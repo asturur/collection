@@ -27,7 +27,9 @@ polling); at every core load it looks the core's name up in `cores.txt` and star
   Collection when Collection launched it, else to MiSTer's menu. Status 75 means the core went away
   (another core loaded from the OSD): the daemon leaves that load alone. Any other status shows
   Collection's error screen (`config/run.sh --error`: how it ended, the log's last lines, a bug report)
-  before going back the same way.
+  before going back the same way. The screen draws through the GL driver. For a game on another core
+  the daemon keeps the log's end, loads Pinedra Collection's core and shows the screen there first
+  (`failed_keep`, `failed_show`).
 - **Launch from Pinedra Collection.** Collection's Play writes `/tmp/pinedra_next` (`DIR SCRIPT`, or
   `mgl PATH` for a shortcut to load as it is) and leaves; the daemon loads that game's shortcut, which
   loads Collection's core (`pinedra/config/Pinedra Collection.rbf`) under the game's core name.
@@ -179,9 +181,12 @@ pinedra_engine.py filter DIR ...   update_all's filter for Pinedra's database: "
 
 A game's engine is installed when its game is (the full game's data or a demo). `install` takes the
 files from the package an offline install kept (`pinedra/package.tar.gz`) when it is the release
-installed (its `VERSIONS` names the same release) or no update_all drop-in is there, else from update_all's
-database: an offline install that update_all has updated since keeps its first package, which lacks the
-games added after it. Each file is checked (the manifest's SHA-256, the database's MD5 and size), and a file the
+installed (its `VERSIONS` names the same release) or no ini file of the Downloader names Pinedra's
+database, else from update_all's database: an offline install that update_all has updated since keeps
+its first package, which lacks the games added after it. The database's address, and the place of the
+filter, is the section `[pinedra_gpu]` in the file the Downloader takes it from: `downloader.ini`, a
+file of the folder `downloader/`, or a file `downloader_*.ini`, in the Downloader's own order. Pinedra
+gives out `downloader_pinedra_gpu.ini`, but a player may have put the section elsewhere. Each file is checked (the manifest's SHA-256, the database's MD5 and size), and a file the
 player keeps is left alone. `instruments` downloads EAWPats 12 (all 128 General MIDI instruments and
 the drum kits) from Gentoo's mirrors and checks its SHA-256; Pinedra does not host it. Pinedra
 Collection runs it, in sight, the first time a game with MIDI music or a MIDI tune plays.
@@ -228,6 +233,14 @@ MVC2 Pinedra|mvc2|main
 - `DIR`: the folder below `/media/fat/pinedra`.
 - `SCRIPT`: the script in it, without `.sh`. `main` means the game's own MiSTer main program starts it
   (gibletto's ports): the daemon starts nothing for that name.
+- A fourth field: the core file the name is loaded with, below `/media/fat` and without `.rbf`, for a game on
+  a core of its own.
+- A line need not be a game. `p_SPEC VR2 picture|vr2core|adjust|...` is the Pinedra SPEC VR2 core's adjust
+  program, `pinedra/vr2core/adjust.sh`: Pinedra Collection's Settings start it on that core to set the width
+  of its picture on a CRT, and it ends back in Pinedra Collection. It writes `settings/all.cfg`'s
+  `vr2_width=` (80 to 100, percent), which the daemon puts into the core's analog word (the control block's
+  0x48, bits 24:20: 100 less the value) at every load of a core whose tag is "PVR2". Another core is not
+  given those bits.
 
 ## shared.txt
 
