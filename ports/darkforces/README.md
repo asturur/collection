@@ -30,6 +30,11 @@ scale, crosshair, MSAA, bilinear filtering, mipmaps and bloom. Bloom can cost
 frames at higher resolutions. Lighting, sky and transparency can differ between
 the GPU and software renderers.
 
+The Graphics panel also offers dynamic lighting, sprite and weapon lighting,
+smooth distance lighting, texture-aware lighting and shadows. These options
+default to off. When dynamic lighting is enabled, shooting out a lamp stops
+it lighting nearby surfaces, including after loading a save.
+
 ## Build
 
 Run `bash build.sh WORKDIR darkforces` from the Collection root with Git, curl
