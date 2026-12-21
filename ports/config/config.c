@@ -225,8 +225,8 @@ static const game GAMES[] = {
     { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
     { "openxw", "Star Wars: X-Wing", "openxw", "run", "openxw", "OpenXW",
-      { "RESOURCE/MAINMENU.LFD", "game.gog" }, { "1994 CD", "1994 CD image" }, "",
-      "The 1994 Collector's CD-ROM, including RESOURCE, CP, CLASSIC and MISSION", NULL, NULL },
+      { "1998/IVFiles/XWING.OPT", "1994", "1993/RESOURCE/BMISSION.LFD" }, { "1998", "1994 CD", "1993" }, "",
+      "One or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)", NULL, NULL },
     /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
      * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
      * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
@@ -3354,7 +3354,9 @@ static int res_ok(int g, int k)
     if (!strcmp(GAMES[g].id, "cavestory"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                || !strcmp(RES[k], "1280x720");
-    if (!strcmp(GAMES[g].id, "abuse") || !strcmp(GAMES[g].id, "openxw"))
+    if (!strcmp(GAMES[g].id, "openxw"))
+        return !strcmp(RES[k], "960x720");
+    if (!strcmp(GAMES[g].id, "abuse"))
         return !strcmp(RES[k], "640x480");
     /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
      * 960 x 720 and 1280 x 720 */
@@ -7676,8 +7678,8 @@ static const struct { const char *id, *text; } DESCS[] = {
              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
              "Set resolution, FPS cap and filtering in Options > Video. "
              "https://github.com/asturur/mdk-sdl" },
-    { "openxw", "Fly for the Rebel Alliance in the 1994 Collector's CD-ROM edition. "
-                "Use the mouse and keyboard in menus. P pauses flight and Alt+F4 quits. "
+    { "openxw", "Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. "
+                "Select or F11 opens settings. Choose the flight engine and renderer on Game. "
                 "OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. "
                 "https://github.com/asturur/openxw-mister" },
 #ifdef PND_OVERLAY
