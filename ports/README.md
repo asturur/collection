@@ -41,9 +41,10 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) from [asturur's fork](https://github.com/asturur/mdk-sdl) with MiSTer patches | your copy (GOG setup or installed game folder) |
 | [Homeworld](homeworld/) (`homeworld`) | `homeworld` | Gardens of Kadesh (commit `0b843e9a`) | your copy (the Homeworld Remastered Collection's classic game, or a CD version at 1.05) |
 | [Crazy Taxi](crazytaxi/) (`crazytaxi`) | `crazytaxi` | Pinedra's ports of the arcade game and the Dreamcast game for the SPEC VR2 core, their releases (SHA-256 in `build.sh`) | your copy: the arcade's ROM set and the NAOMI BIOS set (MAME's `crzytaxi.zip` and `naomi.zip`), or your European Dreamcast disc's image |
+| [Chaos Field](chaosfield/) (`chaosfield`) | `chaosfield` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cfield` set) |
 
 The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). The core that Crazy Taxi's two versions
-run on is in [`vr2core`](vr2core/) (the Pinedra SPEC VR2 core, its release pinned by SHA-256).
+and Chaos Field run on is in [`vr2core`](vr2core/) (the Pinedra SPEC VR2 core, its release pinned by SHA-256).
 
 A title on a core other than the shared one: [`CORES.md`](CORES.md) says how Pinedra Collection handles the
 cores, which settings reach which of them, and what such a title needs.

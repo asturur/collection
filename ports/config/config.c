@@ -235,6 +235,16 @@ static const game GAMES[] = {
     { "crazytaxi", "Crazy Taxi", "crazytaxi", "run", "arcade/crzytaxi", "Crazy Taxi for the SPEC VR2 core",
       { "arcade/crzytaxi.zip", "dc/1ST_READ.BIN", "dc/disc" }, { "Arcade (NAOMI)", "Dreamcast", "Dreamcast" }, "",
       "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image", NULL, NULL },
+    /* MileStone's Chaos Field (NAOMI, 2004), hust's port for the SPEC VR2 core, laid out as Crazy Taxi is: the
+     * package's folder holds the start script and the pin of the port's release on its archive.org item (source.txt,
+     * "URL SHA256 SIZE unpack"), pinedra_engine.py fetches the program and unpacks it beside, the player's dump of
+     * the GD-ROM goes into the data folder as it is (install.c) and the folder's prepare.sh makes what the program
+     * reads from it (data/). No setup of the port's, no main of its own, no MiSTer.ini section. One version: no
+     * Version row. The data's alternatives: the files once made (the GD-ROM is not needed after that), else the
+     * GD-ROM */
+    { "chaosfield", "Chaos Field", "chaosfield", "run", "chaosfield-vr2", "hust's port for the SPEC VR2 core",
+      { "data/main.bin", "gdl-0025.chd" }, { "Arcade (NAOMI)", "Arcade (NAOMI)" }, "",
+      "gdl-0025.chd and cfield.zip, as MAME names them", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -268,7 +278,7 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
 #define VR2_CORE "vr2core/Pinedra SPEC VR2"
 #define VR2_ADJUST_NAME "p_SPEC VR2 picture"    /* the name its adjust program is loaded under (cores.txt) */
 static const struct { const char *id, *core; } CORE_FILES[] = {
-    { "crazytaxi", VR2_CORE },
+    { "crazytaxi", VR2_CORE }, { "chaosfield", VR2_CORE },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_files.inc"
 #endif
@@ -7900,6 +7910,15 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "tyrian", "Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, "
                 "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
                 "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
+    { "chaosfield", "MileStone's 2004 arcade shooter for the NAOMI board: nothing but boss fights, in two fields "
+                    "you switch between, the calm Order Field and the Chaos Field, where the enemy fires far more and "
+                    "your own shots hit harder. This is the arcade game itself. Its program was turned back into C "
+                    "and built to run natively on the MiSTer (hust's port), and the Pinedra SPEC VR2 core draws for it "
+                    "as the arcade board's graphics chip did. It needs your own dump of the arcade's GD-ROM as MAME's "
+                    "cfield set has it: gdl-0025.chd and cfield.zip. The install prepares the game's files, in about "
+                    "two minutes. A is the shot, B the sword and X the field change. Select puts in a coin, then "
+                    "press Start. To leave, open the OSD and choose Quit to Pinedra Collection, or hold Start and "
+                    "Select for two seconds. The port: https://archive.org/details/chaosfield-mister" },
     { "crazytaxi", "Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them "
                    "through the city before their time runs out. These are the games themselves. Their programs "
                    "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
