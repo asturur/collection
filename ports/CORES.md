@@ -26,8 +26,7 @@ of its own and writes its interface level's word at 0xC0.
 Three places, and all three are needed:
 
 1. **`ports/launcher/cores.txt`, the fourth field**: the core's file below `/media/fat`, without
-   `.rbf`. The daemon loads the title with that file, and runs no GPU clock trial and shows no error
-   screen of Pinedra Collection's on it.
+   `.rbf`. The daemon loads the title with that file and runs no GPU clock trial on it.
 
    ```
    p_Crazy Taxi|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2
@@ -67,7 +66,7 @@ For the name MiSTer loaded the core under, `pinedrad.sh` finds the line in `core
 | Arms the OSD's Quit to Pinedra Collection | Every core of interface level 17 or more |
 | Chooses the 100 or the 125 MHz core file, and runs the first 125 MHz game as a trial | The shared GL core alone |
 | Starts `DIR/SCRIPT.sh`. When it ends: back to Pinedra Collection, or to MiSTer's menu | Every core |
-| Shows Pinedra Collection's error screen after a start that failed | The shared GL core alone |
+| Shows Pinedra Collection's error screen after a start that failed | Every core. For a game on another core than the shared one, on Pinedra Collection's core, which is loaded for it |
 
 A program ends with status 75 when its core was taken away, and the daemon then starts nothing and
 loads nothing. The device layer that the GL driver and the ES2 profile's driver share does this for a
@@ -91,11 +90,11 @@ works only for a program that draws through that driver.
 | Resolution, 640 x 240 | `pnd_w`, `pnd_h`, `PND_240P` | Yes | `PND_240P` yes. The window's size is the start script's to pass on | No: the game's own 640 x 480 |
 | Vertical sync, Frame rate | `PND_VSYNC`, `PND_HZ` | Yes | Not yet: a pull request in Pinedra GPU adds them | No |
 | Textures, Mipmaps | `PND_TEX16`, `PND_MIPMAPS` | Yes | No | No |
-| Performance overlay | The driver reads `all.cfg`'s `overlay=` | Yes | Yes | No |
+| Performance overlay | The driver reads `all.cfg`'s `overlay=` | Yes | Yes | A port's own, where it has one: Crazy Taxi's arcade version reads the setting itself, its Dreamcast version shows none |
 | Start animation | The driver plays it. `PND_SPLASH=0` turns it off | Yes | No animation | Its ports play their own, off with the setting |
 | TV game mode | The driver reads `all.cfg`'s `tv_game=` | Yes | Not yet: the same pull request | No |
 | Processor clock | The GL driver reads `all.cfg`'s `cpu_mhz=` | Yes | The start script has to set it | The start script sets it (`crazytaxi/run.sh`) |
-| GPU clock | Which GL core file the shortcut loads | Yes | No: one clock | No: the core's own clock, in its OSD |
+| GPU clock | Which GL core file the shortcut loads | Yes | No: one clock | No. The core has a clock of its own: GPU clock (SPEC VR2) |
 
 Seen on a MiSTer: every row on the GL core. On the SPEC VR2 core the daemon's words taken by the core,
 Quit and the width. On the ES2 profile's core Quit. The other cells are from the code.
@@ -128,6 +127,14 @@ picture width on a CRT is the first.
 Another core's own setting goes the same way: a key in `all.cfg`, the daemon's write for that core's
 tag, a program in the core's folder with its `cores.txt` line, and the row.
 
+A setting that needs no look at the picture is a plain list in Settings. The SPEC VR2 core's clock is
+one: **GPU clock (SPEC VR2)**, `vr2_mhz=` in `all.cfg`, 133, 120, 109 or 100 MHz. The core takes its
+clock from its option word, bits 67:66, which MiSTer's main program keeps in the title's settings file
+(`config/NAME.CFG`) and gives the core at its load. Pinedra Collection writes the choice into those
+files of the core's titles with the Display page's bits (`osd_files`), so no word of the daemon's and
+nothing in the core is needed. The core's OSD has the same line. What is chosen there holds for that
+run, and Pinedra Collection's value is back at its next start.
+
 ## Adding a title on another core
 
 1. **The core's folder**, if the core has none yet: `ports/FOLDER` with `build.sh` (the pinned release),
@@ -141,7 +148,9 @@ tag, a program in the core's folder with its `cores.txt` line, and the row.
 5. **The page's rule**: the settings rows the title's driver honours (above, "A game's page").
 6. **`run.sh`**: source `settings.sh` for the data folder and the settings. Put the driver's libraries
    first in the library path where the core has a driver of its own. Set the processor clock where the
-   driver does not. A program without a driver ends with status 75 when its core was taken away.
+   driver does not. A program without a driver ends with status 75 when its core was taken away. Any
+   other status than 0 brings the error screen with the log's last lines, so the last line a failing
+   start prints should say why.
 7. **Say what was tried.** Which of the settings above were seen working on a MiSTer with the title,
    and which were not.
 
