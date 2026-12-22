@@ -246,13 +246,23 @@ static const rule IKARUGA[] = {
 /* Crazy Taxi (ports/crazytaxi, Pinedra's own ports of the arcade game and the Dreamcast game: one entry, either
  * version's files are enough). The arcade game: its ROM set and the NAOMI BIOS set as MAME names them, each taken
  * only with the other beside it, into arcade/ as they are. The Dreamcast game: the player's own European disc's
- * image, named "Crazy Taxi" as the dumps are, a .gdi or a .cue with its track files, into dc/disc as Marvel vs.
- * Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
+ * image, named "Crazy Taxi" as the dumps are, a .chd (the Dreamcast program reads one since its 0.1.1), a .gdi or
+ * a .cue with its track files, into dc/disc as Marvel vs. Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
  * and so on, which no rule could know as this game's). What a program reads is made from them after the install
  * (the ports' prepare.py) */
+/* Giga Wing 2 (ports/gigawing2, DecompRecomp's port of the arcade game): its ROM set as MAME names it, into the
+ * data folder as it is. No BIOS set. The port's prepare.py checks it after the install */
+static const rule GIGAWING2[] = {
+    R("", "gwing2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* Zero Gunner 2 (ports/zerogunner2, DecompRecomp's port too): as Giga Wing 2 */
+static const rule ZEROGUNNER2[] = {
+    R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
     R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
+    R("", "*crazy*taxi*.chd", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.gdi", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.cue", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.bin", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
@@ -261,6 +271,13 @@ static const rule CRAZYTAXI[] = {
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.gdi", ""),
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.cue", ""),
 };
+/* Chaos Field (ports/chaosfield, hust's port for the SPEC VR2 core): MAME's cfield set, gdl-0025.chd with cfield.zip
+ * (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are. The folder's
+ * prepare.sh makes what the program reads from them */
+static const rule CHAOSFIELD[] = {
+    R("", "gdl-0025.chd", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "cfield.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
 /* hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's
  * BIOS and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
  * (317-5117-jpn.pic) along when it is there */
@@ -268,6 +285,30 @@ static const rule UNDERDEFEAT[] = {
     R("", "gdl-0035.chd", "roms/undefeat", 1, 1, PAK_ANY, NULL, NULL),
     R("", "undefeat.zip", "roms/undefeat", 1, 1, PAK_ANY, NULL, NULL),
     R("", "317-5117-jpn.pic", "roms/undefeat", 0, 1, PAK_ANY, NULL, NULL),
+};
+/* kimchiman52's Touhou 6: version 1.02h's six archives, all needed, and its bgm folder */
+#define KOUMAKYOU "\xe7\xb4\x85\xe9\xad\x94\xe9\x83\xb7"   /* Touhou 6's Japanese name, Koumakyou, in UTF-8 */
+static const rule TH06[] = {
+    R("", KOUMAKYOU "CM.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "ED.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "IN.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "MD.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "ST.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "TL.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("bgm", "th06_*", "bgm", 0, 0, PAK_ANY, NULL, NULL),
+};
+/* kimchiman52's Touhou 7: version 1.00b's th07.dat and thbgm.dat, both needed */
+static const rule TH07[] = {
+    R("", "th07.dat", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "thbgm.dat", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* kimchiman52's Animal Crossing: one whole GameCube image (.iso or .gcm) named Animal Crossing or GAFE01 */
+static const long long GC_DISC[] = { 1459978240LL, 0 };
+static const rule ANIMALCROSSING[] = {
+    { "", "*animal*crossing*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
+    { "", "*animal*crossing*.gcm", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
+    { "", "gafe01*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
+    { "", "gafe01*.gcm", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
 };
 /* Doom: the registered game's or The Ultimate Doom's one file, wherever it lies, in lower case as
  * run.sh looks for it (the shareware's doom1.wad is Get the demo's). The add-ons the 2024 edition
@@ -430,10 +471,24 @@ static const game_rules GAMES[] = {
       "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
     G("underdefeat", UNDERDEFEAT, -1, "Under Defeat needs the arcade's GD-ROM as MAME's undefeat set has it: "
       "gdl-0035.chd and undefeat.zip, both.", "gdl-0035.chd and undefeat.zip"),
+    G("th06", TH06, -1, "Touhou 6 needs the files of your own copy of the game at version 1.02h: its six .DAT "
+      "files, and its bgm folder for the music. The Steam edition's files do not work.",
+      "the six .DAT files (their Japanese names as they are) and the bgm folder from the game's folder"),
+    G("th07", TH07, -1, "Touhou 7 needs the files of your own copy of the game at version 1.00b: th07.dat and "
+      "thbgm.dat, both.", "th07.dat and thbgm.dat from the game's folder"),
+    G("animalcrossing", ANIMALCROSSING, -1, "Animal Crossing needs the image of your own USA GameCube disc (GAFE01, "
+      "revision 0) as a plain .iso or .gcm. Other formats (RVZ, CISO, NKit) are converted to ISO in Dolphin first.",
+      "the disc's whole image (.iso or .gcm) with Animal Crossing or GAFE01 in its name"),
+    G("chaosfield", CHAOSFIELD, -1, "Chaos Field needs the arcade's GD-ROM as MAME's cfield set has it: gdl-0025.chd "
+      "and cfield.zip, both.", "gdl-0025.chd and cfield.zip"),
     G("crazytaxi", CRAZYTAXI, -1, "Crazy Taxi needs the arcade game's ROM set with the NAOMI BIOS set as MAME names "
       "them (crzytaxi.zip and naomi.zip, both), or the image of your own European Dreamcast disc. Either one is "
-      "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.gdi with its tracks, or .cue with its .bins) "
-      "with Crazy Taxi in its name"),
+      "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.chd, .gdi with its tracks, or .cue with its "
+      ".bins) with Crazy Taxi in its name"),
+    G("gigawing2", GIGAWING2, -1, "Giga Wing 2 needs the arcade game's ROM set as MAME names it: gwing2.zip. No BIOS "
+      "set.", "gwing2.zip"),
+    G("zerogunner2", ZEROGUNNER2, -1, "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No "
+      "BIOS set.", "zerogu2.zip"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
       "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
     G("homeworld", HOMEWORLD, 2, "Homeworld is sold in the Homeworld Remastered Collection on GOG and Steam, which "
@@ -1809,7 +1864,7 @@ int install_size_mb(const char *game_id)
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
         { "darkforces", 70 },
-        { "crazytaxi", 1320 },
+        { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 },
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif

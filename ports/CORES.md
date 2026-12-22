@@ -9,7 +9,7 @@ core needs. Read it before adding a title that does not draw through the GL driv
 |---|---|---|---|---|
 | Pinedra GPU, the GL core | `PNDR` | `pinedra/config/Pinedra Collection.rbf`, and `config/cores/Pinedra Collection 125 MHz.rbf` | Programs through the GL driver, `libGL.so.1` | Every title but the ones below |
 | Pinedra GPU with the OpenGL ES 2 profile | `PES2` | Named as `pinedra/config/Pinedra ES2.rbf`. Not in the package yet | Programs through Mesa with the profile's driver: OpenGL ES 2.0 and 1.1, desktop OpenGL 2.1 | None yet |
-| Pinedra SPEC VR2 | `PVR2` | `pinedra/vr2core/Pinedra SPEC VR2.rbf` | A game's own program that writes the Dreamcast's and NAOMI's graphics chip's commands. No driver | Crazy Taxi |
+| Pinedra SPEC VR2 | `PVR2` | `pinedra/vr2core/Pinedra SPEC VR2.rbf` | A game's own program that writes the Dreamcast's and NAOMI's graphics chip's commands. No driver | Crazy Taxi, Chaos Field |
 
 The GL core is shared: every game on it loads the same file under the game's own name, the shortcut's
 `<setname>`, `p_` and the game's name. A title on another core loads that core's file under its own name
@@ -73,6 +73,12 @@ loads nothing. The device layer that the GL driver and the ES2 profile's driver 
 program that draws through either of them. A program without a driver has to notice it itself, as
 Crazy Taxi's does.
 
+When MiSTer's menu is loaded, the daemon sets the tag at 0x10 to 0. The memory keeps what a core wrote,
+so without this a core that does not come up at its load leaves the tag of an earlier load to read. A
+program should still not take the tag alone for a core that runs: a load straight from one of Pinedra's
+cores to another does not pass the menu, and the daemon leaves the word alone when it sees the menu's
+name later than 0.3 s after it was written.
+
 ## Which settings reach which core
 
 Pinedra Collection's settings reach a game by two routes. The daemon writes into the core, which works
@@ -90,8 +96,8 @@ works only for a program that draws through that driver.
 | Resolution, 640 x 240 | `pnd_w`, `pnd_h`, `PND_240P` | Yes | `PND_240P` yes. The window's size is the start script's to pass on | No: the game's own 640 x 480 |
 | Vertical sync, Frame rate | `PND_VSYNC`, `PND_HZ` | Yes | Not yet: a pull request in Pinedra GPU adds them | No |
 | Textures, Mipmaps | `PND_TEX16`, `PND_MIPMAPS` | Yes | No | No |
-| Performance overlay | The driver reads `all.cfg`'s `overlay=` | Yes | Yes | A port's own, where it has one: Crazy Taxi's arcade version reads the setting itself, its Dreamcast version shows none |
-| Start animation | The driver plays it. `PND_SPLASH=0` turns it off | Yes | No animation | Its ports play their own, off with the setting |
+| Performance overlay | The driver reads `all.cfg`'s `overlay=` | Yes | Yes | A port's own, where it has one: both versions of Crazy Taxi read the setting themselves, Chaos Field shows none |
+| Start animation | The driver plays it. `PND_SPLASH=0` turns it off | Yes | No animation | Crazy Taxi's ports play their own, off with the setting. Chaos Field has none |
 | TV game mode | The driver reads `all.cfg`'s `tv_game=` | Yes | Not yet: the same pull request | No |
 | Processor clock | The GL driver reads `all.cfg`'s `cpu_mhz=` | Yes | The start script has to set it | The start script sets it (`crazytaxi/run.sh`) |
 | GPU clock | Which GL core file the shortcut loads | Yes | No: one clock | No. The core has a clock of its own: GPU clock (SPEC VR2) |
@@ -132,8 +138,9 @@ one: **GPU clock (SPEC VR2)**, `vr2_mhz=` in `all.cfg`, 133, 120, 109 or 100 MHz
 clock from its option word, bits 67:66, which MiSTer's main program keeps in the title's settings file
 (`config/NAME.CFG`) and gives the core at its load. Pinedra Collection writes the choice into those
 files of the core's titles with the Display page's bits (`osd_files`), so no word of the daemon's and
-nothing in the core is needed. The core's OSD has the same line. What is chosen there holds for that
-run, and Pinedra Collection's value is back at its next start.
+nothing in the core is needed. The core's OSD has the same line when the core is loaded by itself. Under
+Pinedra Collection's titles it is not shown (from core 0.2.2 on): the daemon's word that hides the analog
+video lines takes it out too.
 
 ## Adding a title on another core
 
