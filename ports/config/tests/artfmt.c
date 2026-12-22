@@ -250,6 +250,45 @@ int main(int argc, char **argv)
     if (make("hexen", "deathkings"))
         check("deathkings top", px, 0.5f, 0.25f, 30, 225, 7, 2), check("deathkings bottom", px, 0.5f, 0.75f, 220, 35, 7, 2);
 
+    /* Duke: index 1 is purple in the game and gold in TITLEPAL. Two remaps precede the
+     * palettes here. A short or missing LOOKUP.DAT falls back to this GRP's PALETTE.DAT. */
+    {
+        uint8_t game[768] = { 0 }, lookup[1 + 2 * 257 + 3 * 768] = { 2 };
+        uint8_t *title = lookup + 1 + 2 * 257 + 2 * 768;
+        game[3] = 32, game[5] = 63;
+        title[3] = 63, title[4] = 40;
+        /* TILES009.ART: a background (2493) and both words of the logo (2497, 2498). */
+        a.n = 0;
+        w32(&a, 1), w32(&a, 6), w32(&a, 2493), w32(&a, 2498);
+        for (int i = 0; i < 2; i++)
+            w16(&a, 16), w16(&a, 0), w16(&a, 0), w16(&a, 0), w16(&a, 16), w16(&a, 16);
+        for (int i = 0; i < 6; i++)
+            w32(&a, 0);
+        for (int i = 0; i < 3 * 16 * 16; i++)
+            w8(&a, i < 16 * 16 ? 0 : 1);
+        const char *dirs[] = { "duke", "duke_short", "duke_base" };
+        for (int i = 0; i < 3; i++) {
+            size_t len = sizeof lookup - (i == 1);
+            c.n = 0;
+            wbytes(&c, "KenSilverman", 12), w32(&c, i == 2 ? 2 : 3);
+            wname(&c, "TILES009.ART", 12), w32(&c, (unsigned)a.n);
+            wname(&c, "PALETTE.DAT", 12), w32(&c, sizeof game);
+            if (i != 2)
+                wname(&c, "LOOKUP.DAT", 12), w32(&c, (unsigned)len);
+            wbytes(&c, a.b, a.n), wbytes(&c, game, sizeof game);
+            if (i != 2)
+                wbytes(&c, lookup, len);
+            char rel[128];
+            mkdirs(dirs[i]);
+            snprintf(rel, sizeof rel, "%s/DUKE3D.GRP", dirs[i]);
+            put_file(rel, c.b, c.n);
+            if (make(dirs[i], "duke3d")) {
+                check(dirs[i], px, 0.5f, 0.52f, i ? 130 : 255, i ? 0 : 162, i ? 255 : 0, 2);
+                check(dirs[i], px, 0.5f, 0.645f, i ? 130 : 255, i ? 0 : 162, i ? 255 : 0, 2);
+            }
+        }
+    }
+
     /* Quake II: a PCX in the demo's pak (the full game's not there) */
     pcx(&c, 80, 60);
     mkdirs("q2/q2demo");
@@ -360,6 +399,54 @@ int main(int argc, char **argv)
     }
     if (make("homeworld36", "homeworld"))
         check("homeworld (the Remastered Collection's archive)", px, 0.5f, 0.5f, 30, 60, 200, 2);
+
+    /* Abuse: an icon alone under data/, then the game's title screen beside it. Adding the
+     * archive must replace the kept icon. A truncated archive still leaves the icon usable. */
+    {
+        char dir[1024], cache[1024], path[1100];
+        snprintf(dir, sizeof dir, "%s/abuse", base);
+        snprintf(cache, sizeof cache, "%s/cache", base);
+        snprintf(path, sizeof path, "%s/data/art/title.spe", dir);
+        mkdirs("abuse/data/art");
+        unlink(path);
+        membuf icon = { 0 };
+        uint8_t rgb[] = { 30, 60, 90 };
+        stbi_write_bmp_to_func(mem_put, &icon, 1, 1, 3, rgb);
+        put_file("abuse/data/icon.bmp", icon.b, icon.n);
+        mkdirs("abuse_icon");
+        put_file("abuse_icon/icon.bmp", icon.b, icon.n);
+        free(icon.b);
+        if (make("abuse_icon", "abuse"))
+            check("abuse top-level icon", px, 0.5f, 0.5f, 30, 60, 90, 2);
+        if (art_get(cache, dir, "abuse", px))
+            check("abuse icon", px, 0.5f, 0.5f, 30, 60, 90, 2);
+        else
+            printf("FAIL: abuse icon under data/\n"), bad++;
+
+        a.n = 0;
+        wname(&a, "SPEC1.0", 8), w16(&a, 2);
+        unsigned start = 10 + 11 + sizeof "title_screen" + 11 + sizeof "palette";
+        w8(&a, 4), w8(&a, sizeof "title_screen"), wname(&a, "title_screen", sizeof "title_screen");
+        w8(&a, 0), w32(&a, 64004), w32(&a, start);
+        w8(&a, 2), w8(&a, sizeof "palette"), wname(&a, "palette", sizeof "palette");
+        w8(&a, 0), w32(&a, 770), w32(&a, start + 64004);
+        w16(&a, 320), w16(&a, 200);
+        for (int i = 0; i < 64000; i++)
+            w8(&a, 200);
+        w16(&a, 256), wbytes(&a, pal, 768);
+        put_file("abuse/data/art/title.spe", a.b, a.n);
+        if (art_get(cache, dir, "abuse", px))
+            check("abuse title under data/", px, 0.5f, 0.5f, 200, 55, 7, 2);
+        else
+            printf("FAIL: abuse title under data/\n"), bad++;
+        put_file("abuse/data/art/title.spe", a.b, a.n - 1);
+        if (make("abuse", "abuse"))
+            check("abuse truncated", px, 0.5f, 0.5f, 30, 60, 90, 2);
+        mkdirs("abuse_top/art");
+        put_file("abuse_top/art/title.spe", a.b, a.n);
+        if (make("abuse_top", "abuse"))
+            check("abuse title", px, 0.5f, 0.5f, 200, 55, 7, 2);
+    }
 
     /* a picture as a PNG for other programs (art_png): read back, its pixels are the picture's without the alpha */
     {

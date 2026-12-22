@@ -47,6 +47,8 @@ This release has:
   from archive.org)
 - Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
   from their GitHub)
+- Touhou 6, Touhou 7 and Animal Crossing (kimchiman52's ports, which
+  Pinedra Collection installs from his GitHub)
 - GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
   3dfx's Voodoo from 1997
 
@@ -67,7 +69,9 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
   Steam). The demos and the titles "Get the game" downloads need nothing
   else. For Marvel vs. Capcom 2 and Capcom vs. SNK 2: the arcade's ROM set or
   GD-ROM, or an image of your own Dreamcast disc. For Ikaruga and Under
-  Defeat: the arcade's GD-ROM.
+  Defeat: the arcade's GD-ROM. For Touhou 6 and 7: the files of your own copy
+  of the Windows game. For Animal Crossing: an image of your own USA
+  GameCube disc.
 - Keyboard and mouse, or a controller.
 - Any display the MiSTer can drive: HDMI, or analog video including 15 kHz
   CRTs. Games start at 640 × 480, which works everywhere.
@@ -129,7 +133,7 @@ A game's engine data comes onto the card with the game: when you install its
 files or its demo, Pinedra Collection installs the engine data too (a dialog
 shows the progress), and from then on update_all keeps it up to date. Remove
 a game's files and the next update_all removes its engine data. Copy the
-files back by hand and Launch reads "Install and launch". So the card only
+files back by hand and Launch reads "Install". So the card only
 holds and updates the games you actually have.
 
 The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
@@ -170,6 +174,17 @@ the arcade's GD-ROM as MAME's undefeat set has it: gdl-0035.chd and
 undefeat.zip. Its first start unpacks the GD-ROM, which takes a minute or two.
 Its options are in its OSD. hust's port:
 https://archive.org/details/underdefeat-mister
+
+Touhou 6, Touhou 7 and Animal Crossing are kimchiman52's ports, which
+Pinedra Collection installs the same way, from his GitHub, and starts through
+their own MiSTer main programs. Touhou 6 needs the files of your own copy of
+the game at version 1.02h: its six .DAT files and its bgm folder (the Steam
+edition's files do not work). Touhou 7 needs version 1.00b's th07.dat and
+thbgm.dat. Animal Crossing needs the image of your own USA disc (GAFE01,
+revision 0) as a .iso or .gcm. Their options are in their OSD. kimchiman52's
+ports: https://github.com/kimchiman52/th06-mister,
+https://github.com/kimchiman52/th07-mister and
+https://github.com/kimchiman52/animal-crossing-mister
 
 While Pinedra Collection runs, it asks for new releases of these ports. A
 newer one puts UPDATE on the game's picture and an Update button beside
@@ -337,14 +352,15 @@ While one of Pinedra's games runs, the other programs in the background get the
 processor only when the game doesn't need it, so they can't make it stutter.
 They keep working, just more slowly (Settings, CPU Activity, Other programs).
 
-Four programs of other projects keep working on a timer during games and can
-make them stutter: the hybrid ports' launcher, MiSTer Frontier, Zaparoo and
-MisterZine. Each one has a switch in Settings, CPU Activity. Paused, it waits
+Five programs of other projects keep working during games and can make them
+stutter: the hybrid ports' launcher, MiSTer Frontier, Zaparoo, MisterZine and
+Remote (mrext). Each one has a switch in Settings, CPU Activity. Paused, it waits
 while one of Pinedra's games runs and carries on when you leave the game. All
 but Zaparoo are paused during games by default. Zaparoo keeps running so that
 you can switch games with a card, at the lowest priority like the other
 programs. Set it to Paused during games if you don't need that. Its cards then
-do nothing in Pinedra's games.
+do nothing in Pinedra's games. While Remote is paused, your phone can't control
+the MiSTer until you leave the game.
 
 The Processes button there shows the other programs that used the processor in
 the last 30 seconds, like top does: how much of a processor core each one took, how
@@ -461,6 +477,16 @@ resolution, so 960 × 540 can go out as 540p, which many TVs can't display
 warns at launch when a game's resolution would go out that way: Back, or
 Proceed to start anyway. "Don't show this again" turns the warning off, and
 Settings, General, "Size warning" turns it back on.
+
+Is your screen turned on its side, as in an arcade cabinet for vertical
+games? Pinedra Collection draws itself upright on it: Settings, Display,
+"Screen orientation". CW is for a screen turned clockwise, CCW for one
+turned counter-clockwise. Auto, which is the default, follows `osd_rotate`
+in `MiSTer.ini`, the setting that turns MiSTer's own menu: 1 is CW and 2 is
+CCW. The resolutions stay the same, 640 × 480 on a 15 kHz CRT included, and
+the CRT picture's position on the same page then moves the picture the way
+you see it. Games are not turned, so this is for a cabinet with games made
+for such a screen. The OSD in Pinedra's games is not turned either.
 
 ## When something goes wrong
 

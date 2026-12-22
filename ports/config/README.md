@@ -33,8 +33,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the Quake III Arena demo, Cave Story, GLExcess's textures and soundtrack). Ports by others are
   downloaded from their authors' releases at the pinned version and installed by the author's own setup.
 - **The ports' new releases.** At its start Collection asks GitHub's API for the latest release of
-  each port it installs from its author's release, gibletto's two and hust's two (hust's: their archive.org
-  item's `latest.txt`, a line as `source.txt`'s, `ia_latest`; gibletto's: `ghrel.h`, a tag
+  each port it installs from its author's release, gibletto's two, hust's two and kimchiman52's three
+  (hust's: their archive.org item's `latest.txt`, a line as `source.txt`'s, `ia_latest`; gibletto's and
+  kimchiman52's: `ghrel.h`, a tag
   may start with a "v", which it reads without; in the background, a call each, only with a certificate list:
   update_all's, else the one Pinedra ships, `pinedra/cacert.pem`). Without an answer (a MiSTer just
   switched on may have no network or no clock yet) it asks again every minute until GitHub answers, then
@@ -72,9 +73,24 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   program), the CRT's visible area, picture position and flicker filter, and with the Pinedra SPEC VR2 core on the card that core's picture width on a CRT (`all.cfg`'s `vr2_width=`): a setting of a core's own, which is not chosen from a list but made on that core, so A ends Collection and has the daemon load the core with its adjust program (`cores.txt`'s line `vr2core adjust`), which ends back in Collection. Storage: Default games folder. Music Player.
   CPU Activity: Other programs (every other program at the lowest priority while one of Pinedra's games
   runs, `pinedra_idle.py`, `all.cfg`'s `bg_idle=`), and a switch for each of the other projects' daemons
-  that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier: `all.cfg`'s
-  `hold_hybrid=`, `pause_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, 0 keeps it running, Zaparoo's
+  that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier, Remote: `all.cfg`'s
+  `hold_hybrid=`, `pause_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, `hold_remote=`, 0 keeps it running, Zaparoo's
   default. `hold_zaparoo=`, its key while the switch did nothing, is dropped).
+- **A screen on its side** (0.47.0). Settings, Display, Screen orientation: Auto, Normal, CW, CCW (`all.cfg`'s
+  `turn=`: `auto`, `0`, `cw`, `ccw`). CW and CCW say how the screen is turned as its viewer sees it, the words
+  MiSTer's arcade cores use for a cabinet's monitor. Auto, the default, reads `osd_rotate` from `MiSTer.ini`, the
+  setting that turns MiSTer's own menu: 1 is CW, 2 is CCW. Collection then draws itself turned the other way in
+  the same signal (`ui.h`'s `ui_turn`, the turn on the projection in `ui_begin` and in the scene's camera, clip
+  boxes through `ui_scissor`), in a space 600 units wide, so every resolution works as before. `turn.h` has the
+  parts without drawing and `tests/turntest.c` checks them against the drawing's transform. The layout for the
+  narrow screen is `config.c`'s `tate`: the pages' names in a line under the title, a game's page with the
+  picture and the name on top, the buttons and then the description across the screen, the settings'
+  categories in a line (left and right choose, down or A goes into the rows), dialogs as wide as the screen
+  allows. The themes' scenes draw what they spread over the width closer to the middle (`scene.c`, `narrow`),
+  so the four candles and the snow stay in sight. The CRT picture's two position rows change names there and
+  their values say the way as seen (`pos_options`): the signal's left is the top of a screen turned clockwise.
+  Not turned: the games, the music player's visualizer, and the OSD, whose rotation word from MiSTer's main
+  program the cores do not take.
 - **Background check** (`bgcheck.c`). A thread reads `/proc` every 2 seconds and keeps the last 30
   seconds: each other program's time on a processor core (its threads' `schedstat`, and the programs it
   started and waited for, `cutime` and `cstime`, so a shell loop's short programs count as its own) and
