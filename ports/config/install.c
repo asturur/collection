@@ -250,6 +250,15 @@ static const rule IKARUGA[] = {
  * a .cue with its track files, into dc/disc as Marvel vs. Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
  * and so on, which no rule could know as this game's). What a program reads is made from them after the install
  * (the ports' prepare.py) */
+/* Giga Wing 2 (ports/gigawing2, DecompRecomp's port of the arcade game): its ROM set as MAME names it, into the
+ * data folder as it is. No BIOS set. The port's prepare.py checks it after the install */
+static const rule GIGAWING2[] = {
+    R("", "gwing2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* Zero Gunner 2 (ports/zerogunner2, DecompRecomp's port too): as Giga Wing 2 */
+static const rule ZEROGUNNER2[] = {
+    R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
     R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
@@ -261,11 +270,6 @@ static const rule CRAZYTAXI[] = {
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*.gdi", ""),
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.gdi", ""),
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.cue", ""),
-};
-/* Zero Gunner 2 (ports/zerogunner2, DecompRecomp's port of the arcade game): its ROM set as MAME names it, into the
- * data folder as it is. No BIOS set. The port's prepare.py checks it after the install */
-static const rule ZEROGUNNER2[] = {
-    R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
 };
 /* hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's
  * BIOS and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
@@ -462,6 +466,8 @@ static const game_rules GAMES[] = {
       "them (crzytaxi.zip and naomi.zip, both), or the image of your own European Dreamcast disc. Either one is "
       "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.chd, .gdi with its tracks, or .cue with its "
       ".bins) with Crazy Taxi in its name"),
+    G("gigawing2", GIGAWING2, -1, "Giga Wing 2 needs the arcade game's ROM set as MAME names it: gwing2.zip. No BIOS "
+      "set.", "gwing2.zip"),
     G("zerogunner2", ZEROGUNNER2, -1, "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No "
       "BIOS set.", "zerogu2.zip"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
@@ -1836,7 +1842,7 @@ int install_size_mb(const char *game_id)
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
-        { "crazytaxi", 1320 }, { "zerogunner2", 150 },
+        { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 },
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif
