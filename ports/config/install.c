@@ -255,6 +255,10 @@ static const rule IKARUGA[] = {
 static const rule GIGAWING2[] = {
     R("", "gwing2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
 };
+/* Zero Gunner 2 (ports/zerogunner2, DecompRecomp's port too): as Giga Wing 2 */
+static const rule ZEROGUNNER2[] = {
+    R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
     R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
@@ -464,6 +468,8 @@ static const game_rules GAMES[] = {
       ".bins) with Crazy Taxi in its name"),
     G("gigawing2", GIGAWING2, -1, "Giga Wing 2 needs the arcade game's ROM set as MAME names it: gwing2.zip. No BIOS "
       "set.", "gwing2.zip"),
+    G("zerogunner2", ZEROGUNNER2, -1, "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No "
+      "BIOS set.", "zerogu2.zip"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
       "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
     G("homeworld", HOMEWORLD, 2, "Homeworld is sold in the Homeworld Remastered Collection on GOG and Steam, which "
@@ -1836,7 +1842,7 @@ int install_size_mb(const char *game_id)
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
-        { "crazytaxi", 1320 }, { "gigawing2", 150 },
+        { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 },
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif
