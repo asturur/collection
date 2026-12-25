@@ -10,17 +10,34 @@ Such a game needs this core and no driver. In MiSTer's menu and OSD it is "Pined
   which its OSD shows.
 
 `build.sh WORKDIR` downloads that zip, checks it and takes the core file out as `WORKDIR/vr2core-mister/Pinedra SPEC
-VR2.rbf`, for `/media/fat/pinedra/vr2core/` on the MiSTer. Nothing is compiled here.
+VR2.rbf`, for `/media/fat/pinedra/vr2core/` on the MiSTer. The core is not compiled here.
 
 Beside the core it lays the core's adjust program, `adjust.sh` and `adjust.py`: two files of the same repository
 (`tools/vr2/`) at a tag of their own, each pinned by its SHA-256 in `build.sh`. A change to the program is a new
 tag and a new pin here.
 
+`splash` is the core's start animation for a title whose program has none: the same one Crazy Taxi's ports play. A
+title's `run.sh` runs it right before the program, after its own checks, as `ports/gigawing2/run.sh` does. It plays
+once after the core was loaded, not with Start animation off in Pinedra Collection, and a button ends it. The game
+loads after it, so the start takes about four seconds longer. `splash.c` here is its main program. The animation and
+the access to the core are files of [Pinedra's port of the arcade's Crazy Taxi](https://gitlab.com/catallo/crazy-taxi-naomi-port),
+pinned in `build.sh` by commit and SHA-256. A port that plays the animation itself needs no line in its `run.sh`.
+
 The folder is shared by the core's titles (`ports/launcher/shared.txt`): the core reaches a player with the first
 of them and not before. A title names it in `ports/launcher/cores.txt`'s fourth field and in Pinedra Collection's
 `CORE_FILES`. The daemon asks the core for its interface level as it asks every core (the core says 20), writes the
-picture's position and the held OSD lines into it and arms Quit to Pinedra Collection. It runs no GPU clock trial:
-the core's own clock is an option in its OSD, 133 MHz without a saved choice.
+picture's position and the held OSD lines into it and arms Quit to Pinedra Collection. It runs no GPU clock trial.
+
+The core's own clock is an option in its OSD, 133 MHz without a saved choice, then 120, 109 and 100 MHz. For
+Pinedra Collection's titles it is set in Settings, General, as GPU clock (SPEC VR2): Pinedra Collection writes the
+choice into the titles' settings files (`config/NAME.CFG`, the option word's bits 67:66), which MiSTer's main
+program gives the core at its load. Under those titles the OSD does not show the line (from core 0.2.2 on): the
+daemon's word that hides the analog video lines takes it out too, so that the clock has one place.
+
+From core 0.2.3 on, with `vga_mode=subcarrier` in `MiSTer.ini` the core puts the colour carrier on the vertical
+sync pin, for a board that makes composite and S-Video with an encoder chip of its own (the SuperStation One, where
+that is the default): the picture there was black and white before. With every other `vga_mode` the pins are as
+they were.
 
 ## The picture's width on a CRT
 

@@ -193,6 +193,13 @@ static const game GAMES[] = {
     /* hust's port of G.Rev's NAOMI shooter, as his Ikaruga */
     { "underdefeat", "Under Defeat", "underdefeat", "main", "source.txt", "hust's port",
       { NULL }, { "Arcade" }, "", "gdl-0035.chd with undefeat.zip", NULL, NULL },
+    /* kimchiman52's ports */
+    { "th06", "Touhou 6", "th06", "main", "source.txt", "kimchiman52's port",
+      { NULL }, { "PC" }, "", "the six .DAT files and the bgm folder of Touhou 6 v1.02h", NULL, NULL },
+    { "th07", "Touhou 7", "th07", "main", "source.txt", "kimchiman52's port",
+      { NULL }, { "PC" }, "", "th07.dat and thbgm.dat of Touhou 7 v1.00b", NULL, NULL },
+    { "animalcrossing", "Animal Crossing", "animalcrossing", "main", "source.txt", "kimchiman52's port",
+      { NULL }, { "GameCube" }, "", "your USA disc's image (GAFE01), .iso or .gcm", NULL, NULL },
     /* Paolo Martella's OpenGL demo of 2001, its twelve scenes in a loop (ports/glexcess; 0.25.0,
      * treated like any other title): Get the game downloads its textures and its soundtrack from its
      * own site (install.c's DEMOS) into its data folder */
@@ -227,6 +234,10 @@ static const game GAMES[] = {
     { "openxw", "Star Wars: X-Wing", "openxw", "run", "openxw", "OpenXW",
       { "1998/IVFiles/XWING.OPT", "1994", "1993/RESOURCE/BMISSION.LFD" }, { "1998", "1994 CD", "1993" }, "",
       "One or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)", NULL, NULL },
+    { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
+      { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
+    { "darkforces", "Dark Forces", "darkforces", "run", "darkforces-mister", "The Force Engine",
+      { "DARK.GOB" }, { "Full game" }, "", "Four GOB files and the LFD folder from Dark Forces", NULL, NULL },
     /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
      * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
      * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
@@ -238,6 +249,55 @@ static const game GAMES[] = {
     { "crazytaxi", "Crazy Taxi", "crazytaxi", "run", "arcade/crzytaxi", "Crazy Taxi for the SPEC VR2 core",
       { "arcade/crzytaxi.zip", "dc/1ST_READ.BIN", "dc/disc" }, { "Arcade (NAOMI)", "Dreamcast", "Dreamcast" }, "",
       "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image", NULL, NULL },
+    /* Takumi's Giga Wing 2 (Capcom, NAOMI, 2000), the arcade game's own program turned back into C and built to run on
+     * the ARM, drawn by the Pinedra SPEC VR2 core (CORE_FILES). Tourniquet's port, laid out as Crazy Taxi's arcade
+     * game: the pin of the port's release in source.txt, unpacked into port/ (pin_ok), the player's gwing2.zip in the
+     * data folder as it is (install.c) and the folder's prepare.sh checks it. One version: no Version row */
+    { "gigawing2", "Giga Wing 2", "gigawing2", "run", "port/gw2", "Tourniquet's port for the SPEC VR2 core",
+      { "gwing2.zip" }, { "Arcade (NAOMI)" }, "", "gwing2.zip, as MAME names it", NULL, NULL },
+    /* Psikyo's Zero Gunner 2 (NAOMI, 2001), Tourniquet's port too, laid out as Giga Wing 2 */
+    { "zerogunner2", "Zero Gunner 2", "zerogunner2", "run", "port/zg2", "Tourniquet's port for the SPEC VR2 core",
+      { "zerogu2.zip" }, { "Arcade (NAOMI)" }, "", "zerogu2.zip, as MAME names it", NULL, NULL },
+    /* Sammy's and SNK Playmore's The King of Fighters Neowave (Atomiswave, 2004), Tourniquet's port too, laid out as
+     * Giga Wing 2. Its package brings no libraries: it runs with Pinedra's */
+    { "kofneowave", "KOF Neowave", "kofneowave", "run", "port/kofnw", "Tourniquet's port for the SPEC VR2 core",
+      { "kofnw.zip" }, { "Arcade (Atomiswave)" }, "", "kofnw.zip, as MAME names it", NULL, NULL },
+    /* MileStone's Chaos Field (NAOMI, 2004), hust's port for the SPEC VR2 core, laid out as Crazy Taxi is: the
+     * package's folder holds the start script and the pin of the port's release on its archive.org item (source.txt,
+     * "URL SHA256 SIZE unpack"), pinedra_engine.py fetches the program and unpacks it beside, the player's dump of
+     * the GD-ROM goes into the data folder as it is (install.c) and the folder's prepare.sh makes what the program
+     * reads from it (data/). No setup of the port's, no main of its own, no MiSTer.ini section. One version: no
+     * Version row. The data's alternatives: the files once made (the GD-ROM is not needed after that), else the
+     * GD-ROM */
+    { "chaosfield", "Chaos Field", "chaosfield", "run", "chaosfield-vr2", "hust's port for the SPEC VR2 core",
+      { "data/main.bin", "gdl-0025.chd" }, { "Arcade (NAOMI)", "Arcade (NAOMI)" }, "",
+      "gdl-0025.chd and cfield.zip, as MAME names them", NULL, NULL },
+    /* G.rev's Border Down (NAOMI, 2003), hust's port too, laid out as Chaos Field */
+    { "borderdown", "Border Down", "borderdown", "run", "borderdown-vr2", "hust's port for the SPEC VR2 core",
+      { "data/main.bin", "gdl-0023a.chd" }, { "Arcade (NAOMI)", "Arcade (NAOMI)" }, "",
+      "gdl-0023a.chd and bdrdown.zip, as MAME names them", NULL, NULL },
+    /* Sega's Virtua Tennis 2 (NAOMI GD-ROM, 2001), Tourniquet's port too, laid out as Giga Wing 2: the pin of the
+     * port's release in source.txt, unpacked into port/. The player's dump of the GD-ROM goes into the data folder as
+     * it is (install.c), and the folder's prepare.sh has the program make what it reads from it (vt2.dec). One
+     * version: no Version row. The data's alternatives: the file once made (the GD-ROM is not needed after that), else
+     * the GD-ROM */
+    { "virtuatennis2", "Virtua Tennis 2", "virtuatennis2", "run", "port/vt2", "Tourniquet's port for the SPEC VR2 core",
+      { "vt2.dec", "gds-0015a.chd" }, { "Arcade (NAOMI)", "Arcade (NAOMI)" }, "",
+      "gds-0015a.chd and vtennis2.zip, as MAME names them", NULL, NULL },
+    /* Capcom's Power Stone 2 (Dreamcast, 2000), kimchiman52's port for the SPEC VR2 core, laid out as Chaos Field: the
+     * package's folder holds the start script and the pin of the port's release (source.txt, "URL SHA256 SIZE
+     * unpack"), pinedra_engine.py fetches the program and unpacks it beside, the player's disc image goes into disc/
+     * of the data folder (install.c) and the folder's prepare.sh takes the disc's files out of it (data/). No setup
+     * of the port's, no main of its own, no MiSTer.ini section. One version: no Version row. The data's
+     * alternatives: the disc's files once made (the image is not needed after that), else the image */
+    { "powerstone2", "Power Stone 2", "powerstone2", "run", "powerstone2", "kimchiman52's port for the SPEC VR2 core",
+      { "data/1ST_READ.BIN", "disc" }, { "Dreamcast", "Dreamcast" }, "",
+      "your USA Dreamcast disc's image (T-1211N, version 1.000)", NULL, NULL },
+    /* Locomalito's Maldita Castilla (2012, freeware) through gmloader-next (ports/maldita), on Pinedra GPU's core with
+     * the OpenGL ES 2 profile (CORE_FILES): the game's Android build, mygame.apk and game.droid, which Get the game
+     * takes from the game's MiSTer release (install.c); its saves beside them */
+    { "maldita", "Maldita Castilla", "maldita", "run", "gmloader", "gmloader-next",
+      { "game.droid" }, { "Freeware game" }, "", "game.droid and mygame.apk (Get the game downloads them)", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -249,28 +309,42 @@ static const game GAMES[] = {
 static const struct { const char *id, *core; } CORE_NAMES[] = {
     /* gibletto's ports: his shortcuts' setname, the name his MiSTer.ini section and main go by */
     { "mvc2", "MVC2 Pinedra" }, { "cvs2", "CVS2 Pinedra" },
-    /* hust's Ikaruga: its shortcut's setname, as its setup's MiSTer.ini section names it */
-    { "ikaruga", "Ikaruga Pinedra" },
-    /* hust's Under Defeat: the same, its setup's [Under Defeat Pinedra] */
-    { "underdefeat", "Under Defeat Pinedra" },
+    /* hust's Ikaruga: the setname its setup's MiSTer.ini section has for its program on the SPEC VR2 core (from its
+     * 0.5; "Ikaruga Pinedra" is its program on Pinedra GPU, which its own entry under _Other still starts) */
+    { "ikaruga", "Ikaruga VR2" },
+    /* hust's Under Defeat: the same, its setup's [Under Defeat VR2] (from its 0.4) */
+    { "underdefeat", "Under Defeat VR2" },
+    /* kimchiman52's ports: their shortcuts' setname, as their setups' MiSTer.ini sections name them */
+    { "th06", "TH06" }, { "th07", "TH07" }, { "animalcrossing", "ACGC" },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_names.inc"
 #endif
 };
 /* ---- the games on Pinedra GPU's other core ------------------------------------------------------
  * A game written for OpenGL ES 2 (or desktop OpenGL 2.1 through Mesa) runs on the core
- * with the OpenGL ES 2 profile, config/Pinedra ES2.rbf, a core of its own beside the shared one: its
+ * with the OpenGL ES 2 profile, es2core/Pinedra ES2.rbf, a core of its own beside the shared one: its
  * programmable shaders do not fit into the same FPGA. Its shortcut loads that core under the game's
  * name, as the others load the shared one (the daemon starts the game by the name alike, cores.txt's
  * fourth field naming the core). One clock, 100 MHz; a game whose core is missing is not in MiSTer's
  * menu */
-#define ES2_CORE "config/Pinedra ES2"   /* below root, without .rbf */
+#define ES2_CORE "es2core/Pinedra ES2"  /* below root, without .rbf */
 /* The Pinedra SPEC VR2 core (0.44.0) takes the command words of the Dreamcast's and NAOMI's graphics chip, for
  * games of those machines whose own program runs on the ARM. It lies in a folder its games share
  * (ports/launcher/shared.txt), so it comes with the first of them and not before */
 #define VR2_CORE "vr2core/Pinedra SPEC VR2"
+#define VR2_ADJUST_NAME "p_SPEC VR2 picture"    /* the name its adjust program is loaded under (cores.txt) */
 static const struct { const char *id, *core; } CORE_FILES[] = {
     { "crazytaxi", VR2_CORE },
+    { "gigawing2", VR2_CORE },
+    { "zerogunner2", VR2_CORE },
+    { "kofneowave", VR2_CORE },
+    { "chaosfield", VR2_CORE },
+    { "borderdown", VR2_CORE },
+    { "ikaruga", VR2_CORE },            /* (these two with their own MiSTer main: main_vr2) */
+    { "underdefeat", VR2_CORE },
+    { "powerstone2", VR2_CORE },
+    { "maldita", ES2_CORE },
+    { "virtuatennis2", VR2_CORE },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_files.inc"
 #endif
@@ -286,20 +360,34 @@ static const char *core_file_of(int g)
             return CORE_FILES[i].core;
     return NULL;
 }
+static int main_game(int g);
 /* a game on the SPEC VR2 core: the game's own program, which draws through that core and not through the driver.
- * Its page has Analog video alone: no window to size, no textures or frame rate of the driver's */
+ * Its page has Analog video alone: no window to size, no textures or frame rate of the driver's. Not a port with
+ * its own MiSTer main (main_vr2), which is set up, started and shown as gibletto's are */
 static int vr2_game(int g)
 {
     const char *c = core_file_of(g);
-    return c && !strcmp(c, VR2_CORE);
+    return c && !strcmp(c, VR2_CORE) && !main_game(g);
+}
+/* ... and hust's Ikaruga and Under Defeat: that core, with their own MiSTer main */
+static int main_vr2(int g)
+{
+    const char *c = core_file_of(g);
+    return c && !strcmp(c, VR2_CORE) && main_game(g);
 }
 /* A game on that core with two versions (0.44.1): one entry, each version's files in a folder of its own in the data
  * folder, and on its page the Version row of gibletto's ports (SET_VER_MVC2: Arcade, Dreamcast), which lists the
  * versions whose files are there. A row: the game, and for each of the row's values in its order up to two files of
  * the data folder that say the version is there. Crazy Taxi: the arcade game's ROM set in arcade/; the Dreamcast
  * disc's image in dc/disc, its files in dc/ once they are made (prepare.sh) */
-static const struct { const char *id; const char *file[2][2]; } VR2_VERS[] = {
-    { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } } },
+static const struct { const char *id; const char *file[2][2]; const char *name[2], *need[2]; } VR2_VERS[] = {
+    /* (name, need: a version as the install window calls it, and its files as a player has them, for the window's
+     * text when the other version is there already, vr2_other) */
+    { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } },
+      { "arcade", "Dreamcast" },
+      { "crzytaxi.zip and naomi.zip, as MAME names them, both",
+        "the image of your own European disc, as a .chd, a .gdi with its tracks or a .cue with its .bins, with "
+        "Crazy Taxi in its name" } },
 };
 static int vr2_two(int g)
 {
@@ -332,7 +420,7 @@ static const char *core_old(int g)
 typedef struct {
     char pver[16];              /* the port's Pinedra version (DIR/VERSION, SemVer), "" none */
     char hver[16];              /* gibletto's ports: the version his setup put in games/DIR, "" none (an
-                                   older one than pver: Install and launch updates it, 0.26.0) */
+                                   older one than pver: its page offers the update, 0.26.0) */
     int installed;              /* the engine is there */
     int avail;                  /* in the release's list (pinedra/cores.txt): its engine comes with its game */
     int data;                   /* the first data alternative found, -1 none */
@@ -357,8 +445,13 @@ static int exists(const char *dir, const char *rel)
  * 0.44.1 a line a package and a fifth word, the folder of DIR it is unpacked into): pinedra_engine.py install
  * downloads the packages, unpacks them into DIR and writes DIR/pinned.txt last, the packages' SHA-256 (with a '+'
  * between them) and then each file they gave. pin_sha: what source.txt names, in that form, 0 for a folder without
- * such a pin. pin_ok: no pin, or the programs unpacked are the ones named (an update of Pinedra's brings a new
- * source.txt alone: the game then counts as not installed, and its Launch fetches the new program first) */
+ * such a pin. pin_state: 1 no pin, or the programs unpacked are the ones named. 0 none unpacked yet. -1 those of
+ * another pin: an update of Pinedra's brought a new source.txt alone. pin_ok: not 0. A game with the programs of
+ * the pin before is installed and starts with them, from MiSTer's menu too. The new ones are fetched while Pinedra
+ * Collection runs, by itself and in the background (bgu_next): the player is not asked and nothing is offered,
+ * no UPDATE and no button. Those are for the ports that their own setup installs (main_older). Until 0.46.3 a
+ * pin other than the one unpacked made the game "not installed": the first release with a new pin would have
+ * taken a game a player had installed out of MiSTer's menu */
 static int pin_sha(const char *dir, char *sha, size_t n)
 {
     char p[1024], line[1400], a[4][600];
@@ -378,7 +471,7 @@ static int pin_sha(const char *dir, char *sha, size_t n)
     fclose(f);
     return found;
 }
-static int pin_ok(const char *dir)
+static int pin_state(const char *dir)
 {
     char p[1024], want[600], have[600] = "";
     if (!pin_sha(dir, want, sizeof want))
@@ -390,8 +483,12 @@ static int pin_ok(const char *dir)
             have[0] = 0;
         fclose(f);
     }
-    return !strcasecmp(have, want);
+    return !have[0] ? 0 : !strcasecmp(have, want) ? 1 : -1;
 }
+static int pin_ok(const char *dir) { return pin_state(dir) != 0; }
+/* each game's pin_state as games_scan and an update's end found it (the pages read this, not the files), 1 for a
+ * game whose program is not there: nothing of a pin before to bring up to date */
+static int gpin[NGAMES];
 
 /* each game's data folder (0.9.0): its own files and all it writes, apart from the
  * package's in root/DIR (the engine, its libraries, the scripts); settings/paths.cfg's data.DIR=,
@@ -401,7 +498,6 @@ static const char *data_path(const char *dir);
 static int data_offline(const char *dir, const char *path);
 /* gibletto's ports (below, with the paths) */
 static int main_dir(const char *dir);
-static int main_game(int g);
 static int ext_game(int g);
 static int ver_cmp(const char *a, const char *b);
 static unsigned main_versions(const char *id, const char *dir);
@@ -544,6 +640,7 @@ static void games_scan(void)
         snprintf(p, sizeof p, "%s/%s/VERSION", root, GAMES[i].dir);
         first_line(p, gs[i].pver, sizeof gs[i].pver);
         gs[i].installed = exists(GAMES[i].dir, GAMES[i].engine) && pin_ok(GAMES[i].dir);
+        gpin[i] = gs[i].installed ? pin_state(GAMES[i].dir) : 1;
         gs[i].avail = in_release(i);
         snprintf(gdata[i], sizeof gdata[i], "%s", data_path(GAMES[i].dir));
         ggone[i] = data_offline(GAMES[i].dir, gdata[i]);
@@ -592,7 +689,7 @@ static void games_scan(void)
 static int engine_ok(int g) { return gs[g].installed || gs[g].avail; }
 
 /* a title that needs no data to start (its data folder holds only what it makes itself): installed, its
- * data counts as there; in the release, Install and launch installs it (update_all's filter names it
+ * data counts as there; in the release, Install on its page installs it (update_all's filter names it
  * only then). Like any other title, its data lives in a folder in games/pinedra, movable and deletable */
 static int data_free(int g)
 {
@@ -839,14 +936,22 @@ static const char *games_root(void)
 
 /* ---- gibletto's ports (0.21.0) -------------------------------------------------------------- */
 
+/* kimchiman52's three: their data is on the SD card only */
+static int kimch_dir(const char *dir)
+{
+    return !strcmp(dir, "th06") || !strcmp(dir, "th07") || !strcmp(dir, "animalcrossing");
+}
+
 /* his games (GAMES' script "main"): installed by his own setup, started by his own MiSTer main; hust's
- * Ikaruga and Under Defeat the same way (their setups modelled on his) */
+ * Ikaruga and Under Defeat the same way (their setups modelled on his), and kimchiman52's three */
 static int main_dir(const char *dir)
 {
-    return !strcmp(dir, "mvc2") || !strcmp(dir, "cvs2") || !strcmp(dir, "ikaruga") || !strcmp(dir, "underdefeat");
+    return !strcmp(dir, "mvc2") || !strcmp(dir, "cvs2") || !strcmp(dir, "ikaruga") || !strcmp(dir, "underdefeat") ||
+           kimch_dir(dir);
 }
 static int main_game(int g) { return main_dir(GAMES[g].dir); }
-/* hust's: their releases on archive.org (source.txt's address in their item; ia_latest) */
+/* hust's: their releases on archive.org (source.txt's address in their item). The pinned one alone: gl_thread asks
+ * nothing for them, a newer one comes with a new pin (main_older) */
 static int ia_dir(const char *dir) { return !strcmp(dir, "ikaruga") || !strcmp(dir, "underdefeat"); }
 
 /* a port its author releases with his own setup, which Pinedra Collection runs (0.29.0: Turbochop's Super
@@ -860,7 +965,9 @@ static int no_move(int g) { return main_game(g) || ext_game(g); }
 
 /* a game's versions, as his shortcuts name them to his main (<file path>: --arcade, --dc), and the
  * files that tell each is there, in a folder below games/DIR, as his launchers look for them
- * (games/mvc2/mvc2-pinedra, games/cvs2/cvs2-pinedra) */
+ * (games/mvc2/mvc2-pinedra, games/cvs2/cvs2-pinedra): any one of the names between '|', each of the groups
+ * between '&' */
+#define KOUMAKYOU "\xe7\xb4\x85\xe9\xad\x94\xe9\x83\xb7"   /* Touhou 6's Japanese name, Koumakyou, in UTF-8 */
 typedef struct { const char *id, *label, *path, *dir, *files; } main_ver;
 static const main_ver MAIN_VERS[] = {
     { "mvc2", "Arcade", "arcade", "roms/mvsc2", "mvsc2.bin|mvsc2.zip|epr-23085a.ic11" },
@@ -876,6 +983,11 @@ static const main_ver MAIN_VERS[] = {
     /* Under Defeat: the same, MAME's undefeat set in roms/undefeat */
     { "underdefeat", "Arcade", "arcade", "roms/undefeat", "gdl-0035.chd" },
     { "underdefeat", "Arcade", "arcade", "data", "main.bin" },
+    /* kimchiman52's: the player's files in the game's own folder */
+    { "th06", "PC", "pc", ".", KOUMAKYOU "CM.DAT&" KOUMAKYOU "ED.DAT&" KOUMAKYOU "IN.DAT&" KOUMAKYOU "MD.DAT&"
+      KOUMAKYOU "ST.DAT&" KOUMAKYOU "TL.DAT" },
+    { "th07", "PC", "pc", ".", "th07.dat&thbgm.dat" },
+    { "animalcrossing", "GameCube", "gc", "disc", "*.iso|*.gcm|where.txt" },
 };
 #define NMAIN_VERS ((int)(sizeof MAIN_VERS / sizeof MAIN_VERS[0]))
 
@@ -923,9 +1035,13 @@ static unsigned main_versions_at(const char *id, const char *base)
     for (int i = 0; i < NMAIN_VERS; i++) {
         if (strcmp(MAIN_VERS[i].id, id))
             continue;
-        char d[800];
+        char d[800], all[160], *save;
         snprintf(d, sizeof d, "%.600s/%s", base, MAIN_VERS[i].dir);
-        if (!dir_has(d, MAIN_VERS[i].files))
+        snprintf(all, sizeof all, "%s", MAIN_VERS[i].files);
+        int has = 1;
+        for (char *t = strtok_r(all, "&", &save); t && has; t = strtok_r(NULL, "&", &save))
+            has = dir_has(d, t);
+        if (!has)
             continue;
         /* a disc: a Dreamcast's (its program 1ST_READ.BIN; a PlayStation 2 disc of the same name, one
          * Capcom vs. SNK 2 download, is not), a .chd as it is (not read here) */
@@ -947,7 +1063,7 @@ static unsigned main_versions_at(const char *id, const char *base)
 static unsigned main_versions(const char *id, const char *dir)
 {
     unsigned m = 0;
-    for (int i = 0; i < nstores; i++) {
+    for (int i = 0; i < (kimch_dir(dir) ? 1 : nstores); i++) {       /* stores[0]: the SD card */
         char b[700];
         snprintf(b, sizeof b, "%.500s/games/%s", stores[i].mount, dir);
         m |= main_versions_at(id, b);
@@ -1042,7 +1158,8 @@ static const char *data_path(const char *dir)
     if (main_dir(dir)) {
         /* gibletto's ports: games/DIR (not games/pinedra/DIR) on the first drive that holds a version's
          * data, the USB drives first, as his launchers look; else on the default games folder's
-         * drive. His program and the saves stay on the SD card's games/DIR whatever (his setup) */
+         * drive. His program and the saves stay on the SD card's games/DIR whatever (his setup).
+         * kimchiman52's: the SD card's alone (kimch_dir) */
         for (int i = 0; i < nstores; i++) {
             char c[700];
             snprintf(c, sizeof c, "%.400s/games/%s", stores[i].mount, dir);
@@ -1052,7 +1169,9 @@ static const char *data_path(const char *dir)
         }
         const char *gr = games_root(), *tail = "/games/pinedra";
         size_t gl = strlen(gr), tl = strlen(tail);
-        if (best >= 0)
+        if (kimch_dir(dir))
+            snprintf(p, sizeof p, "%s/games/%s", fat_base(), dir);
+        else if (best >= 0)
             snprintf(p, sizeof p, "%.400s/games/%s", stores[best].mount, dir);
         else if (gl > tl && !strcmp(gr + gl - tl, tail))
             snprintf(p, sizeof p, "%.*s/games/%s", (int)(gl - tl), gr, dir);
@@ -1371,6 +1490,7 @@ static void data_settle(void)
  * leave empty. The package's files stay where they are. Without FILES nothing moves (mv_open). */
 static float now;                       /* (the clock, defined with the pages' state below) */
 static void say(const char *msg);
+static int bgu_refuse(int g);           /* its new program is being fetched: said, and nothing done (bgu_holds) */
 static int themes_shown(void);
 /* The new year's first moments (the hidden theme, its first hour): everything of the interface is gone and
  * the background alone is there, the fireworks and the year in big, until a key or a button is pressed. The
@@ -1728,7 +1848,7 @@ static const char *files_where(int g)
 
 static void mv_open(int g)
 {
-    if (atomic_load(&mv.state) == 1)
+    if (atomic_load(&mv.state) == 1 || bgu_refuse(g))
         return;
     if (!strncmp(gdata[g], root, strlen(root)) && !pkg_load()) {
         say("Can't move: Pinedra's list of its own files is missing");
@@ -2194,6 +2314,17 @@ static void mgl_setname(char *s, size_t n, const char *name)
 /* a shortcut to the shared core under the name NAME (NULL: its own, Config's), with FILE as the
  * <file> path main passes on (gibletto's ports: the version, as his shortcuts have it; NULL none); 0
  * when written */
+/* the core file of game G's own core, as the row GPU clock chose: the ES2 profile's folder has its core for two
+ * clocks as the shared one has (es2core, "Pinedra ES2" at 125 MHz and "Pinedra ES2 100 MHz") */
+static const char *own_core_now(int g)
+{
+    static const char slow[] = ES2_CORE " 100 MHz";
+    const char *c = core_file_of(g);
+    char p[1100];
+    snprintf(p, sizeof p, "%s/%s.rbf", root, slow);
+    return !strcmp(c, ES2_CORE) && gpu_mhz_now == 100 && access(p, F_OK) == 0 ? slow : c;
+}
+
 /* the core file a shortcut for the game core NAME loads (NULL: Config's own) */
 static const char *mgl_core(const char *name)
 {
@@ -2201,7 +2332,7 @@ static const char *mgl_core(const char *name)
         return SHARED_CORE;
     for (int g = 0; g < NGAMES; g++)
         if (core_file_of(g) && !strcmp(core_of(g), name))
-            return core_file_of(g);
+            return own_core_now(g);
     return game_core();
 }
 
@@ -2228,7 +2359,7 @@ static int mgl_write_f(const char *mgl, const char *name, const char *file)
 
 static int mgl_write(const char *mgl, const char *name) { return mgl_write_f(mgl, name, NULL); }
 
-/* whether the shortcut MGL is mgl_write_f's for NAME and FILE (NULL: any) (a shortcut of a version
+/* whether the shortcut MGL is mgl_write_f's for NAME and FILE (NULL: one without a file line) (a shortcut of a version
  * before, with same_dir="1", is not: it is made anew) */
 static int mgl_names_f(const char *mgl, const char *name, const char *file)
 {
@@ -2242,7 +2373,7 @@ static int mgl_names_f(const char *mgl, const char *name, const char *file)
     size_t k = fread(buf, 1, sizeof buf - 1, f);
     fclose(f);
     buf[k] = 0;
-    return strstr(buf, rbf) && strstr(buf, set) && (!file || strstr(buf, fp));
+    return strstr(buf, rbf) && strstr(buf, set) && (file ? strstr(buf, fp) != NULL : !strstr(buf, "<file"));
 }
 
 static int shared_core(void)
@@ -2633,6 +2764,31 @@ static const setting SETTINGS[] = {
     { "Ship inertia", "inertia", "Original: the ship speeds up over a few frames and drifts on after you let go, as "
       "in 1995. Off: full speed at once and a stop the moment you let go. The game's own demos keep the original.",
       2, 0, { "Original", "Off" }, { "1", "0" } },
+    /* hust's NAOMI ports (0.49.0): Chaos Field's and Border Down's from Collection's file, Ikaruga's and Under
+     * Defeat's their OSD's line of the same name (bios_path) */
+    { "NAOMI BIOS", "naomi_bios", "Starts through the arcade board's BIOS (from the game's zip or naomi.zip). Test "
+      "during its logo opens the system menu.", 2, 0, { "Off", "On" }, { "0", "1" } },
+    /* The native Pilotwings launcher understands these rows when display.sh is installed. */
+    { "Graphics", "pw_preset", "Enhanced gives you a sharper picture and more distant detail. Normal uses 640 x 480, "
+      "original detail distances and MSAA.", 2, 0, { "Normal", "Enhanced" }, { "normal", "enhanced" } },
+    { "Frame rate", "pw_rate", "Draw 60 or 30 frames per second. Flight controls, time and replays run at the same speed.",
+      2, 0, { "60 fps", "30 fps" }, { "60", "30" } },
+    { "Aspect ratio", "pw_aspect", "4:3 suits a CRT. 16:9 shows more to either side on HDMI. Both outputs share this view.",
+      2, 0, { "4:3", "16:9" }, { "4:3", "16:9" } },
+    { "Advanced", "pw_panel", "Open the Enhanced settings. Back closes this tab and keeps your choices.",
+      1, 0, { "" }, { "" } },
+    { "Resolution", "pw_size", "Choose the internal picture size. At 16:9, 640 x 480 is anamorphic for a wide HDMI display.",
+      2, 0, { "High", "640 x 480" }, { "auto", "480" } },
+    { "Level of detail", "pw_lod", "Extended keeps detailed models visible 25% farther away. Original uses the cartridge distances.",
+      2, 0, { "Extended", "Original" }, { "125", "100" } },
+    { "Mipmaps", "pw_mips", "Reduce shimmer on distant surfaces. Menus and instruments keep their original textures.",
+      2, 0, { "On", "Off" }, { "1", "0" } },
+    { "MSAA", "pw_msaa", "Smooth polygon edges. This costs more at high resolutions.",
+      2, 0, { "Off", "On" }, { "0", "1" } },
+    { "Analogue camera", "pw_camera", "Smooth camera movement with the right stick. Off keeps the original C-button camera.",
+      2, 0, { "On", "Off" }, { "1", "0" } },
+    { "Restore defaults", "pw_reset", "Restore the five Advanced choices. Keep the current aspect ratio and frame rate.",
+      1, 0, { "" }, { "" } },
 #ifdef PND_OVERLAY
 #include "overlay/config_settings.inc"
 #endif
@@ -2665,7 +2821,10 @@ static const setting SETTINGS[] = {
 #define SET_IKA_FLIP 25                 /* ... Flip */
 #define SET_IKA_SCALE 26                /* ... HDMI integer scale */
 #define SET_INERTIA 27                  /* Tyrian's Ship inertia */
-#define SET_LAST SET_INERTIA            /* the last public row */
+#define SET_BIOS 28                     /* hust's NAOMI ports' NAOMI BIOS */
+enum { SET_PW_PRESET = SET_BIOS + 1, SET_PW_RATE, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
+       SET_PW_LOD, SET_PW_MIPS, SET_PW_MSAA, SET_PW_CAMERA, SET_PW_RESET };
+#define SET_LAST SET_PW_RESET            /* the last public row */
 #define MAX_ROWS 12                     /* rows a game's page shows at most */
 /* (rows after the last: the overlay's titles' own, numbered in overlay/config_set_defs.inc) */
 #ifdef PND_OVERLAY
@@ -2674,7 +2833,27 @@ static const setting SETTINGS[] = {
 _Static_assert(NSET == SET_LAST + 1, "SETTINGS: one row for each SET_ define, in order");
 #endif
 #define RES_240P_TEXT "640 x 240 (240p)"
+_Static_assert(NSET <= 64, "load_file presence mask");
 static int setv[NGAMES][NSET];
+static int pw_available, pw_tab;
+static int pw_game(int g) { return pw_available && !strcmp(GAMES[g].id, "pilotwings64"); }
+static int pw_rows(int g, int *rows)
+{
+    int n = 0;
+    if (pw_tab) {
+        for (int k = SET_PW_PANEL; k <= SET_PW_RESET; k++)
+            rows[n++] = k;
+    } else {
+        rows[n++] = SET_PW_PRESET;
+        rows[n++] = SET_PW_RATE;
+        if (setv[g][SET_PW_PRESET]) {
+            rows[n++] = SET_PW_ASPECT;
+            rows[n++] = SET_PW_PANEL;
+        }
+        rows[n++] = SET_SCAN;
+    }
+    return n;
+}
 
 /* A game's row's value K as the page and its menu name it, and the row's help: the row's own, but for Ikaruga's
  * Resolution (0.35.0), which names what the game draws. Its options.txt keeps lines=240 or 480 whatever Rotate says,
@@ -2685,6 +2864,8 @@ static int ika_turned(int g) { return !strcmp(GAMES[g].id, "ikaruga") && setv[g]
 
 static const char *opt_text(int g, int k, int v)
 {
+    if (k == SET_PW_SIZE && !v)
+        return setv[g][SET_PW_ASPECT] ? "1280 x 720" : "1024 x 768";
     if (k == SET_RES_MAIN && ika_turned(g))
         return v == 1 ? "360 x 480" : "480 x 640 (HDMI)";
     if (k == SET_RES_MAIN && !strcmp(GAMES[g].id, "ikaruga"))
@@ -2717,7 +2898,8 @@ static const setting CSETTINGS[] = {
     /* gibletto's releases asked of GitHub (gl_thread) or not (0.34.0, a player's wish: no UPDATE he cannot clear) */
     { "Check for updates", "update_check", "Asks GitHub for new releases of the ports Pinedra Collection installs from "
       "their authors' GitHub (Marvel vs. Capcom 2, Capcom vs. SNK 2, Ikaruga) while it runs, and marks a game with "
-      "UPDATE when there is one. Off asks nothing, downloads no title pictures and "
+      "UPDATE when there is one. After an update of Pinedra it also downloads the new programs of the games you "
+      "have installed, in the background. Off asks nothing, downloads no title pictures and no programs and "
       "shows no UPDATE: the games stay as they are until you turn it on again.", 2, 0, { "On", "Off" },
       { "1", "0" } },
     /* the theme: the accent's and the background's colours and what stands behind the pages (ui.c's
@@ -2814,7 +2996,7 @@ static setting ASETTINGS[] = {
       { "0", "1" } },
     /* other projects' daemons that keep working on a timer while a core not their own runs (0.33.0): held
      * while one of Pinedra's games runs, or not. All.cfg's hold_hybrid=, pause_zaparoo=, hold_misterzine=,
-     * hold_frontier= (0 keeps it running), which pinedrad.sh reads at each game's start; in the order of bgcheck.c's
+     * hold_frontier=, hold_remote= (0 keeps it running), which pinedrad.sh reads at each game's start; in the order of bgcheck.c's
      * BG_KNOWN. The category CPU Activity, with the background check's list under its button Processes. Zaparoo
      * keeps running by default, so that its cards switch games: during a game its threads are at the lowest
      * priority with the other programs' (pinedra_idle.py, thread by thread). Its key before, hold_zaparoo=,
@@ -2836,6 +3018,10 @@ static setting ASETTINGS[] = {
       "starts several small programs each time, which can make games stutter. Paused, it waits while one of "
       "Pinedra's games runs and carries on when you leave the game, so Frontier's cores start as before.", 2, 0,
       { "Paused during games", "Keeps running" }, { "1", "0" } },
+    { "Remote (mrext)", "hold_remote", "Remote, which controls the MiSTer from a phone or a browser, at times reads through all "
+      "the arcade games on the SD card. That can take minutes and make a game stutter. Paused, it waits "
+      "while one of Pinedra's games runs, and your phone can't control the MiSTer until you leave the game.", 2, 0,
+      { "Paused during games", "Keeps running" }, { "1", "0" } },
     /* every other program at the lowest priority while one of Pinedra's games runs (0.33.0: pinedrad.sh,
      * pinedra_idle.py, Linux's SCHED_IDLE), all.cfg's bg_idle= (0 leaves them as they are) */
     { "Other programs", "bg_idle", "While one of Pinedra's games runs, the other programs in the background get "
@@ -2855,6 +3041,25 @@ static setting ASETTINGS[] = {
       "them. A narrower picture brings its left and right edges into view. The height stays as it is. Press A to "
       "set it: the SPEC VR2 core loads with a test picture, where left and right change the width, A keeps it and "
       "B leaves it as it was. HDMI isn't affected.", 21, 20, { 0 }, { 0 } },
+    /* the Pinedra SPEC VR2 core's own clock (0.46.0), a second setting of that core's own. Its OSD has it as the
+     * option word's bits 67:66 (133, 120, 109 and 100 MHz, 133 without a saved choice), which the framework sets the
+     * core's clock from. MiSTer's main program keeps the option word in the title's settings file and gives it to
+     * the core at its load: all.cfg's vr2_mhz= is written into the settings files of the core's titles with the
+     * Display page's bits (osd_files), so the clock is Collection's from a title's next start. A list here, as the
+     * GL core's clock has: nothing on the picture to judge it by. The row is there once the core is on the card
+     * (vr2_core_on) */
+    { "GPU clock (SPEC VR2)", "vr2_mhz", "The clock of the Pinedra SPEC VR2 core in its games, such as Crazy Taxi. "
+      "133 MHz is the clock the core is made to run at. Choose a lower one if a game freezes or shows wrong pixels. "
+      "Takes effect from the next start of a game.", 4, 0,
+      { "133 MHz", "120 MHz", "109 MHz", "100 MHz" }, { "133", "120", "109", "100" } },
+    /* A screen that stands on its side (0.47.0): an arcade cabinet's, for vertical games. Pinedra Collection draws
+     * itself turned a quarter (ui.h, ui_turn), in the same signal as before, with a layout for the narrow screen
+     * (tate). Its own pages alone: a game draws as it is made, and such a cabinet has the games made for it */
+    { "Screen orientation", "turn", "For a screen that stands on its side, as in an arcade cabinet for vertical "
+      "games. Pinedra Collection then draws itself upright on it. CW: the screen is turned clockwise. CCW: "
+      "counter-clockwise. Auto follows osd_rotate in MiSTer.ini, the setting that turns MiSTer's own menu: 1 is "
+      "CW and 2 is CCW. Games are not turned.", 4, 0, { "Auto", "Normal", "CW", "CCW" },
+      { "auto", "0", "cw", "ccw" } },
 };
 #define NASET ((int)(sizeof ASETTINGS / sizeof ASETTINGS[0]))
 static int asetv[NASET];
@@ -2867,10 +3072,12 @@ static int asetv[NASET];
 #define ASET_HOLD 14                    /* the daemons held during games, BG_NKNOWN from here (0.33.0) */
 #define ASET_IDLE (ASET_HOLD + BG_NKNOWN)       /* Other programs' (0.33.0) */
 #define ASET_VR2W (ASET_IDLE + 1)       /* the SPEC VR2 core's picture width (0.45.0) */
-_Static_assert(ASET_VR2W == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
+#define ASET_VR2CLK (ASET_VR2W + 1)     /* ... its clock (0.46.0) */
+#define ASET_TURN (ASET_VR2CLK + 1)     /* Screen orientation's (0.47.0) */
+_Static_assert(ASET_TURN == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
                ASET_OVERLAY == ASET_SPLASH - 1 && ASET_GPU == ASET_OVERLAY - 1 && ASET_CPU == ASET_GPU - 1,
-               "The SPEC VR2 core's picture width is ASETTINGS' last row, Other programs before it, the held "
-               "daemons the ones before, then TV game mode and Start animation");
+               "Screen orientation is ASETTINGS' last row, the SPEC VR2 core's clock and its picture width before it, "
+               "then Other programs, the held daemons the ones before, then TV game mode and Start animation");
 static int cpu_chosen;                  /* all.cfg has the player's clock (the question was answered) */
 #define NSROW (NCSET + NASET + NPSET)
 #define AREA_ROW NCSET                  /* the visible area's row on the settings page */
@@ -2886,6 +3093,8 @@ static int cpu_chosen;                  /* all.cfg has the player's clock (the q
 #define HOLD_ROW(k) (NCSET + ASET_HOLD + (k))
 #define IDLE_ROW (NCSET + ASET_IDLE)
 #define VR2W_ROW (NCSET + ASET_VR2W)    /* the SPEC VR2 core's picture width */
+#define VR2CLK_ROW (NCSET + ASET_VR2CLK)        /* ... its clock */
+#define TURN_ROW (NCSET + ASET_TURN)    /* Screen orientation's */
 #define ASET_OSD 4                      /* the analog video settings' places, four from here (0.14.0) */
 #define OSD_ROW(i) (NCSET + ASET_OSD + (i))
 #define OSD_KEYS (0xFu << ASET_OSD)     /* their bits in load_file's answer */
@@ -2893,9 +3102,10 @@ static int cpu_chosen;                  /* all.cfg has the player's clock (the q
 /* the visible area's options: 80 to 99 % in steps of 1, then the whole screen (right makes the
  * picture larger, left smaller); the position's: 32 pixels left to 30 right in steps of 2, 16 lines
  * up to 15 down (the core's range), the value in pixels and lines */
+static void pos_options(void);
 static void all_options(void)
 {
-    static char alab[NOPT][16], aval[NOPT][8], lab[2][NOPT][24], val[2][NOPT][8];
+    static char alab[NOPT][16], aval[NOPT][8];
     for (int i = 0; i < ASETTINGS[0].n; i++) {
         int p = 80 + i;
         snprintf(aval[i], sizeof aval[i], "%d", p);
@@ -2916,16 +3126,36 @@ static void all_options(void)
         ASETTINGS[ASET_VR2W].opt[i] = wlab[i];
         ASETTINGS[ASET_VR2W].val[i] = aval[i];
     }
+    pos_options();
+}
+
+/* The position's rows say where the picture goes as its viewer sees it. On a screen on its side (ui_turn) that
+ * is another way than in the signal, whose pixels and lines the values are: a screen turned clockwise shows the
+ * signal's left at the top and its top at the right, one turned counter-clockwise its left at the bottom and its
+ * top at the left. So the two rows change names and help there, and each value says the way seen. Made again
+ * when the screen's turn changes (apply_turn) */
+static void pos_options(void)
+{
+    static char lab[2][NOPT][24], val[2][NOPT][8];
+    static const char *name[2], *help[2];
+    if (!name[0])
+        for (int k = 0; k < 2; k++)
+            name[k] = ASETTINGS[1 + k].label, help[k] = ASETTINGS[1 + k].help;
+    for (int k = 0; k < 2; k++) {
+        ASETTINGS[1 + k].label = name[ui_turn ? !k : k];
+        ASETTINGS[1 + k].help = help[ui_turn ? !k : k];
+    }
     for (int i = 0; i < NOPT; i++) {
         int x = 2 * (i - 16), y = i - 16;
         snprintf(val[0][i], sizeof val[0][i], "%d", x);
         snprintf(val[1][i], sizeof val[1][i], "%d", y);
         if (x)
-            snprintf(lab[0][i], sizeof lab[0][i], "%d pixels %s", abs(x), x < 0 ? "left" : "right");
+            snprintf(lab[0][i], sizeof lab[0][i], "%d pixels %s", abs(x), turn_seen(ui_turn, x < 0 ? 0 : 1));
         else
             snprintf(lab[0][i], sizeof lab[0][i], "Centre");
         if (y)
-            snprintf(lab[1][i], sizeof lab[1][i], "%d line%s %s", abs(y), abs(y) > 1 ? "s" : "", y < 0 ? "up" : "down");
+            snprintf(lab[1][i], sizeof lab[1][i], "%d line%s %s", abs(y), abs(y) > 1 ? "s" : "",
+                     turn_seen(ui_turn, y < 0 ? 2 : 3));
         else
             snprintf(lab[1][i], sizeof lab[1][i], "Centre");
         for (int k = 0; k < 2; k++) {
@@ -2956,20 +3186,21 @@ static const setting *srow(int r, int **v)
 #define GAMES_ROW (NCSET + NASET + PSET_GAMES)
 static const struct { const char *name; int n; int rows[16]; } SCATS[] = {
     /* the menu folder in General since 0.11.6 */
-    { "General", 7, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
+    /* (the SPEC VR2 core's clock under the GL core's: only with that core on the card, row_shown) */
+    { "General", 8, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, VR2CLK_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
-    /* (its last row, the SPEC VR2 core's picture width: only with that core on the card, scat_n) */
-    { "Display", 12, { 0, OSD_ROW(0), OSD_ROW(1), OSD_ROW(2), OSD_ROW(3), FILL_ROW, TVGAME_ROW,
-                       AREA_ROW, HPOS_ROW, VPOS_ROW, MIX_ROW, VR2W_ROW } },
+    /* (its last row, the SPEC VR2 core's picture width: only with that core and its program on the card) */
+    { "Display", 13, { 0, OSD_ROW(0), OSD_ROW(1), OSD_ROW(2), OSD_ROW(3), FILL_ROW, TVGAME_ROW,
+                       AREA_ROW, HPOS_ROW, VPOS_ROW, MIX_ROW, TURN_ROW, VR2W_ROW } },
     { "Storage", 1, { GAMES_ROW } },
     /* the games' music (0.20.0: a music player for the installed games' music files): no rows of
      * settings, its own list (music_panel); named "Music Player" */
     { "Music Player", 0, { 0 } },
     /* every other program's priority in games and the other projects' daemons held during games, and under
      * them the button Processes (0.33.0: proc_dialog, what they take) */
-    { "CPU Activity", 5, { IDLE_ROW, HOLD_ROW(0), HOLD_ROW(1), HOLD_ROW(2), HOLD_ROW(3) } },
+    { "CPU Activity", 6, { IDLE_ROW, HOLD_ROW(0), HOLD_ROW(1), HOLD_ROW(2), HOLD_ROW(3), HOLD_ROW(4) } },
     /* the themes: a category of their own, after the others (their places stay as they were). No rows of
      * settings: a list of the themes, each with a few words, chosen by going up and down it (themes_panel) */
     { "Themes", 0, { CSET_THEME } },
@@ -2994,22 +3225,50 @@ static int vr2_adjust_there(void)
     snprintf(p, sizeof p, "%s/vr2core/adjust.sh", root);
     return access(p, F_OK) == 0;
 }
-/* a category's rows: its list's, less the row of a core that is not on the card */
+/* ... and the core alone, for a setting of its own that is chosen from a list here (its clock) */
+static int vr2_core_on(void)
+{
+    char p[1100];
+    snprintf(p, sizeof p, "%s/%s.rbf", root, VR2_CORE);
+    return access(p, F_OK) == 0;
+}
+/* a row that is shown: every row but those of a core that is not on the card. Looked at once a second (the
+ * pages ask for every row at every frame) */
+static int row_shown(int r)
+{
+    static float t_seen = -10;
+    static int adj, core;
+    if (r != VR2W_ROW && r != VR2CLK_ROW)
+        return 1;
+    if (now - t_seen > 1 || now < t_seen) {
+        adj = vr2_adjust_there(), core = vr2_core_on();
+        t_seen = now;
+    }
+    return r == VR2W_ROW ? adj : core;
+}
+/* a category's rows as they are shown: their number, and the i-th of them */
 static int scat_n(int c)
 {
-    int n = SCATS[c].n;
-    if (c == SCAT_DISPLAY && SCATS[c].rows[n - 1] == VR2W_ROW && !vr2_adjust_there())
-        n--;
+    int n = 0;
+    for (int k = 0; k < SCATS[c].n; k++)
+        n += row_shown(SCATS[c].rows[k]);
     return n;
+}
+static int scat_row(int c, int i)
+{
+    for (int k = 0; k < SCATS[c].n; k++)
+        if (row_shown(SCATS[c].rows[k]) && i-- == 0)
+            return SCATS[c].rows[k];
+    return SCATS[c].rows[0];
 }
 static int s_top;                       /* the category's first row in view, where its rows scroll */
 static float sm_stop;
 
 /* the settings of settings/ID.cfg into v, the defaults where it has none; bit s set for each
  * setting it holds */
-static unsigned load_file(const char *id, const setting *set, int n, int *v)
+static uint64_t load_file(const char *id, const setting *set, int n, int *v)
 {
-    unsigned found = 0;
+    uint64_t found = 0;
     for (int s = 0; s < n; s++)
         v[s] = set[s].def;
     char p[1024], line[256];
@@ -3027,7 +3286,7 @@ static unsigned load_file(const char *id, const setting *set, int n, int *v)
             if (!strcmp(line, set[s].key))
                 for (int o = 0; o < set[s].n; o++)
                     if (!strcmp(eq + 1, set[s].val[o]))
-                        v[s] = o, found |= 1u << s;
+                        v[s] = o, found |= UINT64_C(1) << s;
     }
     fclose(f);
     return found;
@@ -3056,7 +3315,7 @@ static int fps_default(int g)
 static int vsync_default(int g)
 {
     static const char *on[] = { "doom", "doom2", "plutonia", "tnt", "openlara", "duke3d", "hexen", "heretic",
-                                "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld" };
+                                "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld", "maldita" };
     for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
         if (!strcmp(GAMES[g].id, on[i]))
             return 2;                   /* "On" */
@@ -3236,11 +3495,15 @@ static void osd_apply(void)
  * Video page of core 1.5.0, whose lines Pinedra's games do not show: for Collection's titles they are set
  * in Collection's settings alone), so that a game starts with them before the daemon's words reach the
  * core. Files there are set, new ones made only where the values are not the defaults, for Config and the
- * games ready to play. all: kept for the callers (every call sets every file) */
+ * games ready to play. all: kept for the callers (every call sets every file).
+ * A game on the SPEC VR2 core gets that core's clock with them (0.46.0): the option word's bits 67:66, the
+ * file's ninth byte's bits 3:2, in the order of the core's OSD line (133, 120, 109, 100 MHz), which is the
+ * row's order. Main gives the word to the core at its load, and the framework sets the clock from it */
 static void osd_files(int all)
 {
     (void)all;
     unsigned b = osd_bits();
+    unsigned char vclk = (unsigned char)((asetv[ASET_VR2CLK] & 3) << 2);
     char dir[1100];
     snprintf(dir, sizeof dir, "%s/config", fat_base());
     for (int g = -1; g < NGAMES; g++) {
@@ -3248,11 +3511,15 @@ static void osd_files(int all)
         /* not gibletto's games (0.27.1): started from his own entries under _Other their OSD's lines are
          * theirs, saved in these files (they keep them as before); started from
          * here the daemon holds the analog bits and Aspect ratio and writes the position word for them.
-         * Until 0.27.0 this reset his players' OSD settings at every start */
-        if (g >= 0 && main_game(g))
+         * Until 0.27.0 this reset his players' OSD settings at every start.
+         * On the SPEC VR2 core (main_vr2) the clock alone is set: the framework takes it from this file at the
+         * core's load. The rest of the file stays theirs */
+        int own = g >= 0 && main_game(g);
+        if (own && !main_vr2(g))
             continue;
         snprintf(p, sizeof p, "%s/%s.CFG", dir, g < 0 ? CONFIG_CORE : core_of(g));
         unsigned char w[16] = { 0 };
+        int vr2 = own || (g >= 0 && vr2_game(g));       /* (its clock too) */
         FILE *f = fopen(p, "rb");
         int had = f != NULL;
         if (f) {
@@ -3260,14 +3527,16 @@ static void osd_files(int all)
                 w[0] = 0;
             fclose(f);
             unsigned cur = (unsigned)w[0] | (unsigned)w[1] << 8 | (unsigned)w[2] << 16 | (unsigned)w[3] << 24;
-            if ((cur & OSD_MASK) == b)
+            if ((own || (cur & OSD_MASK) == b) && (!vr2 || (w[8] & 0x0C) == vclk))
                 continue;
-        } else if (!b || (g >= 0 && !ready(g)))
+        } else if (((!b || own) && !(vr2 && vclk)) || (g >= 0 && !ready(g)))
             continue;
         unsigned nw = ((unsigned)w[0] | (unsigned)w[1] << 8 | (unsigned)w[2] << 16 | (unsigned)w[3] << 24) & ~OSD_MASK;
         nw |= b;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 4 && !own; i++)
             w[i] = (unsigned char)(nw >> (8 * i));
+        if (vr2)
+            w[8] = (unsigned char)((w[8] & ~0x0C) | vclk);
         mkdir(dir, 0755);
         snprintf(tmp, sizeof tmp, "%s.new", p);
         f = fopen(tmp, "wb");
@@ -3279,6 +3548,34 @@ static void osd_files(int all)
             printf("Display settings %s: %s\n", had ? "set in" : "written to", p);
         else
             unlink(tmp);
+    }
+    /* the SPEC VR2 core's adjust program, which is loaded under a name of its own and is no game (cores.txt): the
+     * same clock, so that its test picture is drawn at the clock the games are drawn at. A player lowers the clock
+     * where the board draws wrong at the higher one. A file there is set, a new one made only for another clock
+     * than the core's own */
+    if (vr2_core_on()) {
+        char p[1200], tmp[1300];
+        unsigned char w[16] = { 0 };
+        snprintf(p, sizeof p, "%s/" VR2_ADJUST_NAME ".CFG", dir);
+        FILE *f = fopen(p, "rb");
+        int had = f != NULL;
+        if (f) {
+            if (fread(w, 1, sizeof w, f) == 0)
+                w[0] = 0;
+            fclose(f);
+        }
+        if ((w[8] & 0x0C) != vclk) {
+            w[8] = (unsigned char)((w[8] & ~0x0C) | vclk);
+            mkdir(dir, 0755);
+            snprintf(tmp, sizeof tmp, "%s.new", p);
+            f = fopen(tmp, "wb");
+            int ok = f && fwrite(w, 1, sizeof w, f) == sizeof w;
+            ok = f && fclose(f) == 0 && ok;
+            if (ok && rename(tmp, p) == 0)
+                printf("The SPEC VR2 core's clock %s: %s\n", had ? "set in" : "written to", p);
+            else
+                unlink(tmp);
+        }
     }
 }
 
@@ -3347,6 +3644,8 @@ static void game_dir(int g, char *p, size_t n) { snprintf(p, n, "%.511s", gdata[
 /* every size for every game (640 x 360 and 960 x 540 were the Quake games' alone at first) */
 static int res_ok(int g, int k)
 {
+    if (!strcmp(GAMES[g].id, "pilotwings64"))
+        return k == RES_DEF;
     /* Cave Story: the sizes of its engine's table that whole pixels fill: 640 x 480 and
      * 960 x 720 (its 320 x 240 view twice and three times over), 960 x 540 and 1280 x 720 (its
      * widescreen views). The game runs at 50 frames a second, which the GPU draws at these with room
@@ -3355,14 +3654,17 @@ static int res_ok(int g, int k)
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                || !strcmp(RES[k], "1280x720");
     if (!strcmp(GAMES[g].id, "openxw"))
-        return !strcmp(RES[k], "960x720");
+        return !strcmp(RES[k], "640x480");
     if (!strcmp(GAMES[g].id, "abuse"))
+        return !strcmp(RES[k], "640x480");
+    /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
+    if (!strcmp(GAMES[g].id, "maldita"))
         return !strcmp(RES[k], "640x480");
     /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
      * 960 x 720 and 1280 x 720 */
     if (!strcmp(GAMES[g].id, "tyrian"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1280x720");
-    if (!strcmp(GAMES[g].id, "mdk"))
+    if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
                || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540")
                || !strcmp(RES[k], "1280x720");
@@ -3416,10 +3718,11 @@ static void size_scan(int g)
  * Auto download. Tyrian: Ship inertia. None where the switch does nothing: Duke Nukem 3D and Tomb Raider have no
  * mipmapped texture as they come (their textures take the same memory with every value), and a game
  * that stores its textures in 16 bits anyway. Tomb Raider: Mipmaps (0.7.11). Every other game:
- * Textures, a switch for every game that is not 16 bits anyway */
+ * Textures, a switch for every game that is not 16 bits anyway, but for the games on a core of their own
+ * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "openxw" };
+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "openxw", "darkforces", "pilotwings64" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
@@ -3433,6 +3736,8 @@ static int set_own(int g)
     for (size_t i = 0; i < sizeof none / sizeof none[0]; i++)
         if (!strcmp(id, none[i]))
             return -1;
+    if (core_file_of(g))
+        return -1;
     return SET_TEX;
 }
 
@@ -3594,6 +3899,37 @@ static int vr2_eff(int g)
     return k;
 }
 static int vr2_more(int g) { return vr2_two(g) >= 0 && gmask[g] != 3u; }
+/* The version Launch starts has its files made from the player's (0.46.2)? Its folder of the data folder holds
+ * `prepared`, which the game's prepare.sh writes last. *ver: that folder's name, which is the version's name for
+ * prepare.sh. A game without versions has nothing to make */
+static int vr2_prepared(int g, const char **ver)
+{
+    static char v[16];
+    int t = vr2_two(g);
+    *ver = "";
+    if (t < 0)
+        return 1;
+    const char *f = VR2_VERS[t].file[vr2_eff(g)][0];
+    snprintf(v, sizeof v, "%.*s", (int)strcspn(f, "/"), f);
+    *ver = v;
+    char p[1100];
+    snprintf(p, sizeof p, "%.511s/%s/prepared", gdata[g], v);
+    return access(p, F_OK) == 0;
+}
+/* One of its two versions is there and the install folder has nothing of the other (0.45.1): what the other one
+ * needs, for the install window. Until then the window said that all files were in place, which a player who
+ * asked for the other version's files could do nothing with. NULL: none or both are there */
+static const char *vr2_other(int g)
+{
+    static char t[512];
+    int v = vr2_two(g);
+    if (v < 0 || (gmask[g] != 1u && gmask[g] != 2u))
+        return NULL;
+    int have = gmask[g] == 1u ? 0 : 1;
+    snprintf(t, sizeof t, "The %s version is installed. The %s version needs %s. Put the files into the install "
+             "folder, then check again.", VR2_VERS[v].name[have], VR2_VERS[v].name[!have], VR2_VERS[v].need[!have]);
+    return t;
+}
 /* that row's values as this game's page names them: the arcade game by its board */
 static const char *vr2_ver_name(int k) { return k == 0 ? "Arcade (NAOMI)" : "Dreamcast"; }
 
@@ -3601,6 +3937,9 @@ static const char *vr2_ver_name(int k) { return k == 0 ? "Arcade (NAOMI)" : "Dre
 static const char *main_path(int g)
 {
     if (!main_game(g))
+        return NULL;
+    /* kimchiman52's three: no file line */
+    if (kimch_dir(GAMES[g].dir))
         return NULL;
     const char *labels[4], *paths[4];
     int n = main_list(GAMES[g].id, labels, paths), k = main_eff(g);
@@ -3645,11 +3984,14 @@ static int main_rows(int g, int *rows)
             rows[n++] = SET_FREEPLAY_CVS2;
     } else if (!strcmp(GAMES[g].id, "ikaruga")) {
         /* Ikaruga (0.35.0): its OSD's options as well, in its options.txt (ika_read): chosen here before a start,
-         * where the OSD's take effect at the next (Reset game) */
-        rows[n++] = SET_RES_MAIN, rows[n++] = SET_SCAN, rows[n++] = SET_IKA_TEX, rows[n++] = SET_IKA_CHAIN;
-        rows[n++] = SET_IKA_MIPS, rows[n++] = SET_IKA_ROTATE, rows[n++] = SET_IKA_FLIP, rows[n++] = SET_IKA_SCALE;
+         * where the OSD's take effect at the next (Reset game). On the SPEC VR2 core those that count there: the
+         * size, the textures and the chain box are the arcade's (its file keeps what its Pinedra GPU entry has) */
+        rows[n++] = SET_SCAN, rows[n++] = SET_IKA_ROTATE, rows[n++] = SET_IKA_FLIP, rows[n++] = SET_IKA_SCALE;
+        rows[n++] = SET_BIOS;
     } else if (!strcmp(GAMES[g].id, "underdefeat")) {
-        /* Under Defeat: Analog video alone; its Resolution and the rest are its OSD's options */
+        rows[n++] = SET_SCAN, rows[n++] = SET_BIOS;
+    } else if (!strcmp(GAMES[g].id, "th06") || !strcmp(GAMES[g].id, "th07") || !strcmp(GAMES[g].id, "animalcrossing")) {
+        /* kimchiman52's: Analog video alone; the rest are their OSD's options */
         rows[n++] = SET_SCAN;
     }
     return n;
@@ -3678,18 +4020,37 @@ static int invert_row(int g)
     return 0;
 }
 
+/* hust's NAOMI ports: NAOMI BIOS on the page (SET_BIOS). Chaos Field's and Border Down's is a line of Collection's
+ * file, which their run.sh reads; Ikaruga's and Under Defeat's is their own OSD's (bios_path) */
+static int bios_row(int g) { return !strcmp(GAMES[g].id, "chaosfield") || !strcmp(GAMES[g].id, "borderdown"); }
+
+/* a game whose logic takes one step a picture and that is made for the screen's 60: Maldita Castilla (GameMaker). Faster
+ * without vertical sync, slower at a lower frame rate, so its page has neither row, and its run.sh sets both */
+static int paced_game(int g)
+{
+    return !strcmp(GAMES[g].id, "maldita");
+}
+
 static int nset(int g)
 {
     int rows[MAX_ROWS];
+    if (pw_game(g))
+        return pw_rows(g, rows);
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
-           : vr2_game(g) ? (vr2_set(g) >= 0) + 1 : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g) + invert_row(g);
+           : vr2_game(g) ? (vr2_set(g) >= 0) + 1 + bios_row(g) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
+             + addon_row(g) + invert_row(g);
 }
 static int set_at(int g, int r)
 {
     if (r < 0 || r >= nset(g))
         return -1;
+    if (pw_game(g)) {
+        int rows[MAX_ROWS];
+        pw_rows(g, rows);
+        return rows[r];
+    }
     if (vr2_game(g))                    /* a game on the SPEC VR2 core: its Version where it has two, Analog video */
-        return vr2_set(g) >= 0 && r == 0 ? vr2_set(g) : SET_SCAN;
+        return vr2_set(g) >= 0 && r == 0 ? vr2_set(g) : r == (vr2_set(g) >= 0) ? SET_SCAN : SET_BIOS;
     if (main_game(g)) {
         int rows[MAX_ROWS];
         main_rows(g, rows);
@@ -3707,6 +4068,8 @@ static int set_at(int g, int r)
     if (r == 1)                         /* Analog video, under Resolution (0.28.0) */
         return SET_SCAN;
     r -= r > 1;
+    if (paced_game(g) && r > 0)         /* no Vertical sync, no Frame rate */
+        r = r == 1 ? SET_FPS : r + 2;
     if (r < NCOMMON)
         return r;
     if (set_own(g) >= 0 && r == NCOMMON)
@@ -3939,10 +4302,33 @@ static int ika_put(int g)
     return ika_write(&n);
 }
 
+/* NAOMI BIOS of Ikaruga and Under Defeat: their OSD's line, which their main keeps as the file naomi.on being there
+ * in games/DIR. 0: not a game of theirs */
+static int bios_path(int g, char *p, size_t n)
+{
+    if (!main_vr2(g))
+        return 0;
+    snprintf(p, n, "%s/games/%s/naomi.on", fat_base(), GAMES[g].dir);
+    return 1;
+}
+
+static int bios_put(int g)
+{
+    char p[800];
+    if (!bios_path(g, p, sizeof p) || (setv[g][SET_BIOS] == 1) == (access(p, F_OK) == 0))
+        return 1;
+    if (setv[g][SET_BIOS] != 1)
+        return unlink(p) == 0;
+    FILE *f = fopen(p, "w");
+    return f && fclose(f) == 0;
+}
+
 /* the rows' values from his files (On only where it says the On word) */
 static void main_file_get(int g)
 {
     char p[800], v[32];
+    if (bios_path(g, p, sizeof p))
+        setv[g][SET_BIOS] = access(p, F_OK) == 0;
     if (!strcmp(GAMES[g].id, "ikaruga")) {
         ika_get(g);
         return;
@@ -3969,11 +4355,12 @@ static int main_file_put(int g)
 {
     char d[700], p[800], v[32], line[64];
     int ok = 1;
-    if (!strcmp(GAMES[g].id, "ikaruga"))
-        return ika_put(g);
     snprintf(d, sizeof d, "%s/games/%s", fat_base(), GAMES[g].dir);
     if (access(d, F_OK) != 0)
         return 1;                       /* not set up: his setup's files come first */
+    ok = bios_put(g);
+    if (!strcmp(GAMES[g].id, "ikaruga"))
+        return ika_put(g) && ok;
     for (int i = 0; i < NMAIN_FILE; i++) {
         if (strcmp(MAIN_FILE[i].id, GAMES[g].id))
             continue;
@@ -4012,6 +4399,13 @@ static int save_game(int g)
 {
     int v[NSET];
     memcpy(v, setv[g], sizeof v);
+    if (pw_game(g)) {
+        for (int k = 0; k < NSET; k++)
+            if (!(k == SET_SCAN && v[k] > 0) &&
+                !(k >= SET_PW_PRESET && k < SET_PW_RESET && k != SET_PW_PANEL))
+                v[k] = -1;
+        return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, NULL);
+    }
     if (main_game(g)) {                 /* gibletto's ports: version= (and Marvel vs. Capcom 2's rate_arcade= and rate_dc=) */
         for (int s = 0; s < NSET; s++)
             if (s != main_set(g) && !((s == SET_RATE_ARCADE || s == SET_RATE_DC) && rate_row(g)) &&
@@ -4024,12 +4418,14 @@ static int save_game(int g)
     }
     if (vr2_game(g)) {                  /* a game on the SPEC VR2 core: version= where it has two, and Analog video */
         for (int s = 0; s < NSET; s++)
-            if (s != vr2_set(g) && !(s == SET_SCAN && v[s] > 0))
+            if (s != vr2_set(g) && !(s == SET_SCAN && v[s] > 0) && !(s == SET_BIOS && v[s] > 0 && bios_row(g)))
                 v[s] = -1;
         return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, NULL);
     }
     if (gsz[g].game || ext_game(g))
         v[0] = -1;
+    if (paced_game(g))
+        v[SET_VSYNC] = v[SET_HZ] = -1;
     for (int s = NCOMMON; s < NSET; s++)
         if (s != set_own(g) && !(s == SET_240P && v[s] == 1) && !(s == SET_SCAN && v[s] > 0) &&
             !(s == SET_INVERT && invert_row(g)))
@@ -4049,8 +4445,8 @@ static int size_set(int g, int n, int p240)
     char d[1024];
     game_dir(g, d, sizeof d);
     int rw = w, rh = h;
-    /* MDK offers fixed modes. Let the driver scale its full 640 x 480 window into the visible area. */
-    if (strcmp(GAMES[g].id, "mdk"))
+    /* MDK and Dark Forces offer fixed modes. Let the driver scale its full 640 x 480 window into the visible area. */
+    if (strcmp(GAMES[g].id, "mdk") && strcmp(GAMES[g].id, "darkforces"))
         pnd_area_window(&rw, &rh, area_pct());
     int r = z->game ? gamecfg_write(d, GAMES[g].id, gs[g].data, rw, rh) : 0;
     if (r < 0)
@@ -4070,7 +4466,7 @@ static void area_games(void)
 {
     for (int g = 0; g < NGAMES; g++) {
         gsize *z = &gsz[g];
-        if (!strcmp(GAMES[g].id, "mdk"))
+        if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
             continue;
         int rw = z->w, rh = z->h;
         pnd_area_window(&rw, &rh, area_pct());
@@ -4121,25 +4517,16 @@ static int hdmi_plugged(void)
  * HDMI port then carries the core's analog picture, usually to a CRT through a converter */
 static int direct_video(void)
 {
-    FILE *f = fopen("/media/fat/MiSTer.ini", "r");
-    if (!f)
-        return 0;
-    char line[256];
-    int in = 0, dv = 0;
-    while (fgets(line, sizeof line, f)) {
-        char *p = line;
-        while (*p == ' ' || *p == '\t')
-            p++;
-        if (*p == '[')
-            in = !strncasecmp(p, "[MiSTer]", 8) || !strncasecmp(p, "[Pinedra", 8);
-        else if (in && !strncasecmp(p, "direct_video", 12)) {
-            char *eq = strchr(p, '=');
-            if (eq)
-                dv = atoi(eq + 1) != 0;
-        }
-    }
-    fclose(f);
-    return dv;
+    return ini_number("/media/fat/MiSTer.ini", "direct_video", 0) != 0;
+}
+
+/* The way MiSTer.ini says the screen is turned: osd_rotate, which turns MiSTer's own menu and is what the owner
+ * of a cabinet with a screen on its side sets (turn.h) */
+static int ini_turn(void)
+{
+    char p[1200];
+    snprintf(p, sizeof p, "%s/MiSTer.ini", fat_base());
+    return turn_of_osd_rotate(ini_number(p, "osd_rotate", 0));
 }
 
 /* the ARM's clock: the kernel's, or the HPS clock manager's main PLL (25 MHz reference, the VCO's
@@ -4270,7 +4657,8 @@ static void sys_scan(void)
         fclose(f);
     }
     sys_add("Uptime", "%dh %02dmin", (int)(up / 3600), (int)fmod(up / 60, 60));
-    sys_add("Picture", "%d x %d", ui_W, ui_H);   /* its samples a pixel are the core's (2 since core 1.0.0) */
+    sys_add("Picture", "%d x %d%s", ui_W, ui_H,
+            ui_turn == UI_CW ? ", screen turned CW" : ui_turn == UI_CCW ? ", screen turned CCW" : "");   /* its samples a pixel are the core's (2 since core 1.0.0) */
     int n = 0;
     for (int i = 0; i < NGAMES; i++)
         n += ready(i);
@@ -4292,6 +4680,7 @@ static float guide_scroll;          /* the guide page's (guide_page) */
 static float sm_scroll, sm_row, sm_tab_x, sm_tab_w;
 static int g_top;               /* the pictures' first row in view: games_page moves it only where it must */
 static float t_page = -10, t_toast = -10, t_value = -10, t_exit = -1, t_scat = -10;
+static int tate;                        /* a screen on its side: the layout for it (layout) */
 static float area_due = -1;     /* when a change of the visible area applies: once the presses stop */
 static float pulse;
 static float scene_hz;          /* where the horizon's line lies (scene_draw), a fraction of the height */
@@ -4414,13 +4803,16 @@ static int eng_run(char *const argv[], const char *out, const char *watch);
  * settings/art/thumb and made into the picture as the others are. Only for a game whose data is there. The
  * download (fetch) comes after every game's own picture, so a slow network holds up none of them, and only with
  * Check for updates On (gl_off: then Pinedra Collection asks GitHub nothing); without the network, none (asked
- * again at the next start). Its own files win as soon as they give one (art_get2 first) */
-static int art_thumb_get(int g, const char *cache, uint8_t *px, int fetch)
+ * again at the next start). Its own files win as soon as they give one (art_pick), but for a game whose title
+ * screen goes first (art_thumb_first, 0.49.1): there the own files' picture shows until the title screen is
+ * downloaded, and stays on a MiSTer without the network.
+ * art_thumb_file: the downloaded file is there (1), fetched where it is not (FETCH) */
+static int art_thumb_file(int g, const char *cache, int fetch)
 {
     const char *url = art_thumb(GAMES[g].id);
     if (!url || gs[g].data < 0)
         return 0;
-    char dir[1200], file[1300], tmp[1400], id[64];
+    char dir[1200], file[1300], tmp[1400];
     snprintf(dir, sizeof dir, "%s/thumb", cache);
     snprintf(file, sizeof file, "%s/%s.png", dir, GAMES[g].id);
     if (access(file, F_OK) != 0) {
@@ -4444,23 +4836,50 @@ static int art_thumb_get(int g, const char *cache, uint8_t *px, int fetch)
         printf("%s: its title picture downloaded\n", GAMES[g].dir);
         fflush(stdout);
     }
+    return 1;
+}
+
+static int art_thumb_get(int g, const char *cache, uint8_t *px, int fetch)
+{
+    char dir[1200], id[64];
+    if (!art_thumb_file(g, cache, fetch))
+        return 0;
+    snprintf(dir, sizeof dir, "%s/thumb", cache);
     snprintf(id, sizeof id, "%s@thumb", GAMES[g].id);
     return art_get(cache, dir, id, px);
 }
 
-/* the kept picture a game's tile comes from: its own (art_get2's) or else its title picture's (art_thumb_get's); its
- * hash (art_kept), 0 none */
+/* a game's picture into PX from what is on the card: 1 its own files' (art_get2), 0 its title picture's (the file
+ * downloaded before), -1 none. Its own first, the title picture first for a game of art_thumb_first */
+static int art_pick(int g, const char *cache, const char *dir, const char *pkg, uint8_t *px)
+{
+    int first = art_thumb_first(GAMES[g].id);
+    if (first && art_thumb_get(g, cache, px, 0))
+        return 0;
+    if (art_get2(cache, dir, pkg, GAMES[g].id, px))
+        return 1;
+    if (!first && art_thumb_get(g, cache, px, 0))
+        return 0;
+    return -1;
+}
+
+/* the kept picture a game's tile comes from: its own (art_get2's) or its title picture's (art_thumb_get's), in
+ * art_pick's order; its hash (art_kept), 0 none. OWN: 1 its own alone, 0 its title picture's alone, -1 either */
 static uint64_t art_source(int g, const char *cache, const char *dir, const char *pkg, int own)
 {
     uint64_t h = 0;
     char tdir[1200], tid[64];
-    if (own != 0 && art_kept(cache, dir, pkg, GAMES[g].id, &h))
-        return h;
-    if (own != 1 && art_thumb(GAMES[g].id) && gs[g].data >= 0) {
-        snprintf(tdir, sizeof tdir, "%s/thumb", cache);
-        snprintf(tid, sizeof tid, "%s@thumb", GAMES[g].id);
-        if (art_kept(cache, tdir, NULL, tid, &h))
-            return h;
+    int first = art_thumb_first(GAMES[g].id);
+    for (int k = 0; k < 2; k++) {
+        if ((k == 0) != first) {
+            if (own != 0 && art_kept(cache, dir, pkg, GAMES[g].id, &h))
+                return h;
+        } else if (own != 1 && art_thumb(GAMES[g].id) && gs[g].data >= 0) {
+            snprintf(tdir, sizeof tdir, "%s/thumb", cache);
+            snprintf(tid, sizeof tid, "%s@thumb", GAMES[g].id);
+            if (art_kept(cache, tdir, NULL, tid, &h))
+                return h;
+        }
     }
     return 0;
 }
@@ -4535,9 +4954,14 @@ static void *art_thread(void *arg)
             snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
             uint8_t *px = malloc((size_t)ART_W * ART_H * 4), *lv = NULL;
             clock_gettime(CLOCK_MONOTONIC, &tp);
-            int own = px ? art_get2(cache, dir, pkg, GAMES[g].id, px) : 0;
-            if (px && !own && !art_thumb_get(g, cache, px, 0)) {
-                nfetch += fetch[g] = art_thumb(GAMES[g].id) != NULL;
+            int own = px ? art_pick(g, cache, dir, pkg, px) : -1;
+            /* a title picture to download: for a game without a picture, and for one whose title picture goes
+             * first while its own files' is what it has and the file is not there yet (a file there that gives
+             * no picture is not asked for again) */
+            if (px && own != 0 && art_thumb(GAMES[g].id) &&
+                (own < 0 || (art_thumb_first(GAMES[g].id) && !art_thumb_file(g, cache, 0))))
+                nfetch += fetch[g] = 1;
+            if (px && own < 0) {
                 free(px);
                 px = NULL;
             }
@@ -4566,7 +4990,16 @@ static void *art_thread(void *arg)
          * drawing thread resets only a game whose picture is ready or none */
         for (int g = 0; g < NGAMES && nfetch; g++) {
             int exp = AR_NONE;
-            if (!fetch[g] || !atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
+            if (!fetch[g])
+                continue;
+            /* its own files' picture is shown and its title picture goes first: the file alone (it was not there
+             * above), then the picture is made again from it, as after a change of the game's files */
+            if (art_thumb_first(GAMES[g].id) && atomic_load(&ar_state[g]) == AR_READY) {
+                if (art_thumb_file(g, cache, 1))
+                    atomic_store(&ar_redo[g], 1);
+                continue;
+            }
+            if (!atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
                 continue;
             uint8_t *px = malloc((size_t)ART_W * ART_H * 4), *lv = NULL;
             if (px && art_thumb_get(g, cache, px, 1)) {
@@ -4741,6 +5174,7 @@ static void art_frame(void)
 static int can_inst[NGAMES];        /* rules, the engine there, the full game not (nothing or a demo), or
                                      * the full game without its music, or without its add-ons (0.19.0) */
 static int found_inst[NGAMES];      /* the install folder holds the game's files */
+static int vr2_stray[NGAMES];       /* ... of a game whose versions are all there (install_state) */
 static int addon_inst[NGAMES];      /* the full game there, and add-ons for it in the install folder that
                                      * are not in its addons/ yet (Doom's, Doom II's: install_addons) */
 static int dlg_addons;              /* the dialog installs such add-ons */
@@ -4755,6 +5189,7 @@ static int dlg_wait;                /* frames before the scan: the dialog says i
                                      * setup file is innoextract's to read, and the scan blocks) */
 static inst_plan plan;
 static float t_dlg, t_done = -1, gauge;
+static int dlg_eng;                     /* the install window opened for a game's program alone (eng_start) */
 
 /* --error NAME STATUS LOG: the daemon's screen after a game ended on its own core with a status
  * other than 0 (a crash, or a start that failed): which game, how it ended, the log's last lines,
@@ -4853,6 +5288,48 @@ static int main_more(int g)
     int n = main_list(GAMES[g].id, labels, paths);
     return gmask[g] != (1u << n) - 1;
 }
+/* ... and what each of the versions that are not there needs (0.45.1), for the install window: with one version
+ * installed and nothing of another in the install folder it said that all files were in place. A version by its
+ * <file path> (MAIN_VERS): how the window calls it, and its files as a player has them. NULL: none or all are
+ * there, or a game without such lines */
+static const struct { const char *id, *path, *name, *need; } MAIN_NEED[] = {
+    { "mvc2", "arcade", "arcade", "MAME's mvsc2.zip, the arcade's ROM set" },
+    { "mvc2", "dc", "Dreamcast", "the image of your own USA Dreamcast disc, as a .chd, a .gdi with its tracks, a .cue "
+      "with its .bins or an .iso, with Marvel in its name" },
+    { "cvs2", "arcade", "arcade", "MAME's gdl-0007a.chd with cvs2gd.zip, the arcade's Japanese GD-ROM" },
+    { "cvs2", "arcade-0008", "USA arcade", "MAME's gdl-0008.chd with cvs2gd.zip, the arcade's US GD-ROM" },
+    { "cvs2", "dc", "Dreamcast", "the image of your own Japanese Dreamcast disc, as a .chd, a .gdi with its tracks, a "
+      ".cue with its .bins or an .iso, with Capcom vs. SNK in its name" },
+};
+static const char *main_other(int g)
+{
+    static char t[1100];
+    if (!main_more(g) || !gmask[g])
+        return NULL;
+    const char *labels[4], *paths[4], *have[4];
+    int n = main_list(GAMES[g].id, labels, paths), nh = 0, nm = 0;
+    char miss[900] = "";
+    for (int k = 0; k < n; k++)
+        for (size_t i = 0; i < sizeof MAIN_NEED / sizeof MAIN_NEED[0]; i++) {
+            if (strcmp(MAIN_NEED[i].id, GAMES[g].id) || strcmp(MAIN_NEED[i].path, paths[k]))
+                continue;
+            if (gmask[g] & (1u << k))
+                have[nh++] = MAIN_NEED[i].name;
+            else {
+                snprintf(miss + strlen(miss), sizeof miss - strlen(miss), " The %s version needs %s.", MAIN_NEED[i].name,
+                         MAIN_NEED[i].need);
+                nm++;
+            }
+        }
+    if (!nh || !nm)
+        return NULL;
+    if (nh == 1)
+        snprintf(t, sizeof t, "The %s version is installed.", have[0]);
+    else
+        snprintf(t, sizeof t, "The %s and %s versions are installed.", have[0], have[1]);
+    snprintf(t + strlen(t), sizeof t - strlen(t), "%s Put the files into the install folder, then check again.", miss);
+    return t;
+}
 
 static int partial(int g)
 {
@@ -4911,6 +5388,17 @@ static void install_state(void)
                 n += strstr(p.files[i].dst, "/addons/") != NULL;
             addon_inst[g] = p.complete && n > 0 && n == p.nfiles;
             can_inst[g] = found_inst[g] = addon_inst[g];
+            install_free(&p);
+        }
+        /* A game on the SPEC VR2 core with every version there, and files of it in the install folder still
+         * (0.46.3): a disc image's tracks that an install before left behind, with the sheet taken alone.
+         * The install row offers them, and Launch takes them first (play_now) */
+        vr2_stray[g] = 0;
+        if (!can_inst[g] && vr2_two(g) >= 0 && gs[g].data >= 0 && engine_ok(g) && install_known(GAMES[g].id)) {
+            inst_plan p;
+            install_scan(root, GAMES[g].id, GAMES[g].dir, &p);
+            vr2_stray[g] = p.nfiles > 0;
+            can_inst[g] = found_inst[g] = vr2_stray[g];
             install_free(&p);
         }
     }
@@ -4976,8 +5464,10 @@ static void dlg_look(void)
 
 static void dlg_open(int g)
 {
+    if (bgu_refuse(g))
+        return;
     dlg = g;
-    dlg_demo = 0;
+    dlg_demo = dlg_eng = 0;
     install_language(NULL);             /* English, until the window's Language row chooses another */
     dlg_row = 1, dlg_rescan = 0;        /* where there is a Language row, it has the focus first */
     dlg_ps1_launch = 0;
@@ -4991,6 +5481,8 @@ static void dlg_open(int g)
 static int demo_shipped(int g);
 static void dlg_open_demo(int g)
 {
+    if (bgu_refuse(g))
+        return;
     if (demo_shipped(g) || ext_game(g)) {
         eng_start(g, ENG_NONE);             /* the demo comes with the game's program; an author's port with
                                              * his setup (ext_setup) */
@@ -4998,7 +5490,7 @@ static void dlg_open_demo(int g)
     }
     dlg = g;
     dlg_demo = 1;
-    dlg_addons = 0;
+    dlg_addons = dlg_eng = 0;
     t_dlg = now, t_done = -1, gauge = 0;
     atomic_store(&iprog.state, 0);
     install_free(&plan);
@@ -5012,6 +5504,7 @@ static void dlg_close(void)
     dlg_demo = 0;
     dlg_ps1_launch = 0;
     dlg_addons = 0;
+    dlg_eng = 0;
     dlg_wait = 0;
     install_free(&plan);
 }
@@ -5051,12 +5544,17 @@ static _Atomic int eng_state;           /* 0 idle, 1 running, 2 done, 3 failed *
 static _Atomic long long eng_done, eng_total;
 static _Atomic int eng_file, eng_files;
 static char eng_err[200];
+/* the one version a Launch has the engine make the files of (play_now, 0.46.2): the engine's "prepare DIR WHAT".
+ * eng_arg is this run's, taken from eng_arg_next at its start: empty for an install and for the step after one */
+static char eng_arg[16], eng_arg_next[16];
+static int eng_prep;                    /* this run makes a game's files alone: nothing is installed (eng_start) */
 static float t_eng;
 
-/* gibletto's ports: what the engine step is at (engine_dialog): 0 the Pinedra package's files, 1 his release
+/* gibletto's ports: what the engine step is at (install_dialog): 0 the Pinedra package's files, 1 his release
  * downloaded from his GitHub, 2 his setup */
 static _Atomic int eng_phase;
 static char eng_from[160];              /* where it downloads from, for the dialog */
+static _Atomic int eng_read;            /* the kept package read this far, in 1/1000 (the engine's "read" lines) */
 
 /* a child's run (argv), its output to OUT (NULL: none); while it runs, the size of the file WATCH into
  * eng_done; its exit status, -1 when it did not start */
@@ -5204,65 +5702,6 @@ static const char *curl_why(int rc)
 #define GL_RETRY 60.0
 #define GL_AGAIN 900.0
 
-/* hust's ports (ia_dir): their latest release, named by their archive.org item's latest.txt, a line as source.txt's
- * ("URL SHA256 SIZE") that he replaces with each release: the package's address in the same item, named
- * DIR-mister-VERSION.tar.gz. A newer one than the one known goes in place for the page (gl_cur), without notes.
- * The time to ask again: in 15 minutes, in a minute when no answer came */
-static double ia_latest(int g, const char *src, const char *pem, double t, int *last_rc)
-{
-    char lt[700], out[300], name[200];
-    const char *ie = strchr(src + 29, '/');      /* src: https://archive.org/download/ITEM/... */
-    gh_asset a;
-    memset(&a, 0, sizeof a);
-    if (!ie)
-        return -1;
-    snprintf(lt, sizeof lt, "%.*slatest.txt", (int)(ie + 1 - src), src);
-    snprintf(out, sizeof out, "/tmp/pinedra-latest-%s.txt", GAMES[g].dir);
-    char *get[] = { "curl", "-fsSL", "--connect-timeout", "8", "--max-time", "20", "--cacert", (char *)pem,
-                    "-o", out, lt, NULL };
-    int rc = eng_run(get, NULL, NULL);
-    FILE *f = rc == 0 ? fopen(out, "r") : NULL;
-    int ok = f && fscanf(f, "%599s %64s %lld", a.url, a.sha, &a.size) == 3;
-    if (f)
-        fclose(f);
-    unlink(out);
-    /* in the same item, named DIR-mister-VERSION.tar.gz: the version from the name */
-    size_t il = (size_t)(ie + 1 - src), nl = (size_t)snprintf(name, sizeof name, "%s-mister-", GAMES[g].dir);
-    const char *v = a.url + il + nl;
-    size_t vl = ok && !strncmp(a.url, src, il) && !strncmp(a.url + il, name, nl) ? strlen(v) : 0;
-    ok = vl > 7 && vl - 7 < sizeof a.tag && !strcmp(v + vl - 7, ".tar.gz") && strlen(a.sha) == 64 && a.size > 0;
-    if (ok) {
-        snprintf(a.tag, sizeof a.tag, "%.*s", (int)(vl - 7), v);
-        ok = gh_is_version(a.tag);
-    }
-    if (ok) {
-        const gl_rel *cur = gl_of(g);
-        gl_rel *r = !cur || strcmp(cur->a.tag, a.tag) ? malloc(sizeof *r) : NULL;
-        if (r) {
-            r->a = a, r->notes = NULL;
-            for (int h = 0; h < NGAMES; h++)
-                if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
-                    atomic_store(&gl_cur[h], r);
-            printf("%s: the latest release on archive.org is %s%s\n", GAMES[g].dir, a.tag,
-                   cur ? " (new while Collection runs)" : "");
-        }
-        last_rc[g] = 0;
-    } else if (rc == 0 || rc == 22) {           /* (22: no latest.txt in the item) */
-        if (last_rc[g] != -2)
-            printf("%s: the archive.org item's latest.txt names no MiSTer package of it\n", GAMES[g].dir);
-        last_rc[g] = -2;
-    } else {
-        if (rc != last_rc[g])
-            printf("%s: no answer from archive.org (curl %d: %s), asked again in a minute\n", GAMES[g].dir, rc,
-                   curl_why(rc));
-        last_rc[g] = rc;
-        fflush(stdout);
-        return t + GL_RETRY;
-    }
-    fflush(stdout);
-    return t + GL_AGAIN;
-}
-
 /* gibletto's port set up by his own setup while Pinedra's folder for it (DIR/source.txt, the address of his
  * repository, and VERSION) is not there (0.33.1): an offline install keeps a game's files in its package until
  * Pinedra Collection installs the game, which a port his setup installed never asks for, so GitHub was never
@@ -5355,16 +5794,6 @@ static void *gl_thread(void *arg)
             int n = f ? fscanf(f, "%599s", url) : 0;
             if (f)
                 fclose(f);
-            /* hust's ports: their archive.org item asked instead (ia_latest) */
-            if (n == 1 && ia_dir(GAMES[g].dir) && !strncmp(url, "https://archive.org/download/", 29)) {
-                double when = ia_latest(g, url, pem, t, last_rc);
-                for (int h = 0; h < NGAMES; h++)
-                    if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
-                        next[h] = when, last_rc[h] = last_rc[g];
-                if (when > 0)
-                    soon = fmin(soon, when);
-                continue;
-            }
             const char *rel = n == 1 && !strncmp(url, "https://github.com/", 19) ? strstr(url + 19, "/releases/") : NULL;
             if (!rel || rel - url - 19 >= (long)sizeof repo) {
                 /* no GitHub address (0.33.1: said so, it was silent). Pinedra's folder not there (the port not
@@ -5539,6 +5968,7 @@ static void *eng_thread(void *arg)
     char cmd[1400];
     eng_err[0] = 0;
     atomic_store(&eng_phase, 0);
+    atomic_store(&eng_read, 0);
     /* gibletto's ports whose folder is there already (the release's address of his): his release and setup */
     if (main_game(eng_g) && exists(GAMES[eng_g].dir, GAMES[eng_g].engine)) {
         atomic_store(&eng_state, main_setup(eng_g) ? 2 : 3);
@@ -5550,8 +5980,9 @@ static void *eng_thread(void *arg)
         return NULL;
     }
     /* (a game on the SPEC VR2 core whose program is there: its files made alone, after an install of more of them) */
-    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' %s '%s' 2>&1", fat_base(), root,
-             vr2_game(eng_g) && gs[eng_g].installed ? "prepare" : "install", GAMES[eng_g].dir);
+    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' %s '%s'%s%s 2>&1", fat_base(), root,
+             eng_prep ? "prepare" : "install", GAMES[eng_g].dir,
+             eng_prep && eng_arg[0] ? " " : "", eng_prep ? eng_arg : "");
     FILE *f = popen(cmd, "r");
     char line[400];
     int ok = 0;
@@ -5562,6 +5993,8 @@ static void *eng_thread(void *arg)
         if (sscanf(line, "files %d %d %lld %lld", &a, &b, &c, &d) == 4) {
             atomic_store(&eng_file, a), atomic_store(&eng_files, b);
             atomic_store(&eng_done, c), atomic_store(&eng_total, d);
+        } else if (sscanf(line, "read %lld %lld", &c, &d) == 2 && d > 0) {
+            atomic_store(&eng_read, (int)(c * 1000 / d));
         } else if (sscanf(line, "phase %d", &a) == 1 && (a == 3 || a == 4)) {
             atomic_store(&eng_phase, a);    /* 3: a pinned program from its repository; 4: the game's files made */
         } else if (!strcmp(line, "ok"))
@@ -5590,13 +6023,24 @@ static float t_ini;
 
 static void eng_start(int g, int next)
 {
-    if (atomic_load(&eng_state) == 1)
+    if (atomic_load(&eng_state) == 1 || bgu_refuse(g))
         return;
     if (main_game(g) && !ini_has_section(core_of(g)) && !ini_yes[g]) {
         ini_g = g, ini_next = next, ini_btn = 1, t_ini = now;   /* asked first; Back is the focus */
         return;
     }
+    if (dlg != g) {
+        /* no install of the game's files before it: the install window for the program alone */
+        dlg_close();
+        dlg = g, dlg_eng = 1;
+        t_dlg = t_done = now, gauge = 0;
+        iprog.t0 = iprog.t1 = now;
+        iprog.installed_files = -1;
+        atomic_store(&iprog.state, 2);
+    }
     eng_g = g, eng_next = next, t_eng = now;
+    snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
+    eng_prep = vr2_game(g) && gs[g].installed;
     atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
     atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
     atomic_store(&eng_state, 1);
@@ -5607,6 +6051,229 @@ static void eng_start(int g, int next)
         snprintf(eng_err, sizeof eng_err, "could not start the installer");
         atomic_store(&eng_state, 3);
     }
+}
+
+/* ---- a game's new program, fetched in the background (0.49.0) -------------------------------------
+ * A game whose programs are of another pin than the one its folder names now (pin_state: an update of Pinedra's
+ * brought a new source.txt alone) gets the new ones while Pinedra Collection runs, by itself: the engine's
+ * "pinned DIR", one game after the other, from the first frame on. Until 0.49.0 in a window over everything,
+ * which a player with several such games sat through once for each, with nothing else to do meanwhile. Now in
+ * the background: a line at the footer's right end says which game and how far (bgu_line), the pages work as
+ * ever and every other game starts. The game itself waits (bgu_holds: the one at work and those whose turn
+ * comes): its picture says UPDATING, its button does nothing, and nothing is installed for it, moved or deleted
+ * meanwhile (bgu_refuse).
+ * Settings, General, Check for updates Off: nothing is fetched and the games start with the programs they have.
+ * A game's page then says that a newer version waits (bgu_note). Turned On again, the fetch begins at once.
+ * Leaving Pinedra Collection (a game's start, a setting's own core, Quit) ends it (bgu_stop): the engine gets
+ * SIGTERM, drops a download, finishes a package it is unpacking, and Pinedra Collection waits for that before it
+ * goes, so that nothing is downloaded or written to the card under a game. What is left comes at the next start.
+ * A core taken away through MiSTer's menu leaves no time for that: the engine then goes on to its game's end, and
+ * the daemon holds that game's start meanwhile (pinedrad.sh, pins_wait).
+ * A fetch that fails says so in the line and, with the reason, on the game's page. The game starts with the
+ * programs it has, and the next start tries again. Without a connection the first failure is the run's last
+ * try: the others would say the same.
+ * Not when a game is started from MiSTer's menu without Pinedra Collection: it starts with the programs it has. */
+#define BGU_DONE_SECS 1.8f              /* the line's check, before the next game's turn */
+#define BGU_FAIL_SECS 6.0f              /* "Couldn't update NAME" */
+#define BGU_LEAVE_SECS 20.0f            /* leaving waits this long at most for a package being unpacked */
+static int bgu_g = -1;                  /* the game at work, or the one whose end the line still shows */
+static _Atomic int bgu_state;           /* 0 idle, 1 running, 2 done, 3 failed, 4 stopped */
+static _Atomic int bgu_term;            /* bgu_stop was here: nothing is started any more */
+static _Atomic long long bgu_done, bgu_total;
+static pthread_mutex_t bgu_mx = PTHREAD_MUTEX_INITIALIZER;
+static pid_t bgu_pid;                   /* the engine's while it runs (bgu_mx), for bgu_stop */
+static pthread_t bgu_th;
+static int bgu_joined = 1;
+static char bgu_err[200];
+static int bgu_tried[NGAMES];           /* not again in this run; 2: it failed, 3: it could not be downloaded */
+static int bgu_off;                     /* no further one in this run: no connection, or Pinedra Collection leaves */
+static int bgu_nth;                     /* this run's count of them, for "2 of 3" */
+static float t_bgu, t_bgu_end, bgu_part;
+
+static void *bgu_thread(void *arg)
+{
+    (void)arg;
+    char cmd[2400], line[400];
+    int fd[2], ok = 0, stopped = 0, st = -1;
+    pid_t pid = 0;
+    bgu_err[0] = 0;
+    /* (exec: the shell becomes the engine, so bgu_stop's signal reaches the engine itself. Not at a lower
+     * priority: a MiSTer's processor is never idle, MiSTer's main program sees to that, and with nice 10 two
+     * games' updates took 41 s on a MiSTer where they take 24 s without) */
+    snprintf(cmd, sizeof cmd, "PND_FAT='%s' exec python3 '%s/pinedra_engine.py' pinned '%s' 2>&1", fat_base(), root,
+             GAMES[bgu_g].dir);
+    char *argv[] = { "sh", "-c", cmd, NULL };
+    if (pipe2(fd, O_CLOEXEC) == 0) {
+        posix_spawn_file_actions_t fa;
+        posix_spawn_file_actions_init(&fa);
+        posix_spawn_file_actions_adddup2(&fa, fd[1], 1);
+        /* started or not at all: bgu_stop either finds the engine or keeps it from starting */
+        pthread_mutex_lock(&bgu_mx);
+        if (atomic_load(&bgu_term))
+            stopped = 1;
+        else if (posix_spawn(&pid, "/bin/sh", &fa, NULL, argv, environ) != 0)
+            pid = 0;
+        bgu_pid = pid;
+        pthread_mutex_unlock(&bgu_mx);
+        posix_spawn_file_actions_destroy(&fa);
+        close(fd[1]);
+        FILE *f = pid ? fdopen(fd[0], "r") : NULL;
+        if (!f)
+            close(fd[0]);
+        while (f && fgets(line, sizeof line, f)) {
+            line[strcspn(line, "\r\n")] = 0;
+            int a, b;
+            long long c, d;
+            if (sscanf(line, "files %d %d %lld %lld", &a, &b, &c, &d) == 4)
+                atomic_store(&bgu_done, c), atomic_store(&bgu_total, d);
+            else if (!strcmp(line, "ok"))
+                ok = 1;
+            else if (!strcmp(line, "stopped"))
+                stopped = 1;
+            else if (!strncmp(line, "error ", 6))
+                snprintf(bgu_err, sizeof bgu_err, "%.190s", line + 6);
+        }
+        if (f)
+            fclose(f);
+        /* (the engine has ended and is not reaped yet: a signal until here went to it or to nothing) */
+        pthread_mutex_lock(&bgu_mx);
+        bgu_pid = 0;
+        pthread_mutex_unlock(&bgu_mx);
+        if (pid)
+            waitpid(pid, &st, 0);
+    }
+    if (!pid && !stopped)
+        snprintf(bgu_err, sizeof bgu_err, "could not start the installer");
+    atomic_store(&bgu_state, stopped ? 4 : ok && pid && WIFEXITED(st) && WEXITSTATUS(st) == 0 ? 2 : 3);
+    return NULL;
+}
+
+/* its programs are of the pin before, its files are there, and this run has not tried it */
+static int bgu_wants(int g) { return gpin[g] < 0 && gs[g].data >= 0 && !bgu_tried[g]; }
+
+/* the game waits for its new program: the one being fetched, and those whose turn comes in this run */
+static int bgu_holds(int g)
+{
+    if (bgu_g >= 0 && atomic_load(&bgu_state) == 1 && !strcmp(GAMES[g].dir, GAMES[bgu_g].dir))
+        return 1;
+    return !bgu_off && !atomic_load(&gl_off) && bgu_wants(g);
+}
+
+static int bgu_refuse(int g)
+{
+    if (!bgu_holds(g))
+        return 0;
+    char m[128];
+    snprintf(m, sizeof m, "%.60s is being updated", GAMES[g].name);
+    say(m);
+    return 1;
+}
+
+/* the folders still to come in this run, the one at work not counted */
+static int bgu_left(void)
+{
+    int n = 0;
+    for (int g = 0; g < NGAMES; g++) {
+        int first = bgu_wants(g);
+        for (int h = 0; h < g && first; h++)
+            first = strcmp(GAMES[h].dir, GAMES[g].dir) != 0 || !bgu_wants(h);
+        n += first;
+    }
+    return n;
+}
+
+/* this run's try is over for the folder's games. HOW: bgu_tried's value */
+static void bgu_mark(int g, int how)
+{
+    for (int h = 0; h < NGAMES; h++)
+        if (!strcmp(GAMES[h].dir, GAMES[g].dir))
+            bgu_tried[h] = how;
+}
+
+static void bgu_next(void)
+{
+    if (bgu_off || err_mode || t_exit >= 0 || atomic_load(&gl_off) || atomic_load(&bgu_state) != 0)
+        return;
+    for (int g = 0; g < NGAMES; g++) {
+        if (!bgu_wants(g))
+            continue;
+        bgu_mark(g, 1);
+        bgu_g = g, t_bgu = now, bgu_part = 0, bgu_nth++;
+        atomic_store(&bgu_done, 0), atomic_store(&bgu_total, 0);
+        atomic_store(&bgu_state, 1);
+        if (pthread_create(&bgu_th, NULL, bgu_thread, NULL) == 0)
+            bgu_joined = 0;
+        else {
+            bgu_mark(g, 2);
+            t_bgu_end = now;
+            atomic_store(&bgu_state, 3);
+        }
+        return;
+    }
+}
+
+/* each frame: one that ended is taken in, its line stays a moment, then the next begins */
+static void bgu_frame(void)
+{
+    int st = atomic_load(&bgu_state);
+    if (st >= 2 && !bgu_joined) {
+        pthread_join(bgu_th, NULL);
+        bgu_joined = 1, t_bgu_end = now;
+        for (int h = 0; h < NGAMES; h++)
+            if (!strcmp(GAMES[h].dir, GAMES[bgu_g].dir))
+                gpin[h] = exists(GAMES[h].dir, GAMES[h].engine) ? pin_state(GAMES[h].dir) : 1;
+        if (st == 3) {
+            /* (the page says it in a sentence, pages' room being two lines: the reason itself is for the log) */
+            int net = strstr(bgu_err, "could not be downloaded") != NULL;
+            fprintf(stderr, "update of %s: %s\n", GAMES[bgu_g].dir, bgu_err[0] ? bgu_err : "it failed");
+            bgu_mark(bgu_g, net ? 3 : 2);
+            if (net) {
+                /* no connection: the others would say the same. They start with the programs they have */
+                for (int h = 0; h < NGAMES; h++)
+                    if (bgu_wants(h))
+                        bgu_mark(h, 3);
+                bgu_off = 1;
+            }
+        }
+    }
+    if (st >= 2 && now - t_bgu_end >= (st == 2 ? BGU_DONE_SECS : st == 3 ? BGU_FAIL_SECS : 0)) {
+        bgu_g = -1;
+        atomic_store(&bgu_state, 0);
+    }
+    bgu_next();
+}
+
+/* Pinedra Collection leaves: no further one, and the one at work is told to end (once) */
+static void bgu_stop(void)
+{
+    bgu_off = 1;
+    if (atomic_exchange(&bgu_term, 1))
+        return;
+    pthread_mutex_lock(&bgu_mx);
+    if (bgu_pid > 0)
+        kill(bgu_pid, SIGTERM);
+    pthread_mutex_unlock(&bgu_mx);
+}
+static int bgu_busy(void) { return !bgu_joined && atomic_load(&bgu_state) == 1; }
+
+/* a game's page, below its buttons: its new program on its way, waiting for Check for updates, or why it did not
+ * come. 0: nothing to say */
+static int bgu_note(int g, char *out, size_t n)
+{
+    if (bgu_holds(g))
+        snprintf(out, n, "Its new program is being downloaded. You can start the game as soon as that is done.");
+    else if (gpin[g] >= 0 || gs[g].data < 0)
+        return 0;
+    else if (atomic_load(&gl_off))
+        snprintf(out, n, "A newer version is waiting. Check for updates is off.");
+    else if (bgu_tried[g] == 3)
+        snprintf(out, n, "Couldn't download the game's new program. Is the MiSTer online? Pinedra Collection will "
+                 "try again next time.");
+    else if (bgu_tried[g] == 2)
+        snprintf(out, n, "Couldn't update the game's program. Pinedra Collection will try again next time.");
+    else
+        return 0;
+    return 1;
 }
 
 /* update_all's filter: the folders whose games have their files (data found, a demo too) */
@@ -5747,7 +6414,7 @@ static void set_page(int p)
     }
     g_from = g_to = 0;
     sfocus = 0, s_top = 0, sm_stop = 0; /* the settings: their categories first, the last one chosen */
-    crow = SCATS[scat].rows[0];
+    crow = scat_row(scat, 0);
 }
 
 static void bytes_text(char *out, size_t n, long long b)
@@ -5949,8 +6616,11 @@ static int keep_open, keep_closing, keep_row, keep_was;
 static float t_keep, t_keep_close;
 static void keep_back(void);
 
+static int eng_played = -1;         /* the game the engine's step just ended well for, while its Launch goes on */
 static void play_now(int g)
 {
+    if (bgu_refuse(g))
+        return;
     if (!gs[g].installed && gs[g].avail && (gs[g].data >= 0 || data_free(g))) {
         /* its program first, then this again; an update of a port set up in an older version than the
          * pinned one ends as the Update button's does: the popup, with Launch and Release Notes */
@@ -5981,6 +6651,22 @@ static void play_now(int g)
     }
     if (midi_game(g) && ins_first(INS_GAME, g))
         return;                         /* the MIDI instruments first (0.22.2), then this again */
+    /* A game on the SPEC VR2 core whose version's files are not made yet (0.46.2: an install that could not make
+     * them, a folder filled by hand): made here first, with the progress on the screen and, where it fails, the
+     * reason. Its start script would make them with nothing on the screen, and a start that fails there came back
+     * to Pinedra Collection without a word: players whose card was full, or whose files were another revision,
+     * saw only that. Once a Launch (eng_played): a folder with nothing to make starts as it is */
+    const char *ver;
+    if (vr2_game(g) && eng_played != g && !vr2_prepared(g, &ver)) {
+        if (found_inst[g]) {
+            dlg_open(g);                /* files of it wait in the install folder (a disc's tracks): those first */
+            return;
+        }
+        snprintf(eng_arg_next, sizeof eng_arg_next, "%s", ver);
+        eng_start(g, ENG_PLAY);
+        eng_arg_next[0] = 0;
+        return;
+    }
     warn_g = -1;
     play_game = g;
     t_exit = now;
@@ -6013,6 +6699,27 @@ static void screen_size(int *w, int *h)
 {
     screen_of(w, h);
     pnd_area_window(w, h, area_pct());
+}
+
+/* Screen orientation taken into use (ui_turn set before): the drawing space is another one, 600 units wide on a
+ * screen on its side, so the fonts are made again for its pixels. The window stays as it is */
+static int turn_ini;                    /* ini_turn() at the start */
+static int turn_now(void)               /* Screen orientation: Auto by MiSTer.ini, else as chosen */
+{
+    return asetv[ASET_TURN] == 0 ? turn_ini : asetv[ASET_TURN] - 1;
+}
+
+static void apply_turn(void)
+{
+    pos_options();                      /* (the position's rows: the ways as seen on this screen) */
+    if (!win)
+        return;
+    int w, h;
+    SDL_GL_GetDrawableSize(win, &w, &h);
+    ui_begin(w, h);
+    ui_fonts("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf");
+    sys_scan();
+    sm_tab_w = 0;
 }
 
 static void apply_screen(void)
@@ -6178,6 +6885,14 @@ static void srow_set(int r, int nv)
     if ((r == HPOS_ROW || r == VPOS_ROW || r == MIX_ROW || r == FILL_ROW) && ok) {
         osd_apply();
         osd_files(1);
+    }
+    /* the SPEC VR2 core's clock into its titles' settings files: theirs from their next start */
+    if (r == VR2CLK_ROW && ok)
+        osd_files(1);
+    /* the screen's orientation at once: the space anew, the fonts for its pixels */
+    if (r == TURN_ROW) {
+        ui_turn = turn_now();
+        apply_turn();
     }
     if (r >= OSD_ROW(0) && r <= OSD_ROW(3) && ok) {
         osd_apply();
@@ -6543,6 +7258,9 @@ static void mu_look(void)
         /* Tyrian's music through its port's tyrian-music (OpenTyrian's player), which comes with it */
         snprintf(opl, sizeof opl, "%s/tyrian/tyrian-music", root);
         music_set_tyrian(access(opl, X_OK) == 0 ? opl : NULL);
+        /* Homeworld's through its port's homeworld-music (the engine's decoder), which comes with it */
+        snprintf(opl, sizeof opl, "%s/homeworld/homeworld-music", root);
+        music_set_homeworld(access(opl, X_OK) == 0 ? opl : NULL);
     }
     for (int g = 0; g < NGAMES; g++)
         snprintf(mu_dirs[g], sizeof mu_dirs[g], "%s",
@@ -6907,8 +7625,11 @@ static void action(int a)
         return;
     }
     if (eng_g >= 0) {
-        if (atomic_load(&eng_state) == 3 && (a == A_OK || a == A_BACK || a == A_PLAY))
+        if (atomic_load(&eng_state) == 3 && (a == A_OK || a == A_BACK || a == A_PLAY)) {
+            if (dlg == eng_g)
+                dlg_close();                /* the install window with it: Launch on the game's page tries again */
             eng_g = -1, atomic_store(&eng_state, 0);
+        }
         return;                             /* installing: it ends by itself */
     }
     if (mv_g >= 0) {
@@ -6960,7 +7681,7 @@ static void action(int a)
         if (a == A_LEFT || a == A_RIGHT)
             ini_btn = a == A_LEFT ? 1 : 2;
         else if (a == A_BACK || (ok && ini_btn == 1))
-            ini_g = -1;
+            dlg_close(), ini_g = -1;    /* (the install window behind it too: the port is not installed) */
         else if (ok) {
             int g = ini_g;
             ini_yes[g] = 1, ini_g = -1;
@@ -7113,12 +7834,14 @@ static void action(int a)
         return;
     }
     if (page == PG_SETTINGS && !sfocus) {
-        /* the categories: up and down, right or A into the rows */
-        if (a == A_UP && scat > 0)
+        /* the categories: up and down, right or A into the rows. On a screen on its side they stand in a line:
+         * left and right, down or A into the rows */
+        int prev = tate ? A_LEFT : A_UP, next = tate ? A_RIGHT : A_DOWN, in = tate ? A_DOWN : A_RIGHT;
+        if (a == prev && scat > 0)
             scat--, t_scat = now, s_top = 0, sm_stop = 0;
-        else if (a == A_DOWN && scat < NSCAT - 1)
+        else if (a == next && scat < NSCAT - 1)
             scat++, t_scat = now, s_top = 0, sm_stop = 0;
-        else if (a == A_RIGHT || a == A_OK)
+        else if (a == in || a == A_OK)
             sfocus = 1, sidx = 0, sm_row = 0, s_top = 0, sm_stop = 0;
         else if (a == A_PLAY && scat == SCAT_MUSIC && np_g >= 0)
             mu_stop();
@@ -7126,13 +7849,15 @@ static void action(int a)
             sm_row = (float)(sidx = csetv[CSET_THEME] < themes_shown() ? csetv[CSET_THEME] : 0);
         if (sfocus && scat == SCAT_MUSIC)
             mu_level = 0, sm_mu = (float)mu_gi, t_mu = now, mu_btn = 0;
-        crow = SCATS[scat].rows[sfocus ? sidx : 0];
+        crow = scat_row(scat, sfocus ? sidx : 0);
         return;
     }
     if (page == PG_SETTINGS) {
         int n = scat_n(scat), last = n - 1 + (scat == SCAT_BG);    /* (CPU Activity: its button after the rows) */
         if (a == A_UP && sidx > 0)
             sidx--;
+        else if (a == A_UP && tate)
+            sfocus = 0;                 /* (a screen on its side: up from the first row, back to the categories) */
         else if (a == A_DOWN && sidx < last)
             sidx++;
         else if (a == A_OK && proc_btn())
@@ -7141,9 +7866,9 @@ static void action(int a)
             tool_start("vr2core adjust");       /* set on its own core, not from a list here */
         else if (a == A_OK)
             pk_open_set(crow);
-        else if (a == A_LEFT)
+        else if (a == A_LEFT && !tate)
             sfocus = 0;                 /* back to the categories, on the left */
-        crow = SCATS[scat].rows[sfocus ? (sidx < n ? sidx : n - 1) : 0];
+        crow = scat_row(scat, sfocus ? (sidx < n ? sidx : n - 1) : 0);
         return;
     }
     if (page == PG_SYSTEM && a == A_OK)
@@ -7199,7 +7924,7 @@ static void action(int a)
         else if (a == A_RIGHT && gbtn == 2)
             gbtn = 1;
         else if (gbtn == 1 && (a == A_OK || a == A_RIGHT))
-            gmode = 2, row = 0, sm_row = 0, fbtn = 0;
+            gmode = 2, row = 0, sm_row = 0, fbtn = 0, pw_tab = 0;
         else if (gbtn == 2 && a == A_OK)
             eng_start(g, ENG_UPDATE);   /* his release and his setup (main_setup), the game not started */
         else if (a == A_OK || a == A_PLAY)
@@ -7215,7 +7940,26 @@ static void action(int a)
         return;
     }
     /* its settings */
-    int nr = row_files(g) + 1;
+    int advanced = pw_game(g) && pw_tab;
+    if (pw_game(g)) {
+        int k = set_at(g, row);
+        if ((a == A_OK && k == SET_PW_PANEL) || (advanced && (a == A_BACK || a == A_LEFT))) {
+            pw_tab = !pw_tab;
+            row = 0;
+            while (row < nset(g) && set_at(g, row) != SET_PW_PANEL)
+                row++;
+            sm_row = (float)row;
+            fbtn = 0;
+            return;
+        }
+        if (a == A_OK && k == SET_PW_RESET) {
+            for (int s = SET_PW_SIZE; s <= SET_PW_CAMERA; s++)
+                setv[g][s] = SETTINGS[s].def;
+            say(save_game(g) ? "Defaults restored" : "Couldn't save the settings");
+            return;
+        }
+    }
+    int nr = advanced ? nset(g) : row_files(g) + 1;
     if (a == A_UP && row > 0)
         row--, fbtn = 0;
     else if (a == A_DOWN && row < nr - 1)
@@ -7244,14 +7988,21 @@ static void action(int a)
 
 /* 1280 x 720 and larger: the full layout; 640 x 480 (800 x 600 units): compact */
 static int compact;
+/* A screen on its side (Screen orientation, ui_turn): the space is 600 units wide and 800 or more tall. The
+ * compact layout's sizes, and what stands side by side on a wide screen stands one above the other: the pages'
+ * names in a line of their own under the title, a game's page (the picture and the name, the buttons, then the
+ * description across the screen), the settings (the categories in a line, their rows under it) */
+static int tate;
+#define TATE_TABS 40                    /* the line of the pages' names */
 static float M, TOP, BOTTOM, FOOT, HEAD_Y;
 
 static void layout(void)
 {
     compact = ui_w < 1000 || ui_h < 700;   /* 960 x 540 too: 600 units high, the full layout's are 720 */
+    tate = ui_turn != 0;
     M = compact ? 26 : 48;
     HEAD_Y = compact ? 0.8f : 1;            /* the header's height, relative */
-    TOP = compact ? 98 : 122;
+    TOP = (compact ? 98 : 122) + (tate ? TATE_TABS : 0);
     BOTTOM = ui_h - (compact ? 54 : 70);
     FOOT = ui_h - (compact ? 40 : 44);
 }
@@ -7367,10 +8118,15 @@ static float key_box(float x, float y, const char *button, int style, int right)
 
 static float chip(float x, float y, const char *s, int style, float a, int right)
 {
-    /* style 0: a white fill (ready), 1: a yellow outline (a demo, files to install), 2: faint */
+    /* style 0: a white fill (ready), 1: a yellow outline (a demo, files to install), 2: faint, 3: the yellow
+     * outline on a dark fill (UPDATING, which lies over the picture of a game that is installed) */
     float w = ui_text_width(F_SMALL, s) + 22, h = 26;
     if (right)
         x -= w;
+    if (style == 3) {
+        ui_rect(x, y, w, h, C(P_BACKGROUND, 0.82f * a));
+        style = 1;
+    }
     if (style == 0) {
         ui_rect(x, y, w, h, C(P_BUTTON, 0.92f * a));
         ui_text(F_SMALL, x + w / 2, y + 4, s, C(P_ON_BUTTON, a), 1);
@@ -7416,6 +8172,17 @@ static int tab_font(void) { return tab_f >= 0 ? tab_f : compact ? F_BODY : F_ROW
 static void tabs_layout(float *xs, float *ws)
 {
     int tf = compact ? F_HEAD : F_TITLE;
+    if (tate) {
+        /* in a line of their own, from edge to edge */
+        float sum = 0, x = M;
+        tab_f = F_BODY;
+        for (int i = 0; i < NPAGES; i++)
+            sum += ws[i] = ui_text_width(tab_f, PAGE_NAME[i]);
+        float gap = fminf(40, (ui_w - 2 * M - sum) / (NPAGES - 1));
+        for (int i = 0; i < NPAGES; i++)
+            xs[i] = x, x += ws[i] + gap;
+        return;
+    }
     float title_end = M + 78 * HEAD_Y + ui_text_width(tf, "Pinedra Collection") + (compact ? 14 : 24);
     static const struct { int full, compact; float gap_full, gap_compact; } TRY[] = {
         { F_ROW, F_BODY, 34, 22 }, { F_ROW, F_BODY, 24, 14 }, { F_BODY, F_SMALL, 20, 12 },
@@ -7438,7 +8205,8 @@ static void header(void)
 {
     float hy = HEAD_Y;
     /* a shade behind the header: the polyhedra pass behind the title */
-    ui_rect4(0, 0, ui_w, 112 * hy, C(P_BACKGROUND, 0.55f), C(P_BACKGROUND, 0.55f), C(P_BACKGROUND, 0), C(P_BACKGROUND, 0));
+    ui_rect4(0, 0, ui_w, 112 * hy + (tate ? TATE_TABS : 0), C(P_BACKGROUND, 0.55f), C(P_BACKGROUND, 0.55f),
+             C(P_BACKGROUND, 0), C(P_BACKGROUND, 0));
     float shine = fmaxf(0, 1 - fabsf(fmodf(now, 7) - 0.6f) / 0.45f);
     scene_mark(M + 30 * hy, 62 * hy, 60 * hy, 0.32f * sinf(now * 0.7f), shine);
     int tf = compact ? F_HEAD : F_TITLE;
@@ -7448,7 +8216,7 @@ static void header(void)
         return;                     /* one page, no tabs */
     float xs[NPAGES], ws[NPAGES];
     tabs_layout(xs, ws);
-    float ty = 62 * hy - ui_line_height(tab_font()) * 0.55f;
+    float ty = 62 * hy + (tate ? TATE_TABS + 2 : 0) - ui_line_height(tab_font()) * 0.55f;
     for (int i = 0; i < NPAGES; i++)
         ui_text(tab_font(), xs[i], ty, PAGE_NAME[i], i == page ? C(P_TEXT, 1) : C(P_TEXT, 0.55f), 0);
     float uy = ty + ui_line_height(tab_font()) + 8;
@@ -7492,7 +8260,8 @@ static float page_a(void) { return fminf(1, (now - t_page) / 0.25f); }
 
 static void grid_layout(grid_geo *G)
 {
-    G->cols = ui_w >= 1500 ? 6 : compact ? 4 : 5;
+    /* (a screen on its side: three, as large as four on a 4:3 screen that stands as usual) */
+    G->cols = tate ? 3 : ui_w >= 1500 ? 6 : compact ? 4 : 5;
     G->gx = compact ? 16 : 24;
     G->tw = (ui_w - 2 * M - (G->cols - 1) * G->gx) / G->cols;
     G->th = G->tw * 0.75f;
@@ -7506,10 +8275,10 @@ static void grid_layout(grid_geo *G)
 /* a game's page: the picture's place, the buttons' row under it, the right side's x */
 static void page_geo(float *px, float *py, float *pw, float *ph, float *rx)
 {
-    *pw = compact ? 340 : ui_w >= 1500 ? 620 : 540;
+    *pw = tate ? 252 : compact ? 340 : ui_w >= 1500 ? 620 : 540;
     *ph = *pw * 0.75f;
     *px = M, *py = TOP + 2;
-    *rx = M + *pw + (compact ? 20 : 32);
+    *rx = M + *pw + (tate ? 14 : compact ? 20 : 32);
 }
 
 /* the opening, 0 (the pictures) to 1 (a game's page), eased out both ways; reversed from where it
@@ -7588,6 +8357,11 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "source, plays it from your own copy of the game: the classic game in the Homeworld Remastered "
                    "Collection, or a CD version at 1.05. The gamepad moves the cursor and the camera, and a mouse "
                    "and keyboard work too. The cutscenes between the missions play from the game's Movies folder." },
+    { "maldita", "Locomalito's arcade platformer of 2012: Don Ramiro and his three companions fight through the cursed "
+                 "lands of Tolomera, from its forests to the castle, with sword, knives, axes and sickles, and the "
+                 "bosses of Spanish legend at the end of each stage. Music by Gryzor87. The left stick or D-pad moves, "
+                 "A attacks, B jumps, Start opens the game's menu. Freeware: Get the game downloads it. "
+                 "gmcnaught's port, through gmloader-next: github.com/gmcnaught/gmloader-next" },
     /* gibletto's ports (0.21.0) */
     { "mvc2", "Capcom's 2000 tag-team fighter for the NAOMI arcade board: 56 heroes from Marvel's comics and "
               "Capcom's games, three a side, with assists. gibletto's byte-matching decompilation, ported to the "
@@ -7609,22 +8383,43 @@ static const struct { const char *id, *text; } DESCS[] = {
               "https://github.com/gibletto/cvs2-naomi-dc" },
     { "ikaruga", "Treasure's 2001 vertical shooter for the NAOMI arcade board: switch your ship between light and "
                  "dark to absorb bullets of your own colour and chain kills of three of a kind. hust's port turns the "
-                 "arcade game's program back into C, run natively on the MiSTer and drawn by Pinedra GPU, from your "
+                 "arcade game's program back into C, run natively on the MiSTer, and the Pinedra SPEC VR2 core draws "
+                 "for it as the arcade board's graphics chip did. It needs your "
                  "own copy of MAME's ikaruga set: gdl-0010.chd and ikaruga.zip. The first start unpacks the GD-ROM, "
-                 "under a minute. Set the buttons once in the OSD, as for any core. The OSD also has the game's "
-                 "Resolution and its picture options. Hold Start and Coin for two seconds to quit. hust's port: "
+                 "under a minute. Set the buttons once in the OSD, as for any core. The OSD also has the arcade's "
+                 "Test menu and the start through the NAOMI's BIOS. Hold Start and Coin for two seconds to quit. hust's port: "
                  "https://archive.org/details/ikaruga-mister" },
     /* (0.39.6 said what Under Defeat 0.2's first start did: it went back to the menu once its unpacking was
      * done. From 0.2.1 the game starts right after unpacking, by the port's notes, so with the pin at 0.2.2
      * the sentence is gone, 0.42.1) */
     { "underdefeat", "G.Rev's 2005 vertical shooter for the NAOMI arcade board: a helicopter gunship you tilt to "
                      "aim, through land, sea and air battles. hust's port turns the arcade game's "
-                     "program back into C, run natively on the MiSTer and drawn by Pinedra GPU, from your own copy of "
+                     "program back into C, run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as "
+                     "the arcade board's graphics chip did. It needs your own copy of "
                      "MAME's undefeat set: gdl-0035.chd and undefeat.zip. The first start unpacks the GD-ROM, a minute "
                      "or two. Set the "
-                     "buttons once in the OSD, as for any core. The OSD also has the game's Resolution "
-                     "and its picture options. Hold Start and Coin for two seconds to quit. hust's port: "
+                     "buttons once in the OSD, as for any core. The OSD also has the arcade's Test menu "
+                     "and the start through the NAOMI's BIOS. Hold Start and Coin for two seconds to quit. hust's port: "
                      "https://archive.org/details/underdefeat-mister" },
+    { "th06", "Team Shanghai Alice's 2002 vertical bullet-hell shooter for Windows, the Embodiment of Scarlet Devil: "
+              "Reimu or Marisa against a mist that covers Gensokyo. kimchiman52's port of GensokyoClub's "
+              "decompilation runs the game natively on the MiSTer, drawn by Pinedra GPU, from your own copy of "
+              "version 1.02h: its six .DAT files and its bgm folder (the Steam edition's files do not work). The OSD "
+              "has the game's Orientation for a monitor on its side, Hitbox and Language (Japanese, or Touhou Patch "
+              "Center's English, Korean, Chinese, French and Spanish), and Restart. kimchiman52's port: "
+              "https://github.com/kimchiman52/th06-mister" },
+    { "th07", "Team Shanghai Alice's 2003 vertical bullet-hell shooter for Windows, Perfect Cherry Blossom: spring "
+              "will not come to Gensokyo. kimchiman52's port of some100's decompilation runs the game natively on the "
+              "MiSTer, drawn by Pinedra GPU, from your own copy of version 1.00b: th07.dat and thbgm.dat. The OSD has "
+              "the game's Orientation for a monitor on its side and Language (Japanese, or Touhou Patch Center's "
+              "English, Korean, Chinese, French and Spanish), and Restart. kimchiman52's port: "
+              "https://github.com/kimchiman52/th07-mister" },
+    { "animalcrossing", "Nintendo's 2002 life in a village of animals for the GameCube, its days and seasons on the "
+                        "clock. kimchiman52's port of Nookery, the PC port of ACreTeam's decompilation, runs the game "
+                        "natively on the MiSTer, drawn by Pinedra GPU, from the image of your own USA disc "
+                        "(GAFE01, revision 0) as a .iso or .gcm; its setup checks the disc. Save in the game before "
+                        "you leave, as on the GameCube. The OSD has the volume, what the d-pad does, and Restart. "
+                        "kimchiman52's port: https://github.com/kimchiman52/animal-crossing-mister" },
     { "heretic", "Raven Software's 1994 dark-fantasy shooter on the Doom engine: an elf against the Serpent Riders, "
                  "with an inventory of magic artifacts, flight and looking up and down. Get the demo downloads the "
                  "shareware episode. The full game, Shadow of the Serpent Riders, comes from GOG's or Steam's Heretic "
@@ -7659,20 +8454,76 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "tyrian", "Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, "
                 "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
                 "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
+    { "chaosfield", "MileStone's 2004 arcade shooter for the NAOMI board: nothing but boss fights, in two fields "
+                    "you switch between, the calm Order Field and the Chaos Field, where the enemy fires far more and "
+                    "your own shots hit harder. This is the arcade game itself. Its program was turned back into C "
+                    "and built to run natively on the MiSTer (hust's port), and the Pinedra SPEC VR2 core draws for it "
+                    "as the arcade board's graphics chip did. It needs your own dump of the arcade's GD-ROM as MAME's "
+                    "cfield set has it: gdl-0025.chd and cfield.zip. The install prepares the game's files, in about "
+                    "two minutes. A is the shot, B the sword and X the field change. Select puts in a coin, then "
+                    "press Start. F2 on a keyboard is the cabinet's Test button and opens the test menu. To leave, "
+                    "open the OSD and choose Quit to Pinedra Collection, or hold Start and "
+                    "Select for two seconds. The port: https://archive.org/details/chaosfield-mister" },
+    { "borderdown", "G.rev's 2003 horizontal shooter for the NAOMI arcade board. Each stage has three versions, green, "
+                    "yellow and red. You choose the one to start in, and losing your ship "
+                    "takes you to the next, harder one. This is the arcade game itself. Its program "
+                    "was turned back into C and built to run natively on the MiSTer (hust's port), and the Pinedra SPEC "
+                    "VR2 core draws for it as the arcade board's graphics chip did. It needs your own dump of the "
+                    "arcade's GD-ROM as MAME's bdrdown set has it: gdl-0023a.chd and bdrdown.zip. The install prepares "
+                    "the game's files, in a few minutes. A is the shot (hold it to keep firing, tap it for homing shots), "
+                    "B the laser and X the ship's speed. Select puts in a coin, then press Start. To leave, open the OSD and choose Quit "
+                    "to Pinedra Collection, or hold Start and Select for two seconds. The port: "
+                    "https://archive.org/details/borderdown-mister" },
+    { "powerstone2", "Capcom's 2000 fighting game for the Dreamcast: up to four players brawl through stages that change "
+                     "as they fight, picking up weapons and the Power Stones that transform them. This is "
+                     "kimchiman52's port of the game to the MiSTer; the Pinedra SPEC VR2 core draws for it. It needs the image of your own USA disc (T-1211N, version 1.000). The install takes "
+                     "the game's files out of it, in a minute or two. Pads work as Dreamcast pads (A, B, X, Y, L, R "
+                     "and Start); set the buttons once in the OSD, as for any core. Saves go to the memory card in "
+                     "the game's folder. To leave, open the OSD and choose Quit to Pinedra Collection. The port: "
+                     "https://github.com/kimchiman52/powerstone2-mister" },
     { "crazytaxi", "Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them "
                    "through the city before their time runs out. These are the games themselves. Their programs "
                    "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
                    "draws for them as the machines' graphics chip did. The Dreamcast game's C is the "
                    "crazy-taxi-decomp project's. The arcade game needs your own copy of MAME's crzytaxi.zip and "
-                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .gdi or a .cue "
-                   "with its track files. With both installed, Version on this page chooses which one Launch "
-                   "starts. The install prepares each version's files, in up to a minute. Steer with the stick "
-                   "or the D-pad. The right trigger is the accelerator and the left trigger the brake. A is the "
-                   "drive gear and B the reverse gear. In the arcade game X puts in a coin, then press Start. "
+                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .chd, or as a "
+                   ".gdi or a .cue with its track files. With both installed, Version on this page chooses which "
+                   "one Launch starts. The install prepares each version's files, in a minute or two. Steer with "
+                   "the stick or the D-pad. The right trigger is the accelerator and the left trigger the brake. "
+                   "A is the drive gear and B the reverse gear. In the arcade game X puts in a coin, then press "
+                   "Start. "
                    "Both run at full speed with the Processor clock at 1000 MHz (Settings, General). To leave, "
                    "open the OSD and choose Quit to Pinedra Collection. The ports: "
                    "https://gitlab.com/catallo/crazy-taxi-naomi-port and "
                    "https://gitlab.com/catallo/crazy-taxi-dreamcast-port" },
+    { "gigawing2", "Takumi's vertical shooter of 2000 for Sega's NAOMI board, published by Capcom. This is the game "
+                   "itself. Its program was turned back into C and built to run natively on the MiSTer, and the "
+                   "Pinedra SPEC VR2 core draws for it as the board's graphics chip did. It needs your own copy of "
+                   "MAME's gwing2.zip, and no BIOS set. The install checks the ROM set in a few seconds. To leave, open "
+                   "the OSD and choose Quit to Pinedra Collection. Port by Tourniquet: "
+                   "https://gitlab.com/DecompRecomp/gigawing2-recomp" },
+    { "zerogunner2", "Psikyo's helicopter shooter of 2001 for Sega's NAOMI board. The Turn Marker lets the helicopter "
+                     "swing round and shoot in any direction. This is the game itself. Its program was turned back "
+                     "into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as "
+                     "the board's graphics chip did. It needs your own copy of MAME's zerogu2.zip, and no BIOS set. The "
+                     "install checks the ROM set in a few seconds. To leave, open the OSD and choose Quit to Pinedra "
+                     "Collection. Port by Tourniquet: https://gitlab.com/DecompRecomp/zerogunner2-recomp" },
+    { "kofneowave", "The King of Fighters Neowave, Sammy's and SNK Playmore's fighting game of 2004 for the Atomiswave "
+                    "board: teams of three, and a choice of three fighting styles. This is the game itself. Its program "
+                    "was turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws "
+                    "for it as the board's graphics chip did. It needs your own copy of MAME's kofnw.zip, and no BIOS "
+                    "set. The install checks the ROM set. A is the light kick, B the strong kick, X the light punch, "
+                    "Y the strong punch and R the fifth button. Select puts in a coin, then press Start. To leave, open "
+                    "the OSD and choose Quit to Pinedra Collection, or hold Start and Select for two seconds. Port by "
+                    "Tourniquet: https://gitlab.com/DecompRecomp/kofnw-recomp" },
+    { "virtuatennis2", "Sega's tennis game of 2001 for the NAOMI board, known as Power Smash 2 in Japan. This is the "
+                       "arcade game itself. Its program was turned back into C and built to run natively on the "
+                       "MiSTer, and the Pinedra SPEC VR2 core draws for it as the board's graphics chip did. It needs "
+                       "your own dump of the arcade's GD-ROM as MAME's vtennis2 set has it: gds-0015a.chd and "
+                       "vtennis2.zip, and no BIOS set. The install makes the game's file from them. A match needs the "
+                       "Processor clock at 1000 MHz (Settings, General) for 60 frames a second. To leave, open the "
+                       "OSD and choose Quit to Pinedra Collection. Port by Tourniquet: "
+                       "https://gitlab.com/DecompRecomp/vtennis2-recomp" },
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
              "with a ribbon parachute and a helmet-mounted sniper rifle. "
              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
@@ -7682,6 +8533,14 @@ static const struct { const char *id, *text; } DESCS[] = {
                 "Select or F11 opens settings. Choose the flight engine and renderer on Game. "
                 "OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. "
                 "https://github.com/asturur/openxw-mister" },
+    { "pilotwings64", "Nintendo and Paradigm Simulation's 1996 flight game. Fly the Hang Glider, Rocket Belt "
+                       "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
+                       "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
+                       "https://github.com/Turbochop/pilotwings64-pinedra" },
+    { "darkforces", "Star Wars: Dark Forces (LucasArts, 1995). Infiltrate Imperial bases as Kyle Katarn. "
+                    "Ported to MiSTer by Andrea Bogazzi using The Force Engine and Pinedra GPU. "
+                    "Press Select for Graphics and input settings, Start to pause and F10 to switch renderers. "
+                    "https://github.com/asturur/TheForceEngine/tree/pinedra-mister" },
 #ifdef PND_OVERLAY
 #include "overlay/config_descs.inc"
 #endif
@@ -7841,7 +8700,7 @@ static void meta_tiles(const char *cache)
         uint8_t *px = malloc((size_t)ART_W * ART_H * 4);
         game_dir(g, dir, sizeof dir);
         snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
-        if (px && (art_get2(cache, dir, pkg, GAMES[g].id, px) || art_thumb_get(g, cache, px, 0)) && art_png(p, px)) {
+        if (px && art_pick(g, cache, dir, pkg, px) >= 0 && art_png(p, px)) {
             FILE *f = fopen(s, "w");
             if (f) {
                 fprintf(f, "%s\n", want);
@@ -7855,7 +8714,7 @@ static void meta_tiles(const char *cache)
 }
 
 /* gibletto's port set up by his setup in a version older than the one Pinedra names (update_all brings
- * the newer number, pinedra/DIR/VERSION; Install and launch downloads that version from his GitHub
+ * the newer number, pinedra/DIR/VERSION; the update on its page downloads that version from his GitHub
  * and runs his setup, which keeps the saves and settings). A player asked why update_all had not
  * updated them: the page says "Update" now, with both numbers from those files */
 static int main_older(int g)
@@ -7886,13 +8745,13 @@ static int main_newer(int g)
 static const char *game_state(int i, int *style)
 {
     /* a demo whose full game is in the install folder: INSTALL, as a game without data */
-    const char *st = !engine_ok(i) ? "MISSING" : data_gone(i) ? "NOT CONNECTED"
+    const char *st = bgu_holds(i) ? "UPDATING" : !engine_ok(i) ? "MISSING" : data_gone(i) ? "NOT CONNECTED"
                      : !gs[i].installed && (gs[i].data >= 0 || data_free(i)) ? (main_older(i) ? "UPDATE" : "INSTALL")
                      : gs[i].data < 0 ? (found_inst[i] ? "INSTALL" : "NO DATA")
                      : !base_ok(i) ? "NEEDS GAME"
                      : (GAMES[i].kind[gs[i].data] && !strcmp(GAMES[i].kind[gs[i].data], "Demo"))
                          ? (found_inst[i] ? "INSTALL" : "DEMO") : main_newer(i) ? "UPDATE" : "";
-    *style = ready(i) ? 1 : found_inst[i] ? 1 : 2;
+    *style = bgu_holds(i) ? 3 : ready(i) ? 1 : found_inst[i] ? 1 : 2;
     return st;
 }
 
@@ -7939,7 +8798,7 @@ static void grid_draw(const grid_geo *G, float a, float e)
 {
     vb_flush();
     glEnable(GL_SCISSOR_TEST);
-    glScissor(0, (int)((ui_h - BOTTOM - 6) * ui_px), ui_W, (int)((BOTTOM + 6 - (TOP - 14)) * ui_px));
+    ui_scissor(0, TOP - 14, ui_w, BOTTOM + 6 - (TOP - 14));
     /* the pictures going out at the top or the bottom fade out over the last stretch (0.35.0): a row as far as
      * it reaches past the edge, from nothing as it starts to, so a row in full view keeps its look (the row
      * above the first, its name ending at the top edge, as the list stands) */
@@ -7988,6 +8847,10 @@ static void grid_draw(const grid_geo *G, float a, float e)
 static const char *primary_label(int g, int *active, int *kind)
 {
     int r = ready(g), inst = !r && can_inst[g];
+    if (bgu_holds(g)) {
+        *active = 0, *kind = 2;         /* its new program is being fetched: nothing to press till it is there */
+        return "Updating";
+    }
     if (!r && !gs[g].installed && gs[g].avail && (gs[g].data >= 0 || data_free(g))) {
         /* its files are there (or it needs none), its program not (yet): Launch installs it first */
         *active = 1, *kind = 1;
@@ -7998,7 +8861,7 @@ static const char *primary_label(int g, int *active, int *kind)
             snprintf(upd, sizeof upd, compact ? "Update" : "Update to %s", main_target(g));
             return upd;
         }
-        return "Install and launch";
+        return "Install";
     }
     *active = r || inst;
     *kind = r ? 0 : inst ? 1 : 2;
@@ -8081,21 +8944,21 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
     }
     /* what the chosen button does */
     if (gmode == 1) {
-        char help[200], sz[32];
+        char help[420], sz[32];
         if (gbtn == 1)
-            snprintf(help, sizeof help, "Resolution, vsync, FPS counter and frame rate for this game.");
-        else if (gbtn == 2 && ia_dir(GAMES[g].dir))
-            snprintf(help, sizeof help, "Downloads %s %s from archive.org and updates %s with it (saves and settings "
-                     "stay).", GAMES[g].port, gl_of(g) ? gl_of(g)->a.tag : "?", gs[g].hver);
+            snprintf(help, sizeof help, "%s for this game.", paced_game(g) ? "Resolution, analog video and FPS counter"
+                     : "Resolution, vsync, FPS counter and frame rate");
         else if (gbtn == 2)
             snprintf(help, sizeof help, "Downloads %s %s from GitHub and updates %s with it (saves and settings "
                      "stay).", GAMES[g].port, gl_of(g) ? gl_of(g)->a.tag : "?", gs[g].hver);
+        else if (bgu_note(g, help, sizeof help))
+            ;                           /* its new program: on its way, waiting, or why it did not come */
         else if (kind == 0)
             snprintf(help, sizeof help, "%s", input_v[0] ? "Launches the game (Start on the controller does it too, "
                                                          "here and in the grid)." : "Launches the game (P on the keyboard does "
                                                          "it too, here and in the grid).");
         else if (kind == 1 && data_free(g) && gs[g].data < 0)
-            snprintf(help, sizeof help, "Installs it from the Pinedra release, then starts it.");
+            snprintf(help, sizeof help, "Installs it from the Pinedra release.");
         else if (kind == 1 && main_older(g) && ia_dir(GAMES[g].dir))
             snprintf(help, sizeof help, "Downloads %s %s from archive.org and updates %s with it (saves and settings "
                      "stay).", GAMES[g].port, main_target(g), gs[g].hver);
@@ -8103,13 +8966,13 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
             snprintf(help, sizeof help, "Downloads %s %s from GitHub and updates %s with it (saves and settings "
                      "stay).", GAMES[g].port, main_target(g), gs[g].hver);
         else if (kind == 1 && main_game(g) && ia_dir(GAMES[g].dir) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
-            snprintf(help, sizeof help, "Downloads %s %s from archive.org and installs it, then starts the game.",
+            snprintf(help, sizeof help, "Downloads %s %s from archive.org and installs it.",
                      GAMES[g].port, main_target(g));
         else if (kind == 1 && main_game(g) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
-            snprintf(help, sizeof help, "Downloads %s %s from GitHub and installs it, then starts the game.",
+            snprintf(help, sizeof help, "Downloads %s %s from GitHub and installs it.",
                      GAMES[g].port, main_target(g));
         else if (kind == 1 && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
-            snprintf(help, sizeof help, "Installs its program from the Pinedra release, then starts it.");
+            snprintf(help, sizeof help, "Installs its program from the Pinedra release.");
         else if (kind == 1 && demo_shipped(g) && !found_inst[g])
             snprintf(help, sizeof help, "Installs the game with its demo from the Pinedra release.");
         else if (kind == 1 && ext_game(g) && gs[g].data < 0)
@@ -8184,7 +9047,7 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
         kd = kinds;
     }
     if (!gs[g].installed && gs[g].avail && gs[g].data >= 0)
-        snprintf(line, sizeof line, "Data: %s, engine data gets installed on first launch", kd);
+        snprintf(line, sizeof line, "Data: %s, engine data not installed yet", kd);
     else if (!gs[g].installed && !gs[g].avail)
         snprintf(line, sizeof line, "Engine data missing: %s/%s", GAMES[g].dir, GAMES[g].engine);
     else if (gs[g].data < 0 && can_inst[g])
@@ -8242,7 +9105,8 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
 {
     /* where a sixth or seventh row (a game's own setting, a demo's Install) would push three lines of
      * help (two on a wide screen) out of the panel, the rows closer */
-    int nrow = row_files(g) + 1;
+    int advanced = pw_game(g) && pw_tab;
+    int nrow = advanced ? nset(g) : row_files(g) + 1;
     float rh2 = compact ? (two ? 37 : 40) : 52;
     float room = bottom - y - (compact ? 3 : 2) * ui_line_height(F_SMALL) * 1.3f - (compact ? 8 : 14);
     if (nrow * rh2 > room)
@@ -8267,9 +9131,22 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         }
         if (k == SET_ADDON)             /* a long title: shorter, the label clear (setting_row's room) */
             vt = fit(F_SMALL, vt, iw - 34 - 14 - ui_text_width(F_ROW, SETTINGS[k].label) - 12 - 16 - 12);
+        if (k == SET_PW_PANEL || k == SET_PW_RESET) {
+            float my = y + s * rh2 + (rh2 - 6) / 2;
+            ui_text(F_ROW, x + 14, my - ui_line_height(F_ROW) / 2 - 1,
+                    k == SET_PW_RESET ? SETTINGS[k].label : advanced ? "Advanced" : "Show advanced",
+                    C(advanced && k == SET_PW_PANEL ? P_ACCENT : P_TEXT, a), 0);
+            if (k == SET_PW_PANEL) {
+                float cx = x + iw - 45;
+                ui_rect_outline(cx - 10, my - 10, 20, 20, 2, C(P_TEXT, a));
+                if (advanced)
+                    ui_rect(cx - 6, my - 6, 12, 12, C(P_ACCENT, a));
+            }
+            continue;
+        }
         setting_row(x, y + s * rh2, iw, rh2 - 6, SETTINGS[k].label, vt, foc, pop, a);
     }
-    int ri2 = row_install(g);
+    int ri2 = advanced ? -1 : row_install(g);
     if (ri2 >= 0) {
         /* a demo: the full game's row (a full game without music: the music's, one with add-ons in the
          * install folder: theirs), an action (A), no
@@ -8279,7 +9156,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         float bh = rh3 < 30 ? rh3 - 2 : 28, by = ry + (rh3 - bh) / 2;   /* as setting_row's boxes */
         ui_text(F_ROW, x + 14, ry + (rh3 - ui_line_height(F_ROW)) / 2 - 1,
                 music_missing(g) ? "Music" : addon_inst[g] ? "Add-ons"
-                : main_game(g) || vr2_two(g) >= 0 ? "Other versions" : "Full game",
+                : vr2_stray[g] ? "Game files" : main_game(g) || vr2_two(g) >= 0 ? "Other versions" : "Full game",
                 C(P_TEXT, a), 0);
         if (found_inst[g]) {
             ui_rect(x + iw - 34 - cw, by, cw, bh, C(P_ACCENT, a));
@@ -8289,7 +9166,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
             ui_text(F_SMALL, x + iw - 34 - cw / 2, by + (bh - 28) / 2 + 5, what, C(P_TEXT, 0.85f * a), 1);
         }
     }
-    {
+    if (!advanced) {
         /* where its files are, and its two buttons, Move and Delete (Left and Right choose, A does
          * it): the one chosen yellow while the row has the focus */
         int rf = row_files(g), foc = gmode == 2 && row == rf;
@@ -8375,7 +9252,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
     else if (row == ri2 && addon_inst[g])
         snprintf(help, sizeof help, "Add-ons for this game are in the install folder (from DOOM + DOOM II). Install puts "
                  "them where Selected Add-on finds them.");
-    else if (row == ri2 && main_game(g))
+    else if (row == ri2 && (main_game(g) || vr2_two(g) >= 0))
         snprintf(help, sizeof help, "Another version's files: install them from the install folder, or see what "
                  "they are.");
     else if (row == ri2 && music_missing(g))
@@ -8519,14 +9396,28 @@ static void games_page(float dt)
 
     /* under it the buttons, rising into place; the right side coming in from the right */
     float k = smooth01(0.35f, 1.0f, e);
-    game_buttons(g, px, py + ph + (compact ? 14 : 18) + 14 * (1 - k), pw, da, dt);
     float off = 40 * (1 - k), rw = ui_w - M - rx;
-    panel(rx + off, TOP, rw, BOTTOM - TOP, da);
-    float ix = rx + off + (compact ? 20 : 30), iw = rw - (compact ? 40 : 60);
+    float ix, iw, y2, sx, sw;           /* the description's place, and the panel's it is clipped to */
     int two;
-    float y2 = game_head(g, ix, TOP + (compact ? 16 : 24), iw, da, &two);
-    ui_rect(ix, y2 - (compact ? 4 : 6), iw, fmaxf(1.2f, 2 / ui_px), C(P_TEXT, 0.12f * da));
-    y2 += compact ? 8 : 12;
+    if (tate) {
+        /* the name and the data beside the picture, the buttons under both, the description below them
+         * across the screen */
+        float by = py + ph + 14, ty = by + 44 + 62;
+        panel(rx + off, TOP, rw, ph + 2, da);
+        game_head(g, rx + off + 16, TOP + 12, rw - 32, da, &two);
+        game_buttons(g, px, by + 14 * (1 - k), ui_w - 2 * M, da, dt);
+        sx = M, sw = ui_w - 2 * M;
+        panel(sx, ty + 14 * (1 - k), sw, BOTTOM - ty, da);
+        ix = sx + 20, iw = sw - 40, y2 = ty + 16 + 14 * (1 - k);
+    } else {
+        game_buttons(g, px, py + ph + (compact ? 14 : 18) + 14 * (1 - k), pw, da, dt);
+        sx = rx + off, sw = rw;
+        panel(rx + off, TOP, rw, BOTTOM - TOP, da);
+        ix = rx + off + (compact ? 20 : 30), iw = rw - (compact ? 40 : 60);
+        y2 = game_head(g, ix, TOP + (compact ? 16 : 24), iw, da, &two);
+        ui_rect(ix, y2 - (compact ? 4 : 6), iw, fmaxf(1.2f, 2 / ui_px), C(P_TEXT, 0.12f * da));
+        y2 += compact ? 8 : 12;
+    }
     /* the description, or the settings over it */
     sm_set = sm(sm_set, gmode == 2 ? 1.0f : 0.0f, dt, 16);
     if (g != desc_g || gmode == 0)
@@ -8545,8 +9436,7 @@ static void games_page(float dt)
         if (desc_most > 0) {
             vb_flush();
             glEnable(GL_SCISSOR_TEST);
-            glScissor((int)((rx + off) * ui_px), (int)((ui_h - (dy + view)) * ui_px), (int)(rw * ui_px),
-                      (int)((view + 2) * ui_px));
+            ui_scissor(sx, dy - 2, sw, view + 2);
         }
         ui_text_wrap(F_BODY, ix, dy - sm_desc, game_desc(g), C(P_TEXT, 0.85f * da2), tw);
         if (desc_most > 0) {
@@ -8627,6 +9517,77 @@ static void button(float x, float y, float w, float h, const char *label, float 
     button_f(x, y, w, h, label, a, focused, F_ROW);
 }
 
+/* The install window's ring. While it runs
+ * (st 1): the part done, lit, a shimmer running along it, in it the percent (or TOP) and SUB below. With
+ * ACTIVITY, where no part can be told, a piece that turns. At the end (st 2) a burst and a check drawn, FIN
+ * seconds ago. After a failure (st 3) the ring empty, "!" in it. PART: the part shown, which follows TARGET, the
+ * caller's to keep */
+static void ring_gauge(float gx, float gy, float R, float th, int st, float target, int activity, const char *top,
+                       const char *sub, float *part, float fin, float dt, float a)
+{
+    char t[16];
+    *part = sm(*part, target, dt, 5);
+    vb_texture(0);
+    blend_alpha();
+    arc(gx, gy, R - th, R, 0, 6.2832f, C(P_TEXT, 0.12f * a), C(P_TEXT, 0.12f * a), 1);
+    if (activity) {
+        float start = fmodf(now * 3.5f, 6.2832f);
+        arc(gx, gy, R - th, R, start, start + 1.4f, C(P_ACCENT, 0.25f * a), C(P_ACCENT, a), 1);
+    } else if (st != 3) {
+        float end = 6.2832f * *part;
+        arc(gx, gy, R - th, R, 0, end, C(P_ACCENT, 0.55f * a), C(P_ACCENT, a), 1);
+        blend_add();
+        /* light around the filled part, brighter when done */
+        float lit = st == 2 ? 0.3f + 0.25f * expf(-fin * 2) + 0.08f * sinf(now * 4) : 0.18f;
+        arc(gx, gy, R, R + 16, 0, end, C(P_ACCENT, 0.5f * lit * a), C(P_ACCENT, lit * a), 0);
+        arc(gx, gy, R - th - 12, R - th, 0, end, C(P_ACCENT, 0), C(P_ACCENT, 0), 0);
+        if (st == 1) {
+            /* a shimmer running along the filled part (the glow at its head and the four sparks
+             * circling the ring were taken out) */
+            float sp = fmodf(now * 0.8f, 1.0f) * end;
+            /* its tail no further back than the ring's start, 12 o'clock, its fade as it would be there
+             * (0.24.2: it reached back past 12 o'clock) */
+            float s0 = fmaxf(0, sp - 0.35f);
+            if (sp > s0)
+                arc(gx, gy, R - th, R, s0, sp, C(P_TEXT, 0.45f * a * (s0 - (sp - 0.35f)) / 0.35f),
+                    C(P_TEXT, 0.45f * a), 1);
+        }
+        if (st == 2) {
+            /* a burst, and the check drawn */
+            float k2 = fminf(1, fin / 1.1f);
+            for (int i = 0; i < 28; i++) {
+                float ang = i * 6.2832f / 28 + 0.2f, d = R + 8 + 110 * (1 - (1 - k2) * (1 - k2));
+                glow_dot(gx + d * sinf(ang), gy - d * cosf(ang), 7 * (1 - k2) + 1, C(i % 2 ? P_ACCENT : P_TEXT, (1 - k2) * a));
+            }
+            blend_alpha();
+            /* the check: a short stroke down to the bottom point, a long one up, drawn in turn */
+            float k = fminf(1, fin / 0.45f), w2 = th * 0.85f;
+            float x0 = gx - R * 0.36f, y0 = gy + R * 0.02f, x1 = gx - R * 0.10f, y1 = gy + R * 0.28f,
+                  x2 = gx + R * 0.38f, y2 = gy - R * 0.26f;
+            float k1 = fminf(1, k / 0.35f), kk = fmaxf(0, (k - 0.35f) / 0.65f);
+            col cm = C(P_ACCENT, a);
+            stroke(x0, y0, x0 + (x1 - x0) * k1, y0 + (y1 - y0) * k1, w2, cm);
+            ui_disc(x0, y0, w2 / 2, cm);
+            if (kk > 0) {
+                ui_disc(x1, y1, w2 / 2, cm);
+                float fx = x1 + (x2 - x1) * kk, fy = y1 + (y2 - y1) * kk;
+                stroke(x1, y1, fx, fy, w2, cm);
+                ui_disc(fx, fy, w2 / 2, cm);
+            }
+        }
+        blend_alpha();
+    }
+    if (st == 1) {
+        snprintf(t, sizeof t, "%d%%", (int)(*part * 100 + 0.5f));
+        int pf = compact ? F_HEAD : F_TITLE;
+        ui_text(pf, gx, gy - ui_line_height(pf) * 0.62f, top ? top : t, C(P_TEXT, a), 1);
+        ui_text(F_SMALL, gx, gy + ui_line_height(pf) * 0.42f, sub, C(P_TEXT, 0.62f * a), 1);
+    } else if (st == 3) {
+        ui_text(compact ? F_HEAD : F_TITLE, gx, gy - ui_line_height(compact ? F_HEAD : F_TITLE) * 0.62f, "!",
+                C(P_TEXT, a), 1);
+    }
+}
+
 /* a bug report's state, one line; NULL while there is none */
 static const char *report_text(char *buf, size_t n)
 {
@@ -8668,9 +9629,64 @@ static void error_screen(void)
     if (report_text(t, sizeof t))
         ui_text(F_SMALL, px, ry, fit(F_SMALL, t, iw), C(atomic_load(&rep_state) == 2 ? P_ACCENT : P_TEXT, a), 0);
     float bw = compact ? 250 : 300, gap = compact ? 24 : 36;
+    if (tate)
+        gap = 16, bw = (iw - gap) / 2;  /* (a screen on its side: the two share the panel's width) */
     button(px, by, bw, bh, "Back to the menu", a, err_btn == 0);
     button(px + bw + gap, by, bw, bh, atomic_load(&rep_state) == 1 ? "Saving ..." : "Save a bug report", a,
            err_btn == 1);
+}
+
+/* One install, one window (0.48.0): after the game's files come its program, and for some games the files its
+ * program reads (eng_start), in the same window with the same ring. Whether that follows the files of game G */
+static int eng_follows(int g)
+{
+    return !dlg_addons && gs[g].avail && (!gs[g].installed || vr2_game(g));
+}
+
+/* what a game's prepare.sh does with the player's files, for the install window: a heading, and under it from
+ * what. A game without a line here gets the general one */
+static const char *prep_text(int g, int from)
+{
+    static const struct { const char *id, *what, *from; } T[] = {
+        { "gigawing2", "Checking the game's ROMs", "Each ROM in gwing2.zip is read and compared" },
+        { "zerogunner2", "Checking the game's ROMs", "Each ROM in zerogu2.zip is read and compared" },
+        { "kofneowave", "Checking the game's ROMs", "Each ROM in kofnw.zip is read and compared" },
+        { "chaosfield", "Unpacking the game's disc", "The files come from the disc image gdl-0025.chd" },
+        { "virtuatennis2", "Unpacking the game's disc", "The game's file comes from the disc image gds-0015a.chd" },
+        { "borderdown", "Unpacking the game's disc", "The files come from the disc image gdl-0023a.chd" },
+        { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
+        { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
+        { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
+        if (!strcmp(GAMES[g].id, T[i].id))
+            return from ? T[i].from : T[i].what;
+    return from ? "They are made from your own files" : "Preparing the game's files";
+}
+
+/* the ring's part for the whole install: the game's files up to W, then the engine's steps, each its share of the
+ * rest: the Pinedra release's files (phase 0), a download (1, 3), a setup or the game's files made (2, 4). It
+ * never goes back (a game with fewer steps than its kind has skips ahead) */
+static float eng_part(int g, float w)
+{
+    static float most;
+    static float of = -1;
+    if (of != t_eng)
+        of = t_eng, most = w;
+    int ph = atomic_load(&eng_phase), more = vr2_game(g) || main_game(g) || ext_game(g);
+    long long dn = atomic_load(&eng_done), tot = atomic_load(&eng_total);
+    float k = tot > 0 ? fminf(1, (float)((double)dn / (double)tot)) : 0, lo = 0, hi = 1;
+    if (eng_prep || ph == 2 || ph == 4)
+        lo = eng_prep ? 0 : 0.8f;
+    else if (ph)
+        lo = 0.45f, hi = 0.8f;
+    else {
+        /* the kept package is read through first, which takes most of this step's time */
+        k = fmaxf(k, 0.95f * atomic_load(&eng_read) / 1000.0f);
+        hi = more ? 0.45f : 1;
+    }
+    most = fmaxf(most, w + (1 - w) * (lo + (hi - lo) * k));
+    return most;
 }
 
 static void install_dialog(float dt)
@@ -8681,6 +9697,11 @@ static void install_dialog(float dt)
     }
     static const char ps1_option[] = "Optional: put a USA Tomb Raider PlayStation CHD or CUE/BIN beside the GOG setup in the install folder for its movies, music and loading screens.";
     int g = dlg, st = atomic_load(&iprog.state);
+    /* the game's files are there and its program is being installed, or asked about (ini_dialog), or it failed; the
+     * frame in which the files' install has just ended is part of it */
+    int eng = st == 2 && (eng_g == g || ini_g == g || t_done < 0);
+    if (eng)
+        st = eng_g == g && atomic_load(&eng_state) == 3 ? 3 : 1;
     int openlara = !strcmp(GAMES[g].id, "openlara");
     const char *ps1_name = strrchr(plan.ps1_image, '/');
     ps1_name = ps1_name ? ps1_name + 1 : plan.ps1_image;
@@ -8692,6 +9713,9 @@ static void install_dialog(float dt)
     char t[INST_PATH + 256], s1[64], s2[64];
     if (dlg_ps1_launch && st == 0)
         snprintf(t, sizeof t, "Import PlayStation media?");
+    else if (eng || (st == 1 && eng_follows(g)))
+        snprintf(t, sizeof t, eng && dlg_eng && eng_prep ? "Preparing %s" : eng && dlg_eng && (eng_next == ENG_UPDATE || main_older(g))
+                 ? "Updating %s" : "Installing %s", GAMES[g].name);
     else if (st == 1)
         snprintf(t, sizeof t, dlg_demo ? dl_full(g) ? "Downloading the game" : "Downloading the demo"
                  : dlg_addons ? "Installing the add-ons" : "Installing game files");
@@ -8763,7 +9787,16 @@ static void install_dialog(float dt)
         float yy = cy0;
         if (plan.complete) {
             const char *mw = music_missing(g) ? install_music_way(GAMES[g].id) : NULL;
-            yy += ui_text_wrap(F_BODY, px, yy, mw ? mw : "All files are already in place.", C(P_TEXT, a), iw);
+            /* a version that is not there yet: its files */
+            const char *ow = mw ? NULL : vr2_two(g) >= 0 ? vr2_other(g) : main_other(g);
+            yy += ui_text_wrap(F_BODY, px, yy, mw ? mw : ow ? ow : "All files are already in place.", C(P_TEXT, a), iw);
+            if (ow) {
+                yy += 10;
+                ui_text(F_SMALL, px, yy, "The install folder:", C(P_TEXT, 0.62f * a), 0);
+                yy += ui_line_height(F_SMALL) * 1.4f;
+                snprintf(t, sizeof t, "%s/install", root);
+                yy += ui_text_wrap(F_BODY, px, yy, t, C(P_ACCENT, a), iw);
+            }
             if (openlara)
                 ui_text_wrap(F_SMALL, px, yy + 6, ps1_option, C(P_TEXT, 0.8f * a), iw);
             return;
@@ -8777,7 +9810,7 @@ static void install_dialog(float dt)
             iw -= 14;
             vb_flush();
             glEnable(GL_SCISSOR_TEST);
-            glScissor((int)(x * ui_px), (int)((ui_h - (cy0 + view)) * ui_px), (int)(w * ui_px), (int)((view + 2) * ui_px));
+            ui_scissor(x, cy0 - 2, w, view + 2);
         }
         yy -= sm_dlg;
         char w[2][512];
@@ -8951,6 +9984,8 @@ static void install_dialog(float dt)
     /* running, done, failed: the gauge */
     float R = compact ? 72 : 104, th = compact ? 13 : 18;
     float gx = px + R + 18, gy = cy0 + R + (compact ? 14 : 26);
+    if (tate)
+        gx = x + w / 2;                 /* (a screen on its side: the ring in the middle, its lines under it) */
     long long done = atomic_load(&iprog.done);
     int ph = atomic_load(&iprog.phase);
     int ps1_staging = st == 1 && ph == 5;
@@ -8962,72 +9997,57 @@ static void install_dialog(float dt)
     long long remaining = total - done;
     int activity = st == 1 && (ps1_staging || remaining == 0);
     float target = st == 2 ? 1 : total > 0 ? (float)done / (float)total : 0;
-    gauge = sm(gauge, target, dt, 5);
-    float fin = t_done >= 0 ? now - t_done : 0;
-    vb_texture(0);
-    blend_alpha();
-    arc(gx, gy, R - th, R, 0, 6.2832f, C(P_TEXT, 0.12f * a), C(P_TEXT, 0.12f * a), 1);
-    if (activity) {
-        float start = fmodf(now * 3.5f, 6.2832f);
-        arc(gx, gy, R - th, R, start, start + 1.4f, C(P_ACCENT, 0.25f * a), C(P_ACCENT, a), 1);
-    } else if (st != 3) {
-        float end = 6.2832f * gauge;
-        arc(gx, gy, R - th, R, 0, end, C(P_ACCENT, 0.55f * a), C(P_ACCENT, a), 1);
-        blend_add();
-        /* light around the filled part, brighter when done */
-        float lit = st == 2 ? 0.3f + 0.25f * expf(-fin * 2) + 0.08f * sinf(now * 4) : 0.18f;
-        arc(gx, gy, R, R + 16, 0, end, C(P_ACCENT, 0.5f * lit * a), C(P_ACCENT, lit * a), 0);
-        arc(gx, gy, R - th - 12, R - th, 0, end, C(P_ACCENT, 0), C(P_ACCENT, 0), 0);
-        if (st == 1) {
-            /* a shimmer running along the filled part (the glow at its head and the four sparks
-             * circling the ring were taken out) */
-            float sp = fmodf(now * 0.8f, 1.0f) * end;
-            /* its tail no further back than the ring's start, 12 o'clock, its fade as it would be there
-             * (0.24.2: it reached back past 12 o'clock) */
-            float s0 = fmaxf(0, sp - 0.35f);
-            if (sp > s0)
-                arc(gx, gy, R - th, R, s0, sp, C(P_TEXT, 0.45f * a * (s0 - (sp - 0.35f)) / 0.35f),
-                    C(P_TEXT, 0.45f * a), 1);
-        }
-        if (st == 2) {
-            /* a burst, and the check drawn */
-            float k2 = fminf(1, fin / 1.1f);
-            for (int i = 0; i < 28; i++) {
-                float ang = i * 6.2832f / 28 + 0.2f, d = R + 8 + 110 * (1 - (1 - k2) * (1 - k2));
-                glow_dot(gx + d * sinf(ang), gy - d * cosf(ang), 7 * (1 - k2) + 1, C(i % 2 ? P_ACCENT : P_TEXT, (1 - k2) * a));
-            }
-            blend_alpha();
-            /* the check: a short stroke down to the bottom point, a long one up, drawn in turn */
-            float k = fminf(1, fin / 0.45f), w2 = th * 0.85f;
-            float x0 = gx - R * 0.36f, y0 = gy + R * 0.02f, x1 = gx - R * 0.10f, y1 = gy + R * 0.28f,
-                  x2 = gx + R * 0.38f, y2 = gy - R * 0.26f;
-            float k1 = fminf(1, k / 0.35f), kk = fmaxf(0, (k - 0.35f) / 0.65f);
-            col cm = C(P_ACCENT, a);
-            stroke(x0, y0, x0 + (x1 - x0) * k1, y0 + (y1 - y0) * k1, w2, cm);
-            ui_disc(x0, y0, w2 / 2, cm);
-            if (kk > 0) {
-                ui_disc(x1, y1, w2 / 2, cm);
-                float fx = x1 + (x2 - x1) * kk, fy = y1 + (y2 - y1) * kk;
-                stroke(x1, y1, fx, fy, w2, cm);
-                ui_disc(fx, fy, w2 / 2, cm);
-            }
-        }
-        blend_alpha();
-    }
-    if (st == 1) {
-        snprintf(t, sizeof t, "%d%%", (int)(gauge * 100 + 0.5f));
-        int pf = compact ? F_HEAD : F_TITLE;
-        ui_text(pf, gx, gy - ui_line_height(pf) * 0.62f, ps1_staging ? "PS1" : activity ? "..." : t, C(P_TEXT, a), 1);
-        ui_text(F_SMALL, gx, gy + ui_line_height(pf) * 0.42f, ps1_staging ? "preparing" : activity ? "finishing" : ph == 4 ? "CD image" : ph == 3 ? "music" : ph == 2 ? "downloading" : ph ? "installing" : "unpacking",
-                C(P_TEXT, 0.62f * a), 1);
-    } else if (st == 3) {
-        ui_text(compact ? F_HEAD : F_TITLE, gx, gy - ui_line_height(compact ? F_HEAD : F_TITLE) * 0.62f, "!",
-                C(P_TEXT, a), 1);
-    }
+    /* the files' share of the whole ring: most of it where they are unpacked or downloaded, little where they are
+     * moved on the card */
+    float wf = dlg_eng ? 0 : plan.ninst || plan.ncd || dlg_demo ? 0.6f : 0.15f;
+    int eph = atomic_load(&eng_phase), efs = atomic_load(&eng_files);
+    long long edn = atomic_load(&eng_done), etot = atomic_load(&eng_total);
+    if (eng) {
+        if (eng_prep && !eph)
+            eph = 4;
+        ps1_staging = 0;
+        activity = 0;                   /* the part done so far stays in sight */
+        target = eng_g == g ? eng_part(g, wf) : wf;
+    } else if (st == 1 && !ps1_staging && eng_follows(g))
+        target *= wf, activity = 0;
+    ring_gauge(gx, gy, R, th, st, target, activity, ps1_staging ? "PS1" : activity ? "..." : NULL,
+               eng ? eph == 1 || eph == 3 ? "downloading" : eph == 4 ? "preparing" : "installing"
+               : ps1_staging ? "preparing" : activity ? "finishing" : ph == 4 ? "CD image" : ph == 3 ? "music"
+               : ph == 2 ? "downloading" : ph ? "installing" : "unpacking",
+               &gauge, t_done >= 0 ? now - t_done : 0, dt, a);
 
     /* the information beside it */
     float ix = gx + R + (compact ? 26 : 44), iw2 = x + w - ix - (compact ? 20 : 32), yy = gy - R + 6;
-    if (st == 1) {
+    if (tate)
+        ix = px, iw2 = x + w - px - 20, yy = gy + R + 24;
+    if (eng && st == 1) {
+        const char *l1 = eph == 1 ? "Downloading the port" : eph == 2 ? "Running the port's own setup"
+                         : eph == 3 ? "Downloading the game's program" : eph == 4 ? prep_text(g, 0)
+                         : "Installing the engine data";
+        const char *l2 = eph == 1 ? eng_from : eph == 2 ? "Please wait" : eph == 3 ? "from its own repository"
+                         : eph == 4 ? prep_text(g, 1) : "from the Pinedra release";
+        yy += ui_text_wrap(F_ROW, ix, yy, l1, C(P_TEXT, a), iw2) + lh * 0.2f;
+        yy += ui_text_wrap(F_BODY, ix, yy, l2, C(P_TEXT, 0.62f * a), iw2) + lh * 0.3f;
+        if (eph == 4 && efs > 0)
+            snprintf(t, sizeof t, "%d of %d", atomic_load(&eng_file), efs);
+        else if (eph != 4 && eph != 2 && etot > 0) {
+            bytes_text(s1, sizeof s1, edn);
+            bytes_text(s2, sizeof s2, etot);
+            snprintf(t, sizeof t, "%s of %s", s1, s2);
+        } else
+            t[0] = 0;
+        ui_text(F_BODY, ix, yy, t, C(P_TEXT, a), 0);
+    } else if (eng) {                   /* its program could not be installed: the game's files stay */
+        yy += ui_text_wrap(F_ROW, ix, yy, eph == 4 ? "Couldn't prepare the game's files" : "Couldn't install the engine data",
+                           C(P_TEXT, a), iw2) + lh * 0.2f;
+        snprintf(t, sizeof t, "%s", eng_err[0] ? eng_err : "It failed");
+        t[0] = (char)toupper((unsigned char)t[0]);
+        yy += ui_text_wrap(F_BODY, ix, yy, t, C(P_ACCENT, a), iw2) + 8;
+        ui_text_wrap(F_SMALL, ix, yy, dlg_eng ? "Try it again from the game's page."
+                     : "The game's files are in place. Try the rest again from the game's page.",
+                     C(P_TEXT, 0.62f * a), iw2);
+        button(px, by, ui_text_width(F_ROW, "Close") + 80, bh, "Close", a, 1);
+    } else if (st == 1) {
         ui_text(F_ROW, ix, yy, ps1_staging ? "Preparing PlayStation media"
                                 : ph == 4 ? "Extracting the files from the CD image"
                                 : ph == 3 ? "Ripping the CD's music" : ph == 2 ? dl_full(g) ? "Downloading the game" : "Downloading the demo"
@@ -9067,7 +10087,9 @@ static void install_dialog(float dt)
         long long arch = 0;
         if (dlg_demo)
             install_demo(GAMES[g].id, &arch);   /* the files alone, not the download before them */
-        if (iprog.installed_files >= 0) {
+        if (dlg_eng)
+            snprintf(t, sizeof t, "Installed in %.1f s", iprog.t1 - iprog.t0);
+        else if (iprog.installed_files >= 0) {
             bytes_text(s1, sizeof s1, iprog.installed_bytes);
             snprintf(t, sizeof t, "On disk: %s, %d file%s", s1, iprog.installed_files, iprog.installed_files == 1 ? "" : "s");
         } else if (*plan.openlara_dest)
@@ -9432,7 +10454,7 @@ static void music_panel(float px, float y, float iw, float dx, float dw, float c
             float y0 = y - 7, y1 = y + view + 1;
             vb_flush();
             glEnable(GL_SCISSOR_TEST);
-            glScissor((int)(dx * ui_px), (int)((ui_h - y1) * ui_px), (int)(dw * ui_px), (int)((y1 - y0) * ui_px));
+            ui_scissor(dx, y0, dw, y1 - y0);
         }
         int s = music_state(), ncol = 1;
         if (mu_level == 0)              /* the games: as many tags' room as the game with the most formats needs */
@@ -9582,27 +10604,54 @@ static void settings_page(float dt)
 {
     float a = page_a(), ox = page_x();
     float lw = compact ? 200 : 300, lx = M + ox, lh = BOTTOM - TOP;
-    panel(lx, TOP, lw, lh, a);
     int cf = compact ? F_BODY : F_ROW;
     float ch = compact ? 46 : 54, cy0 = TOP + 14;
+    float dx, dw, ptop;                 /* the rows' panel */
     sm_cat = sm(sm_cat, (float)scat, dt, 18);
-    for (int c = 0; c < NSCAT; c++) {
-        float cw = ui_text(cf, lx + 26, cy0 + c * ch + (ch - 4 - ui_line_height(cf)) / 2, SCATS[c].name,
-                           C(P_TEXT, (c == scat ? 1 : 0.62f) * a), 0);
-        if (c == SCAT_MUSIC && mu_active())     /* the music plays */
-            eq_glyph(lx + 26 + cw + 12, cy0 + c * ch + (ch - 4 - 14) / 2, 14, a, music_state() == MS_PLAYING);
+    if (tate) {
+        /* a screen on its side: the categories in a line across it (left and right choose, down or A goes into
+         * the rows), the rows' panel under it as wide as the screen */
+        float sh = 46, xs[NSCAT], ws[NSCAT], sum = 0, x = lx + 12;
+        lw = ui_w - 2 * M;
+        panel(lx, TOP, lw, sh, a);
+        for (int c = 0; c < NSCAT; c++)
+            sum += ws[c] = ui_text_width(F_SMALL, SCATS[c].name) + (c == SCAT_MUSIC && mu_active() ? 22 : 0);
+        float gap = fminf(30, (lw - 24 - sum) / (NSCAT - 1));
+        for (int c = 0; c < NSCAT; c++)
+            xs[c] = x, x += ws[c] + gap;
+        int c0 = (int)sm_cat, c1 = c0 < NSCAT - 1 ? c0 + 1 : c0;
+        float f = sm_cat - c0, fx = xs[c0] + (xs[c1] - xs[c0]) * f - 8, fw = ws[c0] + (ws[c1] - ws[c0]) * f + 16;
+        if (!sfocus)
+            focus_box(fx, TOP + 7, fw, sh - 14, a, 1);
+        else
+            ui_rect(fx, TOP + 7, fw, sh - 14, C(P_TEXT, 0.10f * a));
+        for (int c = 0; c < NSCAT; c++) {
+            float cw = ui_text(F_SMALL, xs[c], TOP + (sh - ui_line_height(F_SMALL)) / 2 - 1, SCATS[c].name,
+                               C(P_TEXT, (c == scat ? 1 : 0.62f) * a), 0);
+            if (c == SCAT_MUSIC && mu_active())
+                eq_glyph(xs[c] + cw + 8, TOP + (sh - 12) / 2, 12, a, music_state() == MS_PLAYING);
+        }
+        dx = lx, dw = lw, ptop = TOP + sh + 10;
+    } else {
+        panel(lx, TOP, lw, lh, a);
+        for (int c = 0; c < NSCAT; c++) {
+            float cw = ui_text(cf, lx + 26, cy0 + c * ch + (ch - 4 - ui_line_height(cf)) / 2, SCATS[c].name,
+                               C(P_TEXT, (c == scat ? 1 : 0.62f) * a), 0);
+            if (c == SCAT_MUSIC && mu_active())     /* the music plays */
+                eq_glyph(lx + 26 + cw + 12, cy0 + c * ch + (ch - 4 - 14) / 2, 14, a, music_state() == MS_PLAYING);
+        }
+        if (!sfocus)
+            focus_box(lx + 10, cy0 + sm_cat * ch, lw - 20, ch - 4, a, 1);
+        else
+            ui_rect(lx + 10, cy0 + sm_cat * ch, lw - 20, ch - 4, C(P_TEXT, 0.10f * a));
+        dx = lx + lw + (compact ? 16 : 24), dw = ui_w - M - dx + ox, ptop = TOP;
     }
-    if (!sfocus)
-        focus_box(lx + 10, cy0 + sm_cat * ch, lw - 20, ch - 4, a, 1);
-    else
-        ui_rect(lx + 10, cy0 + sm_cat * ch, lw - 20, ch - 4, C(P_TEXT, 0.10f * a));
 
     /* the category: its name, its rows; a new one slides in */
-    float dx = lx + lw + (compact ? 16 : 24), dw = ui_w - M - dx + ox;
-    panel(dx, TOP, dw, lh, a);
+    panel(dx, ptop, dw, BOTTOM - ptop, a);
     float k = fminf(1, (now - t_scat) / 0.2f), ca = a * k, cx = 20 * expf(-(now - t_scat) * 12);
     int tf = compact ? F_HEAD : F_TITLE;
-    float px = dx + (compact ? 20 : 32) + cx, y = TOP + (compact ? 16 : 24), iw = dw - (compact ? 40 : 64);
+    float px = dx + (compact ? 20 : 32) + cx, y = ptop + (compact ? 16 : 24), iw = dw - (compact ? 40 : 64);
     if (scat == SCAT_MUSIC) {
         /* a game's tracks: its name as the title, sliding in as a category does */
         float km = fminf(1, (now - t_mu) / 0.2f), xm = 20 * expf(-(now - t_mu) * 12);
@@ -9628,7 +10677,7 @@ static void settings_page(float dt)
      * rows, the chosen one with a row beyond it in view (as the value menu does) */
     float foot = 0;
     for (int i = 0; i < n; i++)
-        foot = fmaxf(foot, srow_foot_h(SCATS[scat].rows[i], iw));
+        foot = fmaxf(foot, srow_foot_h(scat_row(scat, i), iw));
     if (scat == SCAT_BG)
         foot = fmaxf(foot, ui_text_wrap_height(F_SMALL, PROC_HELP, iw - 14) + 10);
     int vis = (int)((BOTTOM - 10 - foot - y) / rh2);
@@ -9652,13 +10701,13 @@ static void settings_page(float dt)
         float y0 = y - 7, y1 = y + view + 1;
         vb_flush();
         glEnable(GL_SCISSOR_TEST);
-        glScissor((int)(dx * ui_px), (int)((ui_h - y1) * ui_px), (int)(dw * ui_px), (int)((y1 - y0) * ui_px));
+        ui_scissor(dx, y0, dw, y1 - y0);
     }
     for (int i = 0; i < n; i++) {
         float ry = y + (i - sm_stop) * rh2;
         if (ry < y - rh2 || ry > y + view)
             continue;
-        int r = SCATS[scat].rows[i], foc = sfocus && sidx == i;
+        int r = scat_row(scat, i), foc = sfocus && sidx == i;
         const setting *st = srow(r, &v);
         float pop = foc ? 1 + 0.12f * expf(-(now - t_value) * 10) : 1;
         row_leaves = r == VR2W_ROW;
@@ -9906,7 +10955,7 @@ static void guide_page(float dt)
     sm_guide = sm(sm_guide, guide_scroll, dt, 14);
     vb_flush();
     glEnable(GL_SCISSOR_TEST);
-    glScissor((int)(x * ui_px), (int)((ui_h - (top + view)) * ui_px), (int)(w * ui_px), (int)(view * ui_px));
+    ui_scissor(x, top, w, view);
     float y = top - sm_guide;
     for (int i = 0; i < ngb; i++) {
         const gblock *b = &gb[i];
@@ -9954,8 +11003,21 @@ static void system_page(void)
     ui_text(tf, x + (compact ? 20 : 32), TOP + (compact ? 16 : 24), "System", C(P_TEXT, a), 0);
     float kx = x + (compact ? 24 : 40), vx = x + (compact ? 190 : 300), y = TOP + (compact ? 70 : 100);
     float step = compact ? 36 : 44;
+    if (tate) {
+        /* (a screen on its side: the values right after the widest name, the room is theirs) */
+        vx = kx;
+        for (int i = 0; i < nsys; i++)
+            vx = fmaxf(vx, kx + ui_text_width(F_ROW, sys_key[i]) + 16);
+    }
     for (int i = 0; i < nsys; i++) {
         ui_text(F_ROW, kx, y, sys_key[i], C(P_TEXT, 0.62f * a), 0);
+        if (tate) {
+            /* (a screen on its side: a long value goes on in the next lines) */
+            float vw = x + w - 20 - vx, vh = ui_text_wrap_height(F_BODY, sys_val[i], vw);
+            ui_text_wrap(F_BODY, vx, y + 2, sys_val[i], C(P_TEXT, a), vw);
+            y += fmaxf(step, vh + 12);
+            continue;
+        }
         ui_text(F_BODY, vx, y + 2, sys_val[i], C(P_TEXT, a), 0);
         y += step;
     }
@@ -9986,7 +11048,12 @@ static void about_page(void)
         ui_text_wrap(F_BODY, x + 30, y, desc, C(P_TEXT, a), w - 60);
     /* what Pinedra GPU is and where the two are on GitHub, then the Patreon page; the games' source
      * ports and the libraries are under their own licences (Games shows each port, pinedra/licenses) */
-    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 144 : 186), "Pinedra GPU is a fixed-function GPU for MiSTer: github.com/catallo/pinedra-gpu", C(P_TEXT, 0.62f * a), 1);
+    if (tate) {
+        /* (a screen on its side: what Pinedra GPU is and its address in a line each) */
+        ui_text(F_SMALL, x + w / 2, BOTTOM - 170, "Pinedra GPU is a fixed-function GPU for MiSTer:", C(P_TEXT, 0.62f * a), 1);
+        ui_text(F_SMALL, x + w / 2, BOTTOM - 148, "github.com/catallo/pinedra-gpu", C(P_TEXT, 0.62f * a), 1);
+    } else
+        ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 144 : 186), "Pinedra GPU is a fixed-function GPU for MiSTer: github.com/catallo/pinedra-gpu", C(P_TEXT, 0.62f * a), 1);
     ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 118 : 154), "Pinedra Collection: github.com/pinedra-collection/collection", C(P_TEXT, 0.62f * a), 1);
     ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 92 : 122), "patreon.com/pinedragpu", C(P_ACCENT, a), 1);
     /* what changed, release by release (news_dialog): the page's one control, at its bottom */
@@ -10297,7 +11364,7 @@ static int news_clip(float x, float w, float y0, float y1, float edge)
     if (y1 <= y0)
         return 0;
     glEnable(GL_SCISSOR_TEST);
-    glScissor((int)(x * ui_px), (int)((ui_h - y1) * ui_px), (int)(w * ui_px), (int)((y1 - y0) * ui_px));
+    ui_scissor(x, y0, w, y1 - y0);
     return 1;
 }
 
@@ -10392,8 +11459,12 @@ static void news_dialog(float dt)
     }
 }
 
+static float foot_x;                    /* where the footer's hints end: the update's line has the rest (bgu_line) */
 static void hint(float *x, float y, const char *key, const char *what)
 {
+    if (tate && strcmp(key, "...") &&
+        *x + ui_text_width(F_SMALL, key) + 30 + ui_text_width(F_SMALL, what) > ui_w - M + 8)
+        return;                         /* (a screen on its side: the last hints, the least needed, give way) */
     if (!strcmp(key, "...")) {          /* not a key: the install that runs (outlined as the keys) */
         float w = ui_text_width(F_SMALL, key) + 22;
         ui_rect_outline(*x, y - 1, w, 26, 1.5f, C(P_TEXT, 0.3f));
@@ -10403,67 +11474,9 @@ static void hint(float *x, float y, const char *key, const char *what)
         *x += key_box(*x, y - 1, key, 2, 0) + 8;
     }
     *x += ui_text(F_SMALL, *x, y + 3, what, C(P_TEXT, 0.85f), 0) + (compact ? 18 : 26);
+    foot_x = *x;
 }
 
-
-/* a game's engine being installed: its progress, or why it failed */
-static void engine_dialog(void)
-{
-    float a = fminf(1, (now - t_eng) / 0.2f);
-    int g = eng_g, st = atomic_load(&eng_state), tf = compact ? F_HEAD : F_TITLE;
-    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
-    float w = fminf(ui_w - 2 * M, compact ? 660 : 780), x = (ui_w - w) / 2, pad = compact ? 20 : 32;
-    float iw = w - 2 * pad, bh2 = compact ? 18 : 22;
-    char t[400], msg[400], d1[32], d2[32];
-    int ph = atomic_load(&eng_phase);
-    if (st == 3 && ph == 4)
-        snprintf(msg, sizeof msg, "Couldn't prepare the game's files: %s", eng_err[0] ? eng_err : "it failed");
-    else if (st == 3)
-        snprintf(msg, sizeof msg, "Couldn't install the engine data: %s", eng_err[0] ? eng_err : "it failed");
-    else if (ph == 1 && !strncmp(eng_from, "archive.org/", 12))         /* hust's ports */
-        snprintf(msg, sizeof msg, "Downloading the port from %s.", eng_from);
-    else if (ph == 1)                   /* gibletto's ports: from his GitHub, then his setup */
-        snprintf(msg, sizeof msg, "Downloading the port from its author's GitHub, %s.", eng_from);
-    else if (ph == 2)
-        snprintf(msg, sizeof msg, "Its own setup installs it. Please wait.");
-    else if (ph == 3)                   /* a game whose program is its own repository's release (pin_ok) */
-        snprintf(msg, sizeof msg, "Downloading the game's program from its own repository.");
-    else if (ph == 4)                   /* ... and its files made from the player's (its prepare.sh) */
-        snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes up to a minute.");
-
-    else
-        snprintf(msg, sizeof msg, "Getting the engine data from the Pinedra release.");
-    /* as tall as its text is (a long one takes two lines: the bar below them, not on them) */
-    float th = ui_text_wrap_height(F_BODY, msg, iw);
-    float h = 2 * pad + ui_line_height(tf) + 12 + th + (st == 3 ? 0 : ui_line_height(F_BODY) * 0.6f + bh2 + 12 +
-                                                        ui_line_height(F_BODY));
-    float y = (ui_h - h) / 2, yy = y + pad;
-    panel(x, y, w, h, a);
-    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
-    snprintf(t, sizeof t, eng_next == ENG_UPDATE || main_older(g) ? "Updating %s" : "Installing %s", GAMES[g].name);
-    ui_text(tf, x + pad, yy, fit(tf, t, iw), C(P_TEXT, a), 0);
-    yy += ui_line_height(tf) + 12;
-    if (st == 3) {
-        ui_text_wrap(F_BODY, x + pad, yy, msg, C(P_ACCENT, a), iw);
-        return;
-    }
-    long long dn = atomic_load(&eng_done), tot = atomic_load(&eng_total);
-    float k = tot > 0 ? (float)((double)dn / (double)tot) : 0;
-    ui_text_wrap(F_BODY, x + pad, yy, msg, C(P_TEXT, 0.85f * a), iw);
-    yy += th + ui_line_height(F_BODY) * 0.6f;
-    ui_rect_outline(x + pad, yy, iw, bh2, 2, C(P_TEXT, 0.5f * a));
-    ui_rect(x + pad + 4, yy + 4, (iw - 8) * fminf(1, k), bh2 - 8, C(P_ACCENT, a));
-    yy += bh2 + 12;
-    bytes_text(d1, sizeof d1, dn);
-    bytes_text(d2, sizeof d2, tot);
-    if (ph == 4)
-        snprintf(t, sizeof t, "%d of %d", atomic_load(&eng_file), atomic_load(&eng_files));
-    else if (ph)
-        snprintf(t, sizeof t, "%s of %s", d1, d2);
-    else
-        snprintf(t, sizeof t, "%d of %d files, %s of %s", atomic_load(&eng_file), atomic_load(&eng_files), d1, d2);
-    ui_text(F_BODY, x + pad, yy, t, C(P_TEXT, 0.9f * a), 0);
-}
 
 /* the instruments' download: its progress, or why it failed */
 static void ins_dialog(void)
@@ -10884,7 +11897,7 @@ static void picker(float dt)
 
     vb_flush();
     glEnable(GL_SCISSOR_TEST);
-    glScissor(0, (int)((ui_h - wy - wh) * ui_px), ui_W, (int)(wh * ui_px) + 1);
+    ui_scissor(0, wy - 1 / ui_px, ui_w, wh + 1 / ui_px);
     /* nearer the one in force (closing: the one taken) over farther ones */
     int ref = pk.closing ? pk.sel : pk.cur;
     float iy[PK_MAX];
@@ -11193,9 +12206,89 @@ static void ins_frame(void)
         ins_dialog();
 }
 
+/* A game's new program on its way (bgu_next): the footer's right end. A small ring with a piece that turns,
+ * "Updating NAME", the part done and, with more than one game, the count. At the end the ring whole with a check
+ * for a moment; after a failure a "!" in it and "Couldn't update NAME" (the reason is on the game's page). What
+ * the hints leave of the footer's width decides how much of it is said. Returns 1 while it shows */
+static int bgu_line(float dt)
+{
+    int st = atomic_load(&bgu_state), g = bgu_g;
+    if (g < 0 || st == 0 || st == 4 || err_mode || t_exit >= 0)
+        return 0;
+    float a = fminf(1, (now - t_bgu) / 0.3f);
+    if (st >= 2)
+        a = fminf(a, fmaxf(0, ((st == 2 ? BGU_DONE_SECS : BGU_FAIL_SECS) - (now - t_bgu_end)) / 0.3f));
+    long long dn = atomic_load(&bgu_done), tot = atomic_load(&bgu_total);
+    bgu_part = sm(bgu_part, st == 2 ? 1 : tot > 0 ? (float)((double)dn / (double)tot) : 0, dt, 5);
+    char name[96], pct[16] = "", of[24] = "";
+    const char *alt;
+    if (st == 1) {
+        snprintf(name, sizeof name, "Updating %.60s", GAMES[g].name);
+        alt = "Updating";
+        if (tot > 0)
+            snprintf(pct, sizeof pct, "%d%%", (int)(bgu_part * 100 + 0.5f));
+        int left = bgu_left();
+        if (bgu_nth + left > 1)
+            snprintf(of, sizeof of, "%d of %d", bgu_nth, bgu_nth + left);
+    } else if (st == 2) {
+        snprintf(name, sizeof name, "%.60s is up to date", GAMES[g].name);
+        alt = "Up to date";
+    } else {
+        snprintf(name, sizeof name, "Couldn't update %.60s", GAMES[g].name);
+        alt = "Update failed";
+    }
+    float R = compact ? 9 : 10, th = 3, gap = 10, y = FOOT;
+    float avail = ui_w - M - foot_x - (compact ? 6 : 14) - (2 * R + gap);
+    if (avail < 0)
+        return 0;                       /* (the hints fill the footer) */
+    /* (the percent's place is as wide as it gets, from the start: the line stands still while the number grows) */
+    float wp = st == 1 ? ui_text_width(F_SMALL, "100%") + 10 : 0, wo = of[0] ? ui_text_width(F_SMALL, of) + 12 : 0;
+    const char *txt = name;
+    if (ui_text_width(F_SMALL, txt) + wp + wo > avail)
+        wo = 0;
+    if (ui_text_width(F_SMALL, txt) + wp + wo > avail)
+        txt = alt;
+    if (ui_text_width(F_SMALL, txt) + wp > avail)
+        txt = "";
+    if (wp > avail)
+        wp = 0;
+    float wt = txt[0] ? ui_text_width(F_SMALL, txt) : 0;
+    float x = ui_w - M - (wt + wp + wo), cx = x - gap - R, cy = y + 12;
+    vb_texture(0);
+    blend_alpha();
+    arc(cx, cy, R - th, R, 0, 6.2832f, C(P_TEXT, 0.2f * a), C(P_TEXT, 0.2f * a), 1);
+    if (st == 1) {
+        float s0 = fmodf(now * 4.0f, 6.2832f);
+        arc(cx, cy, R - th, R, s0, s0 + 2.4f, C(P_ACCENT, 0.1f * a), C(P_ACCENT, a), 1);
+    } else if (st == 2) {
+        /* whole, and the check drawn: a short stroke down, a long one up */
+        float k = fminf(1, (now - t_bgu_end) / 0.35f), w2 = 2.4f;
+        float x0 = cx - R * 0.40f, y0 = cy + R * 0.04f, x1 = cx - R * 0.12f, y1 = cy + R * 0.32f,
+              x2 = cx + R * 0.42f, y2 = cy - R * 0.28f;
+        float k1 = fminf(1, k / 0.35f), kk = fmaxf(0, (k - 0.35f) / 0.65f);
+        col cm = C(P_ACCENT, a);
+        arc(cx, cy, R - th, R, 0, 6.2832f, cm, cm, 1);
+        stroke(x0, y0, x0 + (x1 - x0) * k1, y0 + (y1 - y0) * k1, w2, cm);
+        if (kk > 0)
+            stroke(x1, y1, x1 + (x2 - x1) * kk, y1 + (y2 - y1) * kk, w2, cm);
+    } else {
+        col cm = C(P_ACCENT, a);
+        ui_rect(cx - 1.3f, cy - R * 0.50f, 2.6f, R * 0.62f, cm);
+        ui_rect(cx - 1.3f, cy + R * 0.30f, 2.6f, 2.6f, cm);
+    }
+    if (wt > 0)
+        ui_text(F_SMALL, x, y + 3, txt, C(P_TEXT, 0.85f * a), 0);
+    if (wp > 0 && pct[0])
+        ui_text(F_SMALL, x + wt + wp, y + 3, pct, C(P_ACCENT, a), 2);
+    if (wo > 0)
+        ui_text(F_SMALL, x + wt + wp + 12, y + 3, of, C(P_TEXT, 0.5f * a), 0);
+    return 1;
+}
+
 static void footer(void)
 {
     float x = M, y = FOOT;
+    foot_x = x;
     if (err_mode) {
         hint(&x, y, "Left Right", "Choose");
         hint(&x, y, "A", "OK");
@@ -11224,7 +12317,8 @@ static void footer(void)
         if (atomic_load(&eng_state) == 3)
             hint(&x, y, "A", "Close");
         else
-            hint(&x, y, "...", "Installing: keep Pinedra Collection open until it's done");
+            hint(&x, y, "...", eng_prep ? "Preparing: keep Pinedra Collection open until it's done"
+                                         : "Installing: keep Pinedra Collection open until it's done");
         return;
     }
     if (mv_g >= 0) {
@@ -11333,7 +12427,7 @@ static void footer(void)
         hint(&x, y, "Start", "Play");
         hint(&x, y, "B", "Back");
     } else if (page == PG_SETTINGS && !sfocus) {
-        hint(&x, y, "Up Down", "Choose");
+        hint(&x, y, tate ? "Left Right" : "Up Down", "Choose");
         hint(&x, y, "A", "Open");
         if (scat == SCAT_MUSIC && np_g >= 0)
             hint(&x, y, "Start", "Stop");
@@ -11501,7 +12595,7 @@ static void draw(float t, float dt)
     if (!no_scene) {
         /* the horizon halfway between the header (the pages' underline: header) and the pages'
          * panels */
-        float lh = ui_line_height(tab_font()), hb = 62 * HEAD_Y + 0.45f * lh + 12;
+        float lh = ui_line_height(tab_font()), hb = 62 * HEAD_Y + (tate ? TATE_TABS + 2 : 0) + 0.45f * lh + 12;
         scene_hz = (hb + TOP) / 2 / ui_h;
         if (!party)                     /* (the party draws it at the frame's end, over what is left) */
             scene_draw(t, pulse, scene_hz);
@@ -11526,7 +12620,7 @@ static void draw(float t, float dt)
             t_year = t - 5;             /* back in the interface: the year over the page faint at once */
         was_party = party;
         if (big_year && !party)
-            scene_year(big_year, ui_w / 2, ui_h * 0.54f, ui_h * 0.34f, 0.9f);
+            scene_year(big_year, ui_w / 2, ui_h * 0.54f, fminf(ui_h * 0.34f, ui_w * 0.80f / 2.86f), 0.9f);
     }
 
     /* the pages' underline follows the active page */
@@ -11546,7 +12640,23 @@ static void draw(float t, float dt)
             if (!main_game(dlg) && !paths_raw(key, v, sizeof v))   /* (gibletto's ports: found where they are) */
                 paths_put(key, gdata[dlg]);
         }
+        unsigned v_before = gmask[dlg];         /* the versions that were there before this install */
         games_scan();
+        /* A version that this install brought becomes the one Launch starts (0.46.1), for a game with a Version
+         * row: with the arcade version there and the Dreamcast version just installed, Launch started the arcade
+         * version, and the player had to find the row first. The row's version stays where it is among the ones
+         * just brought (a first install of both keeps the row's first) */
+        {
+            int s = vr2_two(dlg) >= 0 ? vr2_set(dlg) : main_game(dlg) ? main_set(dlg) : -1;
+            unsigned added = gmask[dlg] & ~v_before;
+            if (s >= 0 && added && atomic_load(&iprog.state) == 2 && !(added & (1u << setv[dlg][s])))
+                for (int i = 0; i < SETTINGS[s].n; i++)
+                    if (added & (1u << i)) {
+                        setv[dlg][s] = i;
+                        save_game(dlg);
+                        break;
+                    }
+        }
         filter_sync();
         art_redo(dlg);
         char msg[128];
@@ -11587,7 +12697,7 @@ static void draw(float t, float dt)
         scene_front(t);                 /* (Christmas: some of its snow over the page, under the dialogs) */
         ui_begin(ui_W, ui_H);
         if (big_year)                   /* the new year over the page too: bright as it comes, then faint */
-            scene_year(big_year, ui_w / 2, ui_h * 0.54f, ui_h * 0.34f, 0.20f + 0.80f * fmaxf(0, 1 - (t - t_year) / 5));
+            scene_year(big_year, ui_w / 2, ui_h * 0.54f, fminf(ui_h * 0.34f, ui_w * 0.80f / 2.86f), 0.20f + 0.80f * fmaxf(0, 1 - (t - t_year) / 5));
     }
     if (pk.open)
         picker(dt);
@@ -11601,8 +12711,7 @@ static void draw(float t, float dt)
         move_dialog();
     if (del_g >= 0)
         delete_dialog();
-    if (eng_g >= 0)
-        engine_dialog();
+    bgu_frame();                        /* the games' new programs, in the background */
     if (eng_g >= 0 && atomic_load(&eng_state) == 2) {
         /* the engine is there: the games again, the menu, update_all's filter, then what was asked */
         int g = eng_g, next = eng_next;
@@ -11616,13 +12725,22 @@ static void draw(float t, float dt)
                 art_redo(h);
         eng_g = -1;
         atomic_store(&eng_state, 0);
+        /* the install window: "is ready" with Play, but where a Launch only had the game's files made (it goes on by
+         * itself) and after an update (its own popup) */
+        int in_dlg = dlg == g, stays = gs[g].installed && next != ENG_UPDATE && !(next == ENG_PLAY && eng_prep);
+        if (in_dlg && stays)
+            t_done = t, iprog.t1 = t;   /* its ring: the burst and the check now, the whole time */
+        else if (in_dlg)
+            dlg_close();
         if (!gs[g].installed)
             say("The engine data is incomplete: try again");
-        else if (next == ENG_PLAY)
+        else if (next == ENG_PLAY && eng_prep) {
+            eng_played = g;
             play(g);
-        else if (next == ENG_UPDATE)
+            eng_played = -1;
+        } else if (next == ENG_UPDATE)
             upd_g = g, upd_btn = 0, t_upd = now;
-        else
+        else if (!in_dlg)               /* (the install window says it itself) */
             say("Installed");
     }
     {
@@ -11672,13 +12790,14 @@ static void draw(float t, float dt)
     clk_frame();
     ins_frame();
     footer();
+    int upd_line = bgu_line(dt);        /* a game's new program on its way: the footer's right end */
 
-    /* the toast */
+    /* the toast (above that line while it shows) */
     float ta = now - t_toast;
     if (ta < 1.6f) {
         float a = fminf(1, fminf(ta / 0.15f, (1.6f - ta) / 0.3f));
         float w = ui_text_width(F_BODY, toast) + 44, x = ui_w - M - w;
-        float y = FOOT - 12 + 10 * (1 - a);
+        float y = FOOT - 12 + 10 * (1 - a) - (upd_line ? 40 : 0);
         ui_rect(x, y, w, 40, C(P_PANEL, 0.95f * a));
         ui_rect_outline(x, y, w, 40, 2, C(P_ACCENT, a));
         ui_text(F_BODY, x + w / 2, y + 20 - ui_line_height(F_BODY) * 0.6f, toast, C(P_TEXT, a), 1);
@@ -11702,6 +12821,19 @@ static void draw(float t, float dt)
         black = fmaxf(black, fminf(1, (t - t_exit) / 0.45f));
     if (black > 0)
         ui_rect(0, 0, ui_w, ui_h, C(0x000000, black));
+    /* leaving waits for a package that is being unpacked (bgu_stop, BGU_LEAVE_SECS): after a second of black,
+     * the reason, with the line's ring */
+    if (t_exit >= 0 && bgu_busy() && bgu_g >= 0 && t - t_exit > 1.0f) {
+        float a = fminf(1, (t - t_exit - 1.0f) / 0.4f), R = 13, th = 3.5f, cx = ui_w / 2, cy = ui_h / 2 - 26;
+        float s0 = fmodf(t * 4.0f, 6.2832f);
+        char m[128];
+        snprintf(m, sizeof m, "Finishing the update of %.60s", GAMES[bgu_g].name);
+        vb_texture(0);
+        blend_alpha();
+        arc(cx, cy, R - th, R, 0, 6.2832f, C(P_TEXT, 0.2f * a), C(P_TEXT, 0.2f * a), 1);
+        arc(cx, cy, R - th, R, s0, s0 + 2.4f, C(P_ACCENT, 0.1f * a), C(P_ACCENT, a), 1);
+        ui_text(compact ? F_SMALL : F_BODY, cx, cy + 30, m, C(P_TEXT, 0.85f * a), 1);
+    }
     vb_flush();
 }
 
@@ -11807,9 +12939,10 @@ int main(int argc, char **argv)
     data_settle();                      /* the update's move of the games' files (0.9.0) */
     names_settle();                     /* the cores' names (0.10.0), the shared core (0.13.0) */
     install_dest(data_path);
+    pw_available = exists("pilotwings64", "display.sh");
     for (int g = 0; g < NGAMES; g++)
     {
-        unsigned had = load_file(GAMES[g].id, SETTINGS, NSET, setv[g]);
+        uint64_t had = load_file(GAMES[g].id, SETTINGS, NSET, setv[g]);
         if (!(had & 1u << SET_FPS))
             setv[g][SET_FPS] = fps_default(g);
         if (!(had & 1u << SET_VSYNC))
@@ -11843,6 +12976,9 @@ int main(int argc, char **argv)
     all_options();
     unsigned all_held = load_file("all", ASETTINGS, NASET, asetv);
     cpu_chosen = all_held >> ASET_CPU & 1;
+    turn_ini = ini_turn();
+    ui_turn = turn_now();               /* (before the first ui_begin: the space and the fonts by it) */
+    pos_options();
     gpu_mhz_now = atoi(ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]);  /* the games' shortcuts by it (0.39.1) */
     {
         char old[1100];                 /* 0.39.0's record of its copies: no copies since 0.39.1 */
@@ -11950,6 +13086,8 @@ int main(int argc, char **argv)
      * keys are written for the pages) */
     if (news_due && !err_mode && !demo)
         news_show(1);
+    /* (a game's programs of the pin before: the new ones are fetched from the first frame on, in the background:
+     * bgu_frame) */
     /* then the processor clock's question (a first start with it), or what a test that did not end
      * left (clk_frame shows it once What's new is closed) */
     if (!err_mode && !demo) {
@@ -12066,8 +13204,12 @@ int main(int argc, char **argv)
         draw(t, dt);
         SDL_GL_SwapWindow(win);
         frame_done();
-        if (t_exit >= 0 && t - t_exit >= 0.5f)
-            break;
+        if (t_exit >= 0) {
+            /* a game's new program on its way ends first (bgu_stop): nothing is fetched under a game */
+            bgu_stop();
+            if (t - t_exit >= 0.5f && (!bgu_busy() || t - t_exit >= 0.5f + BGU_LEAVE_SECS))
+                break;
+        }
     }
     if (area_due >= 0) {
         area_games();

@@ -97,6 +97,8 @@ typedef struct {
     const char *as;         /* the name it is installed under (RA); NULL: its own, by `lower`. For a file
                              * its engine opens by one spelling alone, which a drive that tells the cases
                              * apart needs */
+    int shared;             /* a file more than one game takes (RC): copied, so that the install folder's
+                             * stays for the next of them */
 } rule;
 
 typedef struct {
@@ -115,6 +117,7 @@ typedef struct {
 #define RP(...) { __VA_ARGS__, NULL, NULL, NULL }  /* with a prefix */
 #define RS(sizes, ...) { __VA_ARGS__, NULL, NULL, sizes, NULL }   /* of these sizes only */
 #define RA(as, ...) { __VA_ARGS__, NULL, NULL, NULL, as }   /* installed under this name */
+#define RC(...) { __VA_ARGS__, NULL, NULL, NULL, NULL, 1 } /* shared with other games: copied */
 /* Quake's paks are known by a map each holds as well (a player's lay in the install folder
  * without their folder id1, and nothing was found): the first episode's first map in
  * pak0.pak, the second's in pak1.pak (the registered game's), the packs' first maps in theirs */
@@ -246,11 +249,27 @@ static const rule IKARUGA[] = {
 /* Crazy Taxi (ports/crazytaxi, Pinedra's own ports of the arcade game and the Dreamcast game: one entry, either
  * version's files are enough). The arcade game: its ROM set and the NAOMI BIOS set as MAME names them, each taken
  * only with the other beside it, into arcade/ as they are. The Dreamcast game: the player's own European disc's
- * image, named "Crazy Taxi" as the dumps are, a .gdi or a .cue with its track files, into dc/disc as Marvel vs.
- * Capcom 2's goes into disc/. What a program reads is made from them after the install (the ports' prepare.py) */
+ * image, named "Crazy Taxi" as the dumps are, a .chd (the Dreamcast program reads one since its 0.1.1), a .gdi or
+ * a .cue with its track files, into dc/disc as Marvel vs. Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
+ * and so on, which no rule could know as this game's). What a program reads is made from them after the install
+ * (the ports' prepare.py) */
+/* Giga Wing 2 (ports/gigawing2, Tourniquet's port of the arcade game): its ROM set as MAME names it, into the
+ * data folder as it is. No BIOS set. The port's prepare.py checks it after the install */
+static const rule GIGAWING2[] = {
+    R("", "gwing2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* Zero Gunner 2 (ports/zerogunner2, Tourniquet's port too): as Giga Wing 2 */
+static const rule ZEROGUNNER2[] = {
+    R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* KOF Neowave (ports/kofneowave, Tourniquet's port too): as Giga Wing 2 */
+static const rule KOFNEOWAVE[] = {
+    R("", "kofnw.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
-    R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
+    RC("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
+    R("", "*crazy*taxi*.chd", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.gdi", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.cue", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.bin", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
@@ -258,6 +277,28 @@ static const rule CRAZYTAXI[] = {
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*.gdi", ""),
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.gdi", ""),
     R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.cue", ""),
+};
+/* Chaos Field (ports/chaosfield, hust's port for the SPEC VR2 core): MAME's cfield set, gdl-0025.chd with cfield.zip
+ * (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are. The folder's
+ * prepare.sh makes what the program reads from them */
+static const rule CHAOSFIELD[] = {
+    R("", "gdl-0025.chd", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "cfield.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+    RC("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),  /* the BIOS for NAOMI BIOS On, where cfield.zip has none */
+};
+/* Virtua Tennis 2 (ports/virtuatennis2, Tourniquet's port for the SPEC VR2 core): MAME's vtennis2 set, gds-0015a.chd
+ * with vtennis2.zip (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are.
+ * The folder's prepare.sh makes what the program reads from them */
+static const rule VIRTUATENNIS2[] = {
+    R("", "gds-0015a.chd", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "vtennis2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* Border Down (ports/borderdown, hust's port for the SPEC VR2 core), as Chaos Field: MAME's bdrdown set,
+ * gdl-0023a.chd with bdrdown.zip (the PIC), both needed */
+static const rule BORDERDOWN[] = {
+    R("", "gdl-0023a.chd", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "bdrdown.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+    RC("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),  /* the BIOS for NAOMI BIOS On, where bdrdown.zip has none */
 };
 /* hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's
  * BIOS and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
@@ -267,6 +308,148 @@ static const rule UNDERDEFEAT[] = {
     R("", "undefeat.zip", "roms/undefeat", 1, 1, PAK_ANY, NULL, NULL),
     R("", "317-5117-jpn.pic", "roms/undefeat", 0, 1, PAK_ANY, NULL, NULL),
 };
+/* kimchiman52's Touhou 6: version 1.02h's six archives, all needed, and its bgm folder */
+#define KOUMAKYOU "\xe7\xb4\x85\xe9\xad\x94\xe9\x83\xb7"   /* Touhou 6's Japanese name, Koumakyou, in UTF-8 */
+static const rule TH06[] = {
+    R("", KOUMAKYOU "CM.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "ED.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "IN.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "MD.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "ST.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", KOUMAKYOU "TL.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("bgm", "th06_*", "bgm", 0, 0, PAK_ANY, NULL, NULL),
+};
+/* kimchiman52's Touhou 7: version 1.00b's th07.dat and thbgm.dat, both needed */
+static const rule TH07[] = {
+    R("", "th07.dat", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "thbgm.dat", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* Verify the US cartridge before Collection moves it out of the install folder.
+ * Match the three dump byte orders by content, independent of the player's filename. */
+static const long long PW64_SIZE[] = { 8388608, 0 };
+static const rule PW64[] = {
+    { "", "*.[zvn]64", "", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, PW64_SIZE, "pilotwings64.rom" },
+};
+
+static int pw64_cart(const char *path)
+{
+    /* Pass only a numeric file descriptor to the shell. The filename can contain anything. */
+    int fd = open(path, O_RDONLY);
+    if (fd < 0)
+        return 0;
+    char cmd[96], sum[80] = "";
+    snprintf(cmd, sizeof cmd, "sha256sum < /proc/%ld/fd/%d", (long)getpid(), fd);
+    FILE *f = popen(cmd, "r");
+    int ok = f && fgets(sum, sizeof sum, f);
+    if (f && pclose(f))
+        ok = 0;
+    close(fd);
+    return ok && (!strncmp(sum, "32e3056e854bda2e1d79ce5d050548ffcdef51003aacb0a0fd0328c70eff31b2", 64) ||
+                  !strncmp(sum, "ce2aec86fab0f082a20775082b894d8c3bfe3984efb33521f56096c1dd70ac70", 64) ||
+                  !strncmp(sum, "5c4326a536d896c0e51521989e6a5c463c2b899198660ba8565bf76f52a6c739", 64));
+}
+
+/* kimchiman52's Animal Crossing: one whole GameCube image (.iso or .gcm) named Animal Crossing or GAFE01 */
+static const long long GC_DISC[] = { 1459978240LL, 0 };
+static const rule ANIMALCROSSING[] = {
+    { "", "*animal*crossing*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
+    { "", "*animal*crossing*.gcm", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
+    { "", "gafe01*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
+    { "", "gafe01*.gcm", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
+};
+/* kimchiman52's Power Stone 2: the image of the player's own USA Dreamcast disc (T-1211N, version 1.000) into disc/.
+ * A .gdi or a .cue whatever its name, taken only when the disc says that it is that release (ps2_disc, below), with
+ * the track files it names (sheet_tracks): another release stays in the install folder. A .chd with Power Stone 2
+ * in its name: it is packed and not read here, so the port's prepare.py checks it after the install (1ST_READ.BIN's
+ * SHA-1) and says which release is needed where it is another */
+static const rule POWERSTONE2[] = {
+    R("", "*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "*power*stone*2*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
+};
+
+/* Whether the disc a .gdi or .cue sheet describes is Power Stone 2, USA, version 1.000: the first bytes of its
+ * high-density area's data track (LBA 45000; the .cue's track 3) are the disc's header, IP.BIN, which names the
+ * console ("SEGA SEGAKATANA"), the product number at 0x40 ("T1211N") and the version at 0x4A ("V1.000"). The
+ * track's file is looked for beside the sheet, its sectors raw (2352 bytes, the data 16 bytes in) or 2048 */
+static int ps2_disc(const char *sheet)
+{
+    FILE *f = fopen(sheet, "r");
+    if (!f)
+        return 0;
+    char line[700], file[600] = "", cur[600] = "";
+    size_t sl = strlen(sheet);
+    int ss = 0, track = 0, cue = sl > 4 && !strcasecmp(sheet + sl - 4, ".cue");
+    long long off = -1;
+    while (off < 0 && fgets(line, sizeof line, f)) {
+        char *q = line;
+        while (*q == ' ' || *q == '\t')
+            q++;
+        if (!cue) {
+            int n, type, sz;
+            unsigned lba;
+            if (sscanf(q, "%d %u %d %d", &n, &lba, &type, &sz) != 4 || lba != 45000 || type != 4 ||
+                (sz != 2352 && sz != 2048))
+                continue;
+            for (int k = 0; k < 4; k++) {           /* past the four numbers */
+                while (*q == ' ' || *q == '\t')
+                    q++;
+                while (*q && *q != ' ' && *q != '\t')
+                    q++;
+            }
+            while (*q == ' ' || *q == '\t')
+                q++;
+            char *e = *q == '"' ? strchr(q + 1, '"') : NULL;
+            if (e)
+                snprintf(file, sizeof file, "%.*s", (int)(e - q - 1), q + 1);
+            else
+                sscanf(q, "%599s", file);
+            ss = sz, off = 0;
+        } else if (!strncasecmp(q, "FILE ", 5)) {
+            char *b = strchr(q, '"'), *e = b ? strchr(b + 1, '"') : NULL;
+            if (b && e)
+                snprintf(cur, sizeof cur, "%.*s", (int)(e - b - 1), b + 1);
+            else
+                sscanf(q + 5, "%599s", cur);
+        } else if (!strncasecmp(q, "TRACK ", 6)) {
+            char mode[32] = "";
+            if (sscanf(q + 6, "%d %31s", &track, mode) != 2)
+                track = 0;
+            ss = !strcasecmp(mode, "MODE1/2352") ? 2352 : !strcasecmp(mode, "MODE1/2048") ? 2048 : 0;
+        } else if (!strncasecmp(q, "INDEX 01", 8) && track == 3 && ss) {
+            int m, sec, fr;
+            if (sscanf(q + 8, "%d:%d:%d", &m, &sec, &fr) == 3) {
+                snprintf(file, sizeof file, "%s", cur);
+                off = ((long long)m * 60 * 75 + sec * 75 + fr) * ss;
+            }
+        }
+    }
+    fclose(f);
+    if (off < 0 || !file[0] || strchr(file, '/') || strchr(file, '\\'))
+        return 0;
+    char dir[PATHLEN], path[PATHLEN];
+    snprintf(dir, sizeof dir, "%s", sheet);
+    char *slash = strrchr(dir, '/');
+    if (!slash)
+        return 0;
+    *slash = 0;
+    DIR *d = opendir(dir);
+    struct dirent *de;
+    path[0] = 0;
+    while (d && !path[0] && (de = readdir(d)))
+        if (!strcasecmp(de->d_name, file))
+            snprintf(path, sizeof path, "%s/%s", dir, de->d_name);
+    if (d)
+        closedir(d);
+    uint8_t ip[0x50];
+    FILE *t = path[0] ? fopen(path, "rb") : NULL;
+    int ok = t && fseeko(t, off + (ss == 2352 ? 16 : 0), SEEK_SET) == 0 && fread(ip, 1, sizeof ip, t) == sizeof ip;
+    if (t)
+        fclose(t);
+    return ok && !memcmp(ip, "SEGA SEGAKATANA", 15) && !memcmp(ip + 0x40, "T1211N ", 7) &&
+           !memcmp(ip + 0x4A, "V1.000", 6);
+}
+
 /* Doom: the registered game's or The Ultimate Doom's one file, wherever it lies, in lower case as
  * run.sh looks for it (the shareware's doom1.wad is Get the demo's). The add-ons the 2024 edition
  * (GOG's and Steam's DOOM + DOOM II) has beside the games go into addons/ of the data folder,
@@ -328,6 +511,14 @@ static const rule HOMEWORLD[] = {
 static const rule TY[] = {
     R("", "tyrian1.lvl", "", 1, 0, PAK_ANY, NULL, NULL),
     R(NULL, NULL, "", 0, 0, PAK_ANY, "tyrian1.lvl", ""),
+};
+
+/* Maldita Castilla: the game's Android build and its data, of the release Get the game takes them from (their sizes:
+ * another version's are not taken) */
+static const long long MALDITA_APK[] = { 2219310, 0 }, MALDITA_DROID[] = { 49439338, 0 };
+static const rule MALDITA[] = {
+    RS(MALDITA_APK, "", "mygame.apk", "", 1, 1, PAK_ANY, NULL, NULL),
+    RS(MALDITA_DROID, "", "game.droid", "", 1, 1, PAK_ANY, NULL, NULL),
 };
 
 #define G(id, rules, gog, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, gog, NULL }
@@ -405,6 +596,16 @@ static const rule OPENXW[] = {
 };
 #undef XW_DOS
 #undef XW
+
+static const rule DARKFORCES[] = {
+    R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", "SOUNDS.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", "SPRITES.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("", "TEXTURES.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
+    R("LFD", "AGENTMNU.LFD", "LFD", 1, 2, PAK_ANY, NULL, NULL),
+    R("LFD", "MENU.LFD", "LFD", 1, 2, PAK_ANY, NULL, NULL),
+    R("LFD", "*.LFD", "LFD", 0, 2, PAK_ANY, NULL, NULL),
+};
 #ifdef PND_OVERLAY
 #include "overlay/install_rules.inc"
 #endif
@@ -459,10 +660,37 @@ static const game_rules GAMES[] = {
       "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
     G("underdefeat", UNDERDEFEAT, -1, "Under Defeat needs the arcade's GD-ROM as MAME's undefeat set has it: "
       "gdl-0035.chd and undefeat.zip, both.", "gdl-0035.chd and undefeat.zip"),
+    G("th06", TH06, -1, "Touhou 6 needs the files of your own copy of the game at version 1.02h: its six .DAT "
+      "files, and its bgm folder for the music. The Steam edition's files do not work.",
+      "the six .DAT files (their Japanese names as they are) and the bgm folder from the game's folder"),
+    G("th07", TH07, -1, "Touhou 7 needs the files of your own copy of the game at version 1.00b: th07.dat and "
+      "thbgm.dat, both.", "th07.dat and thbgm.dat from the game's folder"),
+    G("pilotwings64", PW64, -1, "Pilotwings 64 needs an unmodified dump of your own USA Nintendo 64 cartridge.",
+      "the USA cartridge dump, uncompressed (8 MiB, .z64, .v64 or .n64)"),
+    G("animalcrossing", ANIMALCROSSING, -1, "Animal Crossing needs the image of your own USA GameCube disc (GAFE01, "
+      "revision 0) as a plain .iso or .gcm. Other formats (RVZ, CISO, NKit) are converted to ISO in Dolphin first.",
+      "the disc's whole image (.iso or .gcm) with Animal Crossing or GAFE01 in its name"),
+    G("chaosfield", CHAOSFIELD, -1, "Chaos Field needs the arcade's GD-ROM as MAME's cfield set has it: gdl-0025.chd "
+      "and cfield.zip, both. naomi.zip is needed only for starting through the NAOMI's BIOS, and only where your "
+      "cfield.zip doesn't have the BIOS.", "gdl-0025.chd and cfield.zip"),
+    G("borderdown", BORDERDOWN, -1, "Border Down needs the arcade's GD-ROM as MAME's bdrdown set has it: gdl-0023a.chd "
+      "and bdrdown.zip, both. naomi.zip is needed only for starting through the NAOMI's BIOS, and only where your "
+      "bdrdown.zip doesn't have the BIOS.", "gdl-0023a.chd and bdrdown.zip"),
+    G("powerstone2", POWERSTONE2, -1, "Power Stone 2 needs the image of your own USA Dreamcast disc (T-1211N, "
+      "version 1.000): a .gdi or a .cue with its track files, or a .chd. Other releases don't work.",
+      "the disc's image (.gdi or .cue with its tracks, or a .chd with Power Stone 2 in its name)"),
     G("crazytaxi", CRAZYTAXI, -1, "Crazy Taxi needs the arcade game's ROM set with the NAOMI BIOS set as MAME names "
       "them (crzytaxi.zip and naomi.zip, both), or the image of your own European Dreamcast disc. Either one is "
-      "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.gdi with its tracks, or .cue with its .bins) "
-      "with Crazy Taxi in its name"),
+      "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.chd, .gdi with its tracks, or .cue with its "
+      ".bins) with Crazy Taxi in its name"),
+    G("gigawing2", GIGAWING2, -1, "Giga Wing 2 needs the arcade game's ROM set as MAME names it: gwing2.zip. No BIOS "
+      "set.", "gwing2.zip"),
+    G("zerogunner2", ZEROGUNNER2, -1, "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No "
+      "BIOS set.", "zerogu2.zip"),
+    G("kofneowave", KOFNEOWAVE, -1, "KOF Neowave needs the arcade game's ROM set as MAME names it: kofnw.zip. No BIOS "
+      "set.", "kofnw.zip"),
+    G("virtuatennis2", VIRTUATENNIS2, -1, "Virtua Tennis 2 needs the arcade's GD-ROM as MAME's vtennis2 set has it: "
+      "gds-0015a.chd and vtennis2.zip, both. No BIOS set.", "gds-0015a.chd and vtennis2.zip"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
       "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
     G("homeworld", HOMEWORLD, 2, "Homeworld is sold in the Homeworld Remastered Collection on GOG and Steam, which "
@@ -472,10 +700,14 @@ static const game_rules GAMES[] = {
       "game's folder Homeworld1Classic/Data"),
     G("tyrian", TY, 0, "Tyrian 2.1 is freeware: Get the game downloads it. Tyrian 2000 (GOG) works too.",
       "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
+    G("maldita", MALDITA, -1, "Maldita Castilla is freeware: Get the game downloads it.",
+      "mygame.apk and game.droid from the game's MiSTer release (v0.4.2, its folder games/gmloader)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
     G("openxw", OPENXW, 2, "X-Wing Special Edition on GOG and Steam includes three editions.",
       "one or more folders named 1993 (B-Wing), 1994 (game.gog or CD files) or 1998 (Windows)"),
+    G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
+      "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
 #ifdef PND_OVERLAY
 #include "overlay/install_games.inc"
 #endif
@@ -909,6 +1141,61 @@ static int in_rerelease(const char *path)
     return strcasestr(path, "/rerelease/") != NULL;
 }
 
+/* The files a disc image's sheet names: a .gdi's tracks (a line "N LBA TYPE SECTORSIZE NAME OFFSET", the name
+ * in quotes where it has spaces) and a .cue's (FILE "NAME" BINARY). Up to MAX names into NAMES; 0 for a file
+ * that is neither, or that cannot be read */
+#define SHEET_MAX 100
+static int sheet_names(const char *path, char names[][256], int max)
+{
+    const char *dot = strrchr(path, '.');
+    int gdi = dot && !strcasecmp(dot, ".gdi"), cue = dot && !strcasecmp(dot, ".cue"), n = 0;
+    FILE *f = gdi || cue ? fopen(path, "r") : NULL;
+    if (!f)
+        return 0;
+    char line[1024];
+    while (n < max && fgets(line, sizeof line, f)) {
+        char *q = line + strspn(line, " \t\xef\xbb\xbf");     /* (a sheet saved with a byte order mark) */
+        if (cue) {
+            if (strncasecmp(q, "FILE", 4) || !strchr(" \t", q[4]))
+                continue;
+            q += 4;
+        } else {
+            int skipped = 0;                /* four numbers, then the name; the first line has one alone */
+            for (; skipped < 4; skipped++) {
+                q += strspn(q, " \t");
+                size_t d = strspn(q, "0123456789");
+                if (!d)
+                    break;
+                q += d;
+            }
+            if (skipped < 4)
+                continue;
+        }
+        q += strspn(q, " \t");
+        size_t len;
+        if (*q == '"') {
+            q++;
+            len = strcspn(q, "\"\r\n");
+        } else
+            len = strcspn(q, " \t\r\n");
+        /* a name alone: a sheet that names a path is not followed out of its folder */
+        if (!len || len >= sizeof names[0] || memchr(q, '/', len) || memchr(q, '\\', len))
+            continue;
+        snprintf(names[n], sizeof names[0], "%.*s", (int)len, q);
+        int seen = 0;
+        for (int i = 0; i < n; i++)
+            seen |= !strcasecmp(names[i], names[n]);
+        n += !seen;
+    }
+    fclose(f);
+    return n;
+}
+static int is_sheet(const char *name)
+{
+    const char *dot = name ? strrchr(name, '.') : NULL;
+    return dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue"));
+}
+
 static void add(inst_plan *p, const found *f, const char *dst)
 {
     const char *src = f->inst >= 0 ? f->inner : f->path;
@@ -932,6 +1219,7 @@ static void add(inst_plan *p, const found *f, const char *dst)
     snprintf(o->dst, sizeof o->dst, "%s", dst);
     o->size = f->size;
     o->inst = ii;
+    o->keep = 0;
     p->total += f->size;
 }
 
@@ -946,6 +1234,61 @@ static void game_path(char *out, size_t n, const char *root, const char *dir)
         snprintf(out, n, "%s", dest_fn(dir));
     else
         snprintf(out, n, "%s/%s", root, dir);
+}
+
+/* a file of exactly that name (any case) in a directory on the card: a name is no pattern here (a dump's name
+ * may hold "[!]") */
+static int dir_has_ci(const char *dir, const char *name)
+{
+    DIR *d = opendir(dir);
+    if (!d)
+        return 0;
+    struct dirent *e;
+    int r = 0;
+    while (!r && (e = readdir(d)))
+        r = !strcasecmp(name, e->d_name);
+    closedir(d);
+    return r;
+}
+
+/* A disc image's sheet brings the files it names (0.46.3). A rule takes a file by its name, and a sheet's
+ * tracks are often named track01.bin, track02.raw, track03.bin: with the image's files put straight into the
+ * install folder, the .gdi was taken by its name and its tracks were left behind, and the game then missed
+ * track03.bin (a player's Crazy Taxi). A folder of the image's own was taken whole all along.
+ * sheet: the sheet's file; from: the directory its tracks are looked for in, NULL for anywhere in the install
+ * folder (a sheet that is in place already without them: the top of the install folder first, else a file that
+ * is the only one of its name); ddir: where they go. Loose files alone. */
+static void sheet_tracks(inst_plan *p, const char *sheet, const char *from, const char *inst, const char *ddir)
+{
+    static char names[SHEET_MAX][256];
+    int n = sheet_names(sheet, names, SHEET_MAX);
+    for (int t = 0; t < n; t++) {
+        if (dir_has_ci(ddir, names[t]))
+            continue;
+        int take = -1, count = 0;
+        for (int i = 0; i < nfl; i++) {
+            const char *slash = strrchr(fl[i].path, '/');
+            if (fl[i].inst >= 0 || !slash || strcasecmp(slash + 1, names[t]))
+                continue;
+            size_t dl = (size_t)(slash - fl[i].path);
+            if (from) {
+                if (strlen(from) == dl && !strncasecmp(fl[i].path, from, dl))
+                    take = i, count = 1;
+            } else if (strlen(inst) == dl && !strncasecmp(fl[i].path, inst, dl)) {
+                take = i, count = 1;
+                break;
+            } else {
+                if (!count)
+                    take = i;
+                count++;
+            }
+        }
+        if (take < 0 || count != 1)
+            continue;
+        char dst[2300];
+        snprintf(dst, sizeof dst, "%s/%s", ddir, strrchr(fl[take].path, '/') + 1);
+        add(p, &fl[take], dst);
+    }
 }
 
 static void scan_game(const char *root, const game_rules *g, const char *dir, inst_plan *p, const char *only,
@@ -1013,6 +1356,10 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     if (!*z)
                         continue;
                 }
+                if (r == PW64 && (fl[i].inst >= 0 || !pw64_cart(fl[i].path)))
+                    continue;
+                if ((r == &POWERSTONE2[0] || r == &POWERSTONE2[1]) && (fl[i].inst >= 0 || !ps2_disc(fl[i].path)))
+                    continue;
                 /* or by what it holds, wherever it lies */
                 if (!placed && !(r->holds && fl[i].inst < 0 && pak_holds(fl[i].path, r->holds)))
                     continue;
@@ -1026,12 +1373,30 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 snprintf(dst, sizeof dst, "%s/%s%s", ddir, r->prefix ? r->prefix : "", nm);
             }
             satisfied[k] = 1;
+            if (!r->sub && fl[i].inst < 0 && is_sheet(name))
+                sheet_tracks(p, fl[i].path, parent, inst, ddir);    /* the files it names, from beside it */
             if (access(dst, F_OK) == 0)
                 continue;
             int had = p->nfiles;
             add(p, &fl[i], dst);
+            if (r->shared && p->nfiles > had && fl[i].inst < 0)
+                p->files[had].keep = 1;
             if (pass && p->nfiles > had)
                 p->rerelease = 1;
+        }
+        /* a sheet of the rule's that is in place already, without files it names (taken before 0.46.3, which
+         * left them in the install folder): those files from there */
+        if (!r->sub && !only && is_sheet(r->pattern)) {
+            DIR *d = opendir(ddir);
+            struct dirent *e;
+            while (d && (e = readdir(d)))
+                if (!fnmatch(r->pattern, e->d_name, FNM_CASEFOLD)) {
+                    char sheet[PATHLEN + 300];
+                    snprintf(sheet, sizeof sheet, "%s/%s", ddir, e->d_name);
+                    sheet_tracks(p, sheet, NULL, inst, ddir);
+                }
+            if (d)
+                closedir(d);
         }
         for (int j = 0; j < nb; j++)
             free(bases[j]);
@@ -1070,7 +1435,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
         const rule *r = &g->r[k];
         char ddir[PATHLEN];
         snprintf(ddir, sizeof ddir, "%s%s%s", gdir, *r->dest ? "/" : "", r->dest);
-        any = r->pattern && dst_has(ddir, r->pattern);
+        any = r->pattern && dst_has(ddir, r == PW64 ? r->as : r->pattern);
     }
     if (!needs && !any)
         p->complete = 0;
@@ -1611,6 +1976,15 @@ static const demo_src DEMOS[] = {
       "aa87fa30bee9b4980640c7e104791354e0f1f6411ee0d45a70af70046aa0685f", "CaveStory", 1136575,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4517009, 1, NULL,
       { { NULL, NULL, NULL, 0 } }, NULL },
+    /* Locomalito's Maldita Castilla (2012), freeware under CC BY-NC-ND 4.0, from its MiSTer release on GitHub
+     * (maldita.castilla-mister v0.4.2): of the release's zip only the game's own files, as they are, and the
+     * licence and the author's readme, which go along. The runner reads game.droid from its save folder, the
+     * data folder (ports/maldita/run.sh) */
+    { "maldita", "https://github.com/gmcnaught/maldita.castilla-mister/releases/download/v0.4.2/MalditaCastilla-MiSTer-v0.4.2.zip",
+      "github.com", "a1f4eb5c9d7700af964bc0f2fc711707224b2eaf2280321f0a1e6b63ef4a40a0", "games/gmloader", 64445081,
+      { { "mygame.apk", NULL, 2219310 }, { "saves/game.droid", "game.droid", 49439338 },
+        { "LICENSE.malditacastilla.txt", NULL, 19126 }, { "maldita-castilla-readme.txt", NULL, 743 }, { NULL, NULL, 0 } },
+      NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
     /* GLExcess (Paolo Martella's demo of 2001; 0.25.0): its textures from the source release on its own
      * site (GPL 2: the folder data/ of glexcess.tar.gz, the build's same file), and its original
      * soundtrack, the seven full tracks of the site's music page (his own music, which no package
@@ -1721,8 +2095,13 @@ int install_size_mb(const char *game_id)
         { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
-        { "mdk", 155 },
-        { "crazytaxi", 1320 },
+        { "mdk", 155 }, { "openxw", 800 },
+        { "darkforces", 70 }, { "pilotwings64", 20 },
+        { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
+        { "kofneowave", 230 },    /* a set with other file names is written out a second time */
+        { "virtuatennis2", 300 },
+        { "borderdown", 420 },
+        { "powerstone2", 1550 },
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif
@@ -2158,6 +2537,26 @@ static int fetch(const char *stage)
         unlink(inner);
         return 1;
     }
+    size_t zl = strlen(d->url);
+    if (zl > 4 && !strcmp(d->url + zl - 4, ".zip")) {
+        /* a zip whose files are listed (a release of a game's port: its game files out of it, at their paths
+         * below `dir`) */
+        un[a++] = "unzip";
+        un[a++] = "-o";
+        un[a++] = "-q";
+        un[a++] = arch;
+        for (int i = 0; d->files[i].name; i++) {
+            snprintf(names[i], sizeof names[i], "%s%s%s", d->dir, d->dir[0] ? "/" : "", d->files[i].name);
+            un[a++] = names[i];
+        }
+        un[a++] = "-d";
+        un[a++] = dir;
+        un[a] = NULL;
+        if (!run(un, NULL, 0))
+            return fail("Couldn't unpack the game from %s: %s", d->host);
+        unlink(arch);
+        return 1;
+    }
     un[a++] = "tar";
     /* 1 MB records: written in tar's 10 KB ones, the 7.5 MB took 9 s on an exFAT card, so 2.5 s */
     un[a++] = "-b";
@@ -2424,6 +2823,7 @@ static int tree_file(const char *path, const struct stat *sb, int type, struct F
     snprintf(o->dst, sizeof o->dst, "%s", dst);
     o->size = sb->st_size;
     o->inst = tree_source;
+    o->keep = 0;
     return 0;
 }
 
@@ -2561,7 +2961,13 @@ static void *worker(void *arg)
             snprintf(src, sizeof src, "%s", f->src);
         }
         mkdirs(f->dst);
-        if (rename(src, f->dst) == 0) {
+        if (f->keep && f->inst == -1) {
+            /* a file other games take too (the NAOMI's BIOS set): copied, the install folder's stays */
+            if (!copy(src, f->dst, 1)) {
+                fail("Couldn't copy %s: %s", iprog.current);
+                goto out;
+            }
+        } else if (rename(src, f->dst) == 0) {
             if (f->inst == -1)
                 atomic_fetch_add(&iprog.done, f->size);
         } else if (errno == EXDEV) {
@@ -2691,6 +3097,7 @@ void install_demo_start(inst_plan *p, const char *root, const char *game_id, con
             snprintf(o->dst, sizeof o->dst, "%s", dst);
             o->size = d->files[i].size;
             o->inst = -1;
+            o->keep = 0;
             p->total += o->size;
         }
     p->complete = 1;

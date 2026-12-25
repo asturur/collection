@@ -39,6 +39,7 @@ typedef struct { int w, h; uint8_t *px; } img;     /* RGBA, rows from the top */
 
 static unsigned rd16(const uint8_t *p) { return p[0] | p[1] << 8; }
 static unsigned rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
+#include "dfgob.h"
 
 /* ---- files ------------------------------------------------------------------------------------ */
 
@@ -311,6 +312,19 @@ static uint8_t *arc_entry(const char *path, const char *name, size_t *n)
         r = pak_entry(f, h, name, n);
     else if (hn >= 12 && (!memcmp(h, "IWAD", 4) || !memcmp(h, "PWAD", 4)))
         r = wad_entry(f, h, name, n);
+    else if (hn >= 8 && !memcmp(h, "GOB\n", 4)) {
+        unsigned count;
+        df_entry *entries = df_directory(f, &count);
+        for (unsigned i = 0; i < count; i++) {
+            df_entry *e = entries + i;
+            if (!strcasecmp(e->name, name) && e->len <= 64032) {
+                r = read_at(f, e->off, e->len);
+                *n = e->len;
+                break;
+            }
+        }
+        free(entries);
+    }
     else if (hn >= 16 && !memcmp(h, "KenSilverman", 12))
         r = grp_entry(f, h, name, n);
     else if (hn >= 15 && !memcmp(h, "RBF1.23", 7))
@@ -471,6 +485,21 @@ static int glxs_decode(const uint8_t *b, size_t n, img *m)
     return 1;
 }
 
+/* WAIT.BM is uncompressed, bottom-up by columns. WAIT.PAL uses six bits per channel. */
+static int df_wait_decode(const uint8_t *b, size_t n, const uint8_t *pal, img *m)
+{
+    if (!pal || n != 64032 || memcmp(b, "BM \036", 4) || rd16(b + 4) != 320 || rd16(b + 6) != 200 ||
+        rd16(b + 14) || !img_new(m, 320, 200))
+        return 0;
+    uint8_t rgb[768];
+    for (int i = 0; i < 768; i++)
+        rgb[i] = (pal[i] << 2) | (pal[i] >> 4);
+    for (int y = 0; y < 200; y++)
+        for (int x = 0; x < 320; x++)
+            put_pal(m, y * 320 + x, rgb, b[32 + 200 * x + 199 - y], 255);
+    return 1;
+}
+
 static int raw320_decode(const uint8_t *b, size_t n, const uint8_t *pal, img *m)
 {
     if (n < 64000 || !pal || !img_new(m, 320, 200))
@@ -478,6 +507,36 @@ static int raw320_decode(const uint8_t *b, size_t n, const uint8_t *pal, img *m)
     for (int i = 0; i < 64000; i++)
         put_pal(m, i, pal, b[i], 255);
     return 1;
+}
+
+/* Abuse's art/title.spe: the 320 x 200 title_screen named by startup.lsp and its own palette.
+ * The separate _hires pair is a portrait picture for the Macintosh version. */
+static int abuse_decode(const uint8_t *b, size_t n, img *m)
+{
+    if (n < 10 || memcmp(b, "SPEC1.0", 8))
+        return 0;
+    const uint8_t *pic = NULL, *pal = NULL;
+    size_t at = 10;
+    for (unsigned left = rd16(b + 8); left; left--) {
+        /* type, name length including NUL, name, flags, size and offset */
+        if (n - at < 11)
+            return 0;
+        unsigned type = b[at], len = b[at + 1];
+        const uint8_t *name = b + at + 2;
+        if (!len || len > n - at - 11 || name[len - 1])
+            return 0;
+        size_t size = rd32(name + len + 1), off = rd32(name + len + 5);
+        if (off > n || size > n - off)
+            return 0;
+        const uint8_t *p = b + off;
+        if (type == 4 && name_eq((const char *)name, len - 1, "title_screen") && size == 4 + 64000 &&
+            rd16(p) == 320 && rd16(p + 2) == 200)
+            pic = p + 4;
+        if (type == 2 && name_eq((const char *)name, len - 1, "palette") && size == 2 + 768 && rd16(p) == 256)
+            pal = p + 2;
+        at += 11 + len;
+    }
+    return pic && pal && raw320_decode(pic, 64000, pal, m);
 }
 
 #ifdef PND_OVERLAY
@@ -852,12 +911,8 @@ static void place(uint8_t *dst, const img *src, rect sn, rect dn, int fit)
 /* Duke Nukem 3D's title as the game draws it (EDuke32's screens.cpp): BETASCREEN over the whole
  * screen, DUKENUKEM at (160, 104) and THREEDEE at (160, 129), both at 60/64 size, centred by their
  * own offsets; palette index 255 is see-through */
-static int duke_tile(const char *dir, const char *archs, int t, const uint8_t *pal, img *m, int *xo, int *yo)
+static int duke_tile(const uint8_t *b, size_t n, int t, const uint8_t *pal, img *m, int *xo, int *yo)
 {
-    char name[24];
-    size_t n;
-    snprintf(name, sizeof name, "TILES%03d.ART", t / 256);
-    uint8_t *b = find_entry(dir, archs, name, &n, NULL, 0);
     int ok = 0;
     if (b && n >= 16) {
         int t0 = (int)rd32(b + 8), t1 = (int)rd32(b + 12), cnt = t1 - t0 + 1;
@@ -878,36 +933,53 @@ static int duke_tile(const char *dir, const char *archs, int t, const uint8_t *p
             }
         }
     }
-    free(b);
     return ok;
+}
+
+/* EDuke32's G_LoadLookups: after the count and that many remaps (number and 256 indices),
+ * TITLEPAL is the third palette on disk, after water and slime. */
+static int duke_palette(const char *dir, const char *arch, uint8_t *pal)
+{
+    size_t n;
+    uint8_t *p = find_entry(dir, arch, "LOOKUP.DAT", &n, NULL, 0);
+    size_t off = p && n ? 1 + p[0] * 257 + 2 * 768 : 0;
+    if (!off || n < off + 768) {
+        free(p);
+        p = find_entry(dir, arch, "PALETTE.DAT", &n, NULL, 0);
+        off = 0;
+        if (!p || n < 768) {
+            free(p);
+            return 0;
+        }
+    }
+    for (int i = 0; i < 768; i++)
+        pal[i] = (uint8_t)(p[off + i] << 2 | p[off + i] >> 4);     /* 6 bits a channel */
+    free(p);
+    return 1;
 }
 
 static int duke_title(const char *dir, const char *archs, uint8_t *rgba)
 {
+    /* All three tiles are in TILES009.ART. Take the palette from the same GRP. */
+    char arch[256];
     size_t n;
-    uint8_t *p = find_entry(dir, archs, "PALETTE.DAT", &n, NULL, 0), pal[768];
-    if (!p || n < 768) {
-        free(p);
-        return 0;
-    }
-    for (int i = 0; i < 768; i++)
-        pal[i] = (uint8_t)(p[i] << 2 | p[i] >> 4);     /* 6 bits a channel */
-    free(p);
+    uint8_t *tiles = find_entry(dir, archs, "TILES009.ART", &n, arch, sizeof arch), pal[768];
     img m;
     int xo, yo, ok = 0;
-    if (duke_tile(dir, archs, 2493, pal, &m, &xo, &yo)) {          /* BETASCREEN */
+    if (tiles && duke_palette(dir, arch, pal) && duke_tile(tiles, n, 2493, pal, &m, &xo, &yo)) {   /* BETASCREEN */
         place(rgba, &m, (rect){ 0 }, (rect){ 0 }, FIT_STRETCH);
         free(m.px);
         ok = 1;
     }
     static const struct { int tile, y; } LOGO[] = { { 2497, 104 }, { 2498, 129 } };   /* DUKENUKEM, THREEDEE */
     for (int k = 0; ok && k < 2; k++)
-        if (duke_tile(dir, archs, LOGO[k].tile, pal, &m, &xo, &yo)) {
+        if (duke_tile(tiles, n, LOGO[k].tile, pal, &m, &xo, &yo)) {
             float s = 60 / 64.0f, x0 = 160 - (m.w / 2 + xo) * s, y0 = LOGO[k].y - (m.h / 2 + yo) * s;
             place(rgba, &m, (rect){ 0 }, (rect){ x0 / 320, y0 / 200, (x0 + m.w * s) / 320, (y0 + m.h * s) / 200 },
                   FIT_STRETCH);
             free(m.px);
         }
+    free(tiles);
     return ok;
 }
 
@@ -916,7 +988,8 @@ static int duke_title(const char *dir, const char *archs, uint8_t *rgba)
 #endif
 /* ---- what each game's picture is ------------------------------------------------------------- */
 
-enum { K_PIC, K_DOOMPIC, K_RAW320, K_GLXS, K_DOOMLOGO };   /* K_DOOMLOGO: a Doom picture, see-through where its columns have no pixels */
+/* K_DOOMLOGO: a Doom picture, see-through where its columns have no pixels */
+enum { K_PIC, K_DOOMPIC, K_RAW320, K_GLXS, K_DOOMLOGO, K_ABUSE, K_DF_WAIT };
 typedef struct {
     const char *arch, *entry;       /* archives and entries, '|' between: the first found (arch "": files) */
     int kind;
@@ -925,7 +998,7 @@ typedef struct {
     int fit;
 } layer;
 
-enum { SP_NONE, SP_DUKE, SP_OVERLAY };      /* SP_OVERLAY: the first of the overlay's own (overlay/art_code.inc) */
+enum { SP_NONE, SP_DUKE, SP_FIRST, SP_OVERLAY };  /* SP_OVERLAY: the first of the overlay's own (overlay/art_code.inc) */
 typedef struct { const char *id; int special; layer l[3]; } recipe;
 
 #define WHOLE { 0, 0, 0, 0 }
@@ -969,8 +1042,9 @@ static const recipe RECIPES[] = {
     { "cavestory", SP_NONE, { { "", "data/bkMoon.pbm", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH },
               { "", "data/Title.pbm", K_PIC, NULL, NULL, { 0.0f, 0.0f, 0.43f, 0.69f }, { 0.12f, 0.06f, 0.88f, 0.40f },
                 FIT_CONTAIN } } },
-    { "abuse", SP_NONE, { { "", "icon.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN },
-                          { "", "data/icon.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
+    /* The game files may be under data/ on a manual install. Keep the icon as a fallback. */
+    { "abuse", SP_FIRST, { { "", "art/title.spe|data/art/title.spe", K_ABUSE, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH },
+                           { "", "icon.bmp|data/icon.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
     /* Tyrian: the painting of the player's ship in flight that the freeware's ship editor shows */
     { "tyrian", SP_NONE, { { "", "tshp2.pcx", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
     /* GLExcess (0.25.0): the demo's title, the blue face with its logo (data/logoxs.raw, 512 x 512) */
@@ -1012,6 +1086,32 @@ static const recipe RECIPES[] = {
     /* Crazy Taxi (Pinedra's ports for the SPEC VR2 core): the arcade game's title screen, whole. The arcade's ROM
      * set gives none that is read here, and the Dreamcast's files are there only after the first start */
     { "crazytaxi@thumb", SP_NONE, { { "", "crazytaxi.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Maldita Castilla: the title in the game's Android build, the 4:3 part around it */
+    { "maldita", SP_NONE, { { "mygame.apk", "assets/splash.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "pilotwings64@thumb", SP_NONE, { { "", "pilotwings64.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Animal Crossing (kimchiman52's port): the title screen from libretro-thumbnails */
+    { "animalcrossing@thumb", SP_NONE, { { "", "animalcrossing.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Touhou 6 and 7 (kimchiman52's ports): title.jpg, which the port's package installs beside the game */
+    { "th06", SP_NONE, { { "", "title.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "th07", SP_NONE, { { "", "title.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Giga Wing 2 (Tourniquet's port for the SPEC VR2 core): its title screen, whole. The ROM set gives none that is
+     * read here */
+    { "gigawing2@thumb", SP_NONE, { { "", "gigawing2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Zero Gunner 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
+    { "zerogunner2@thumb", SP_NONE, { { "", "zerogunner2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* KOF Neowave (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
+    { "kofneowave@thumb", SP_NONE, { { "", "kofneowave.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Chaos Field (hust's port for the SPEC VR2 core): its title screen, whole, as Crazy Taxi's */
+    { "chaosfield@thumb", SP_NONE, { { "", "chaosfield.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Virtua Tennis 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
+    { "virtuatennis2@thumb", SP_NONE, { { "", "virtuatennis2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Border Down (hust's port for the SPEC VR2 core): as Chaos Field */
+    { "borderdown@thumb", SP_NONE, { { "", "borderdown.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Power Stone 2 (kimchiman52's port for the SPEC VR2 core): the game's logo, from its web pages' title picture on
+     * the disc (DPWWW/GIF/TITLE.GIF, 250 x 175, its "HOME PAGE" line below cut off), in the disc's files prepare.sh
+     * takes out */
+    { "powerstone2", SP_NONE, { { "", "data/DPWWW/GIF/TITLE.GIF", K_PIC, NULL, NULL, { 0.0f, 0.0f, 1.0f, 0.77f }, WHOLE,
+                FIT_CONTAIN } } },
     /* Homeworld: one of the game's own screenshots, the Mothership with a fighter wing (Homeworld.big's
      * screenshots/r1mothership.jpg, 800 x 600, stored) */
     { "homeworld", SP_NONE, { { "Homeworld.big", "screenshots/r1mothership.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE,
@@ -1023,7 +1123,14 @@ static const recipe RECIPES[] = {
                 "singleplayer/mission14/loading.jpg", K_PIC, NULL, NULL, { 0.36f, 0.275f, 0.935f, 0.685f }, WHOLE,
                 FIT_COVER } } },
     { "voodoo-lights@thumb", SP_NONE, { { "", "voodoo-lights.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "darkforces", SP_NONE, { { "TEXTURES.GOB", "WAIT.BM", K_DF_WAIT, "DARK.GOB", "WAIT.PAL",
+                                 WHOLE, WHOLE, FIT_STRETCH } } },
     { "mdk", SP_NONE, { { "", "MISC/MDKS_001.GIF", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* MDK's and Dark Forces' title screens from libretro-thumbnails, which go before the pictures above
+     * (art_thumb_first: those are a credits screen and the "loading mission" screen). MDK's is 320 x 240, whole;
+     * Dark Forces' 320 x 200, a 4:3 screen's as its own picture: stretched */
+    { "mdk@thumb", SP_NONE, { { "", "mdk.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "darkforces@thumb", SP_NONE, { { "", "darkforces.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
 #ifdef PND_OVERLAY
 #include "overlay/art_recipes.inc"
 #endif
@@ -1042,8 +1149,9 @@ int art_known(const char *id) { return recipe_of(id) != NULL; }
 
 /* where libretro-thumbnails keeps a game's title screen (its own name for the arcade set Pinedra Collection
  * installs), NULL none: the games whose own files may give no picture (gibletto's ports with their arcade
- * version alone, Ikaruga before its first start, Under Defeat). Voodoo Lights': this repository's ports/voodoo-lights/title.png,
- * as no file of the game gives one */
+ * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing), and MDK and Dark Forces
+ * (art_thumb_first). Voodoo Lights': this repository's ports/voodoo-lights/title.png, as no file of the game
+ * gives one */
 const char *art_thumb(const char *id)
 {
     static const struct { const char *id, *url; } T[] = {
@@ -1059,11 +1167,38 @@ const char *art_thumb(const char *id)
                            "title.png" },
         { "crazytaxi", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
                        "Crazy%20Taxi.png" },
+        { "pilotwings64", "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/"
+                          "Named_Titles/Pilotwings%2064%20%28USA%29.png" },
+        { "animalcrossing", "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/"
+                            "Named_Titles/Animal%20Crossing%20%28USA%29.png" },
+        { "gigawing2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                       "Giga%20Wing%202.png" },
+        { "zerogunner2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                         "Zero%20Gunner%202.png" },
+        { "kofneowave", "https://raw.githubusercontent.com/libretro-thumbnails/Atomiswave/master/Named_Titles/"
+                        "The%20King%20of%20Fighters%20Neowave.png" },
+        { "chaosfield", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                        "Chaos%20Field%20%28Japan%29%20%28GDL-0025%29.png" },
+        { "mdk", "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/MDK.png" },
+        { "darkforces", "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/"
+                        "Star%20Wars_%20Dark%20Forces.png" },
+        { "virtuatennis2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                           "Virtua%20Tennis%202%20_%20Power%20Smash%202%20%28Rev%20A%29%20%28GDS-0015A%29.png" },
+        { "borderdown", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                        "Border%20Down%20%28Rev%20A%29%20%28GDL-0023A%29.png" },
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
         if (!strcmp(T[i].id, id))
             return T[i].url;
     return NULL;
+}
+
+/* a game whose title screen (art_thumb) goes before the picture from its own files: MDK and Dark Forces, whose
+ * own files give a credits screen and the "loading mission" screen and no title screen that is read here. Their
+ * own picture stays for a MiSTer that cannot download the title screen */
+int art_thumb_first(const char *id)
+{
+    return !strcmp(id, "mdk") || !strcmp(id, "darkforces");
 }
 
 static int layer_draw(const char *dir, const layer *l, uint8_t *rgba)
@@ -1084,8 +1219,12 @@ static int layer_draw(const char *dir, const layer *l, uint8_t *rgba)
     int ok;
     if (l->kind == K_DOOMPIC || l->kind == K_DOOMLOGO)
         ok = doompic_decode(b, n, pal, &m, l->kind == K_DOOMLOGO);
+    else if (l->kind == K_DF_WAIT)
+        ok = df_wait_decode(b, n, pal, &m);
     else if (l->kind == K_RAW320)
         ok = raw320_decode(b, n, pal, &m);
+    else if (l->kind == K_ABUSE)
+        ok = abuse_decode(b, n, &m);
     else if (l->kind == K_GLXS)
         ok = glxs_decode(b, n, &m);
     else {
@@ -1124,6 +1263,13 @@ static int art_make1(const char *dir, const recipe *r, uint8_t *rgba)
         rgba[4 * i] = rgba[4 * i + 1] = rgba[4 * i + 2] = 0, rgba[4 * i + 3] = 255;
     if (r->special == SP_DUKE)
         return duke_title(dir, r->l[0].arch, rgba);
+    /* Alternatives: draw only the first layer that gives a picture. */
+    if (r->special == SP_FIRST) {
+        for (int i = 0; i < 3 && r->l[i].arch; i++)
+            if (layer_draw(dir, &r->l[i], rgba))
+                return 1;
+        return 0;
+    }
 #ifdef PND_OVERLAY
 #include "overlay/art_make.inc"
 #endif
@@ -1164,13 +1310,17 @@ static void art_key(const char *dir, const recipe *r, char *key, size_t n)
 #ifdef PND_OVERLAY
 #include "overlay/art_key.inc"
 #endif
-    if (r->special == SP_DUKE)
+    if (r->special == SP_DUKE) {
         key_alts(key, n, dir, r->l[0].arch);
-    else {
+        /* Replace pictures made with the gameplay palette without expiring other games. */
+        size_t k = strlen(key);
+        if (k && k < n)
+            snprintf(key + k, n - k, " TITLEPAL");
+    } else {
         for (int i = 0; i < 3 && r->l[i].arch; i++) {
             size_t before = strlen(key);
             key_alts(key, n, dir, r->l[i].arch[0] ? r->l[i].arch : r->l[i].entry);
-            if (i == 0 && strlen(key) == before)
+            if (i == 0 && r->special != SP_FIRST && strlen(key) == before)
                 return;             /* the picture's own file is not there */
             if (r->l[i].pal_arch)
                 key_alts(key, n, dir, r->l[i].pal_arch);

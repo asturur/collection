@@ -27,7 +27,7 @@ the next: a port with a release of its own that installs and behaves as Pinedra'
 | `VERSION` | The entry's own version, which Pinedra Collection shows |
 | `build.sh` | Downloads the two pinned packages, checks their SHA-256 and writes `source.txt` |
 | `run.sh` | Pinedra's start script: it starts the version chosen on the game's page |
-| `prepare.sh` | Makes a version's files from the player's own, with the ports' `prepare.py`: Pinedra Collection runs it after the install, `run.sh` for a folder filled by hand |
+| `prepare.sh` | Makes a version's files from the player's own, with the ports' `prepare.py`: Pinedra Collection runs it after the install and before a Launch of a version whose files are not made, `run.sh` for a folder filled by hand |
 
 ## Building
 
@@ -40,8 +40,8 @@ outside that folder: Pinedra's release carries the three small files alone.
 
 - **Install game files** takes what it finds in the install folder into the game's data folder,
   `games/pinedra/crazytaxi`: `crzytaxi.zip` and `naomi.zip`, both, into `arcade/`; the Dreamcast disc's image, a
-  `.gdi` or a `.cue` with its track files with Crazy Taxi in its name, or a folder of that name that holds them,
-  into `dc/disc`. Either version is enough. The other can be installed later (the page's install row offers it).
+  `.chd`, or a `.gdi` or a `.cue` with its track files, with Crazy Taxi in its name, or a folder of that name that
+  holds a `.gdi` or `.cue`, into `dc/disc`. Either version is enough. The other can be installed later (the page's install row offers it).
 - **The programs** come with the game's engine step (`pinedra_engine.py install crazytaxi`): after the folder's own
   files it downloads the packages `source.txt` names, checks their SHA-256 and unpacks them into
   `pinedra/crazytaxi/arcade` and `pinedra/crazytaxi/dc`, plain files alone. `pinned.txt` lists what the packages
@@ -52,6 +52,16 @@ outside that folder: Pinedra's release carries the three small files alone.
   image. A ROM set of another revision, or one that lacks a file, is told there. The SPEC VR2 core shows nothing
   before a program's first frame, so this is not left to the game's first start, which would be a black screen for
   that time. `run.sh` still does it for a data folder that was filled by hand.
+- **A disc image put straight into the install folder** comes with its tracks: the install reads the `.gdi` or
+  `.cue` and takes the files it names from beside it, whatever they are called (`track01.bin`, `track02.raw`,
+  `track03.bin` in most dumps). A sheet that an older Pinedra Collection took without them gets them at the next
+  install or Launch, from the install folder.
+- **A version whose files could not be made** (a full card, a set of another revision, a disc of another region)
+  has no `prepared` file in its folder. Launch then makes them first, in Pinedra Collection's window
+  (`pinedra_engine.py prepare crazytaxi VERSION`), and shows the reason where that fails again. A start that fails
+  for another reason brings Pinedra Collection's error screen with the log's last lines. The programs end with a
+  status and a last line of their own for a core that stops answering (6) and for one that did not start at its
+  load (7).
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), a folder the SPEC VR2 titles share. It
   comes with the first of them.
 - **Its page** has Version, which lists the versions whose files are there, and Analog video. The picture is the
@@ -60,8 +70,14 @@ outside that folder: Pinedra's release carries the three small files alone.
   `run.sh`, which reads the page's Version (`version=` in `settings/crazytaxi.cfg`) and takes the other version
   where the chosen one's files are not there. The game starts with the processor at the clock chosen in Settings.
 - **Leaving.** The OSD's Quit to Pinedra Collection. The game ends when its core is taken away.
-- **Update.** A new pin here reaches a player with Pinedra's update. The game then counts as not installed until
-  its Launch has fetched the new packages.
+- **Update.** A new pin here reaches a player with Pinedra's update. Pinedra Collection fetches its packages
+  while it runs, by itself and in the background: a line at the bottom, "Updating Crazy Taxi", says how far it
+  is, and the game's picture says UPDATING until its programs are there (`bgu_next`, `pinedra_engine.py pinned
+  crazytaxi`). Nothing is asked of the player, and the game shows no UPDATE. Until Pinedra Collection has fetched
+  them, the game starts with the programs it has, from MiSTer's menu too, and for good with Check for updates
+  Off, so `run.sh` and `prepare.sh` have to work with the programs of the pin before. Without a network the
+  game's page says so, and the next start of Pinedra Collection tries again. The files made from the player's
+  own stay as they are. The daemon holds a start of the game back while the engine is still unpacking.
 - **Delete** removes the data folder and the unpacked programs. Move works as for Pinedra's other titles.
 
 There is no setup script of a port's, no main program of its own, no section in `MiSTer.ini` and no entry under
@@ -77,5 +93,8 @@ The player's own.
   (`eeprom.bin`, `sram.bin`).
 - The Dreamcast game: the European release's disc, "Crazy Taxi (Europe) (En,Ja)". The program is built from that
   release's code, and `prepare.py` knows the disc by its program file. Another release's image is told and not
-  unpacked. A `.chd` is not read: `chdman extractcd` turns it into a `.cue` with its tracks. Saves go to `dc/vmu`,
+  unpacked. A `.chd` is read too, one file alone (about a minute and a half on the MiSTer against less than half a
+  minute from a `.gdi`). In `dc/disc` a `.gdi` wins over a `.cue`, a `.cue` over a `.chd`. Not read, each told with
+  `chdman extractcd` as the way out: a `.chd` packed with Zstandard, one that needs a parent, one from before
+  version 5. Saves go to `dc/vmu`,
   the game's memory card.

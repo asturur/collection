@@ -90,3 +90,92 @@ grep -q "^error " "$T/out"
 # a folder without such a pin is left alone
 echo "https://example.invalid/x.tar.gz 00 1" > "$G/source.txt"
 [ -z "$(run)" ]
+# the command the daemon runs for a new pin on a card that has the game: the programs alone, "ok" at its end, and
+# nothing but "ok" where they are there already. One at a time for a folder: a second run waits for the lock
+G=$T/pinedra/game
+rm -rf "$G"
+mkdir -p "$G"
+echo "Pinedra's" > "$G/run.sh"
+cmd() { PND_FAT=$T PYTHONDONTWRITEBYTECODE=1 python3 pinedra_engine.py pinned "$@"; }
+pin "$T/one.tar.gz"
+cmd game > "$T/out"
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/program")" = one ]
+pin "$T/two.tar.gz"
+cmd game > "$T/out"
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/program")" = two ] && [ ! -e "$G/extra.bin" ]
+[ "$(cmd game)" = ok ]
+[ -e /tmp/pinedra_pinned.game.lock ]
+if cmd ../game > "$T/out"; then exit 1; fi
+grep -q "^error " "$T/out"
+if cmd > /dev/null 2>&1; then exit 1; fi
+pin "$T/one.tar.gz"
+( flock 8; sleep 1.5 ) 8> /tmp/pinedra_pinned.game.lock &
+sleep 0.3
+t0=$(date +%s%N)
+cmd game > "$T/out"
+t1=$(date +%s%N)
+wait
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/program")" = one ]
+[ $(( (t1 - t0) / 1000000 )) -ge 900 ]          # it waited for the lock's holder
+rm -f /tmp/pinedra_pinned.game.lock
+# Pinedra Collection leaves while a program is on its way (SIGTERM to the command, its bgu_stop): the fetch ends
+# where nothing is half done. A download is dropped at once: "stopped", status 0, no file of it left, the programs
+# and the list of the pin before as they were. (The address is a pipe nobody writes to: a download that hangs)
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+size() { wc -c < "$1" | tr -d ' '; }
+wait_for() { for _ in $(seq 200); do if "$@"; then return 0; fi; sleep 0.05; done; echo "pinned: waited in vain for: $*"; exit 1; }
+said() { grep -q "$1" "$T/out"; }
+whole() { [ "$(size "$G/pinned.download" 2> /dev/null)" = "$(size "$1")" ]; }
+rm -rf "$G"; mkdir -p "$G"; echo "Pinedra's" > "$G/run.sh"
+pin "$T/one.tar.gz"
+cmd game > /dev/null
+mkfifo "$T/slow"
+echo "file://$T/slow $(sha "$T/two.tar.gz") $(size "$T/two.tar.gz") unpack" > "$G/source.txt"
+PND_FAT=$T PYTHONDONTWRITEBYTECODE=1 python3 pinedra_engine.py pinned game > "$T/out" &
+p=$!
+wait_for said "^files 0 1 "
+sleep 0.2
+kill -TERM $p
+wait $p
+[ "$(tail -n 1 "$T/out")" = stopped ] && [ ! -e "$G/pinned.download" ]
+[ "$(cat "$G/program")" = one ] && [ "$(sed -n 1p "$G/pinned.txt")" = "$(sha "$T/one.tar.gz")" ]
+# while the last package is being unpacked: finished whole, the list written, "ok". (The file being written is a
+# pipe nobody reads yet: an unpacking that takes its time)
+pin "$T/two.tar.gz"
+mkfifo "$G/program.new"
+PND_FAT=$T PYTHONDONTWRITEBYTECODE=1 python3 pinedra_engine.py pinned game > "$T/out" &
+p=$!
+wait_for whole "$T/two.tar.gz"
+sleep 0.3
+kill -TERM $p
+sleep 0.3
+kill -0 $p                                      # still at it
+cat "$G/program.new" > "$T/got" &
+wait $p
+wait
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$T/got")" = two ] && [ ! -e "$G/pinned.download" ]
+[ "$(sed -n 1p "$G/pinned.txt")" = "$(sha "$T/two.tar.gz")" ]
+# while the first of two packages is being unpacked: that one finished, the second not fetched, no list, "stopped".
+# The next run brings both
+rm -rf "$G"; mkdir -p "$G/first"; echo "Pinedra's" > "$G/run.sh"
+{ line "$T/two.tar.gz" first; line "$T/one.tar.gz" second; } > "$G/source.txt"
+mkfifo "$G/first/program.new"
+PND_FAT=$T PYTHONDONTWRITEBYTECODE=1 python3 pinedra_engine.py pinned game > "$T/out" &
+p=$!
+wait_for whole "$T/two.tar.gz"
+sleep 0.3
+kill -TERM $p
+sleep 0.3
+kill -0 $p
+cat "$G/first/program.new" > "$T/got" &
+wait $p
+wait
+[ "$(tail -n 1 "$T/out")" = stopped ] && [ "$(cat "$T/got")" = two ]
+[ ! -e "$G/second" ] && [ ! -e "$G/pinned.txt" ] && [ ! -e "$G/pinned.download" ]
+rm -f "$G/first/program"
+cmd game > "$T/out"
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/first/program")" = two ] && [ "$(cat "$G/second/program")" = one ]
+# an install's own fetch of the programs (pinned as install calls it) is not ended this way
+grep -q '^        pinned(d, stoppable=True)$' pinedra_engine.py && [ "$(grep -c 'stoppable=True' pinedra_engine.py)" = 1 ]
+rm -f /tmp/pinedra_pinned.game.lock
+echo "pinned: ok"
