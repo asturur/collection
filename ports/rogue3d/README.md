@@ -1,6 +1,6 @@
 # Rogue Squadron 3D
 
-This preview includes 16 story missions and three unlockable bonus missions. You need a local build and your GOG files.
+The campaign includes 16 story missions and three unlockable bonus missions. You need a local build and your GOG files.
 The briefing and hangar are simplified. Multiple pilot profiles, movies and music are unavailable.
 Some lighting, transparency and sound effects are approximate.
 
@@ -19,7 +19,8 @@ PND_NO_COLLECTION=1 ./build.sh work rogue3d
 
 On an SD card with Collection and this launcher entry installed, put the contents of
 `work/rogue3d-mister/` in `pinedra/rogue3d/`. Copy `work/rogue3d-local/rogue3d` beside `run.sh`.
-Use a fresh work directory if you have built an earlier preview.
+Use a fresh work directory when updating from an earlier build. Keep `campaign.sav`,
+`mister-controls.cfg` and `mister-video.cfg` in the game data folder to retain your progress and settings.
 
 ## Install and fly
 
