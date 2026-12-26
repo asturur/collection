@@ -536,8 +536,8 @@ static void bind_beams(void)
                 const float cap = __builtin_fmaxf(0, (x - .77f) / .22f);
                 const float width = .33f + .67f * x;
                 const float d = __builtin_sqrtf(y*y / (width*width) + cap*cap);
-                float core = saturate((.38f - d) * 7) * saturate((x - .08f) * 3);
-                float opacity = saturate((1 - d) * 1.8f) * saturate(x * 3.5f);
+                float core = saturate((.45f - d) * 8) * saturate((x - .06f) * 3.5f);
+                float opacity = saturate((1 - d) * 2.6f) * saturate(x * 3.5f);
 
                 if (plume) {
                     const float taper = x * x * (3 - 2*x);
@@ -561,9 +561,9 @@ static void bind_beams(void)
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, BeamWidth, BeamHeight * BeamRows, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
 }
 
-static void add_beam(hal_vec3 tail, hal_vec3 head, float radius, int hue)
+static void add_beam(hal_vec3 tail, hal_vec3 head, float radius, int hue, uchar opacity)
 {
-    beams[beam_count++] = (Halo){tail, head, radius, {255,255,255,255}, hue};
+    beams[beam_count++] = (Halo){tail, head, radius, {255,255,255,opacity}, hue};
 }
 
 static hal_vec3 nozzle_point(const hal_vec3s *v, hal_matrix *world)
@@ -606,7 +606,7 @@ static bool exhaust_beams(hal_mesh *m, hal_matrix *world)
         tip.x += (tip.x - nozzle.x) * stretch;
         tip.y += (tip.y - nozzle.y) * stretch;
         tip.z += (tip.z - nozzle.z) * stretch;
-        add_beam(tip, nozzle, radius, BeamColors + hue);
+        add_beam(tip, nozzle, radius, BeamColors + hue, 255);
 
         if (bloom && halo_count < HaloLimit) {
             hal_rgba glow = hues[hue];
@@ -717,58 +717,71 @@ static void engine_halos(hal_mesh *m, hal_matrix *world)
     }
 }
 
-static bool collect_light(hal_mesh *m, hal_matrix *world)
+// Player and AI shots share models, but switch detail levels at different distances.
+static int laser_hue(const hal_mesh *mesh)
+{
+    static const int types[] = {[Red] = 0, [Green] = 2, [Ion] = 12};
+
+    for (unsigned hue = 0; hue < sizeof types / sizeof types[0]; ++hue) {
+        const hob_object *model = wpn_models[types[hue]];
+
+        if (!model)
+            continue;
+
+        for (unsigned lod = 0; lod < sizeof model->mesh_lists / sizeof model->mesh_lists[0]; ++lod) {
+            const hob_mesh_list *list = model->mesh_lists[lod];
+
+            if (!list)
+                break;
+
+            if (list->meshes[0] == mesh)
+                return hue;
+        }
+    }
+
+    return -1;
+}
+
+static bool collect_laser(const hal_mesh *mesh, hal_matrix *world)
+{
+    const int hue = laser_hue(mesh);
+
+    if (hue < 0 || beam_count >= HaloLimit - 4)
+        return false;
+
+    hal_vec3 tail = {0,0,-.66f}, head = {0,0,.29f}, side = {.046f,0,0};
+    hal_vec3 a, b, edge;
+    hal_mtx_TransformPoint(world, &tail, &a);
+    hal_mtx_TransformPoint(world, &head, &b);
+    hal_mtx_TransformPoint(world, &side, &edge);
+
+    if (a.z <= 0 || b.z <= 0)
+        return false;
+
+    const float dx = edge.x - world->pos[0], dy = edge.y - world->pos[1], dz = edge.z - world->pos[2];
+    const float radius = __builtin_sqrtf(dx*dx + dy*dy + dz*dz);
+    const float pixel = __builtin_fminf(a.z, b.z) / focal_pixels;
+    const float pixels = radius / pixel;
+
+    if (pixels <= .10f)
+        return true;
+
+    // Keep a bright center on narrow bolts and fade out subpixel shots.
+    const float size = __builtin_fmaxf(radius, 1.85f * pixel);
+    const float visibility = saturate((pixels - .10f) * 2.5f);
+    add_beam(a, b, size, hue, 255 * visibility);
+
+    return true;
+}
+
+static void collect_engine_glow(hal_mesh *m, hal_matrix *world)
 {
     for (int i = 0; i < trails_num_glows; ++i) {
         if (m == trails_glow_snodes[i]->fn) {
-            if (bloom)
-                engine_halos(m, world);
-
-            return false;
+            engine_halos(m, world);
+            return;
         }
     }
-
-    // Only the three bolt meshes share this profile. Missiles retain their models.
-    static const int types[] = {0, 2, 12};
-    for (int i = 0; i < 3; ++i) {
-        hob_object *model = wpn_models[types[i]];
-
-        if (!model || model->root->meshes != m)
-            continue;
-
-        if (beam_count >= HaloLimit - 4)
-            return false;
-
-        hal_vec3 tail = {0,0,-.66f}, head = {0,0,.29f}, side = {.046f,0,0};
-        hal_vec3 a, b, edge;
-        hal_mtx_TransformPoint(world, &tail, &a);
-        hal_mtx_TransformPoint(world, &head, &b);
-        hal_mtx_TransformPoint(world, &side, &edge);
-
-        if (a.z <= 0 || b.z <= 0)
-            return false;
-
-        const float dx = edge.x - world->pos[0], dy = edge.y - world->pos[1], dz = edge.z - world->pos[2];
-        const float radius = __builtin_sqrtf(dx*dx + dy*dy + dz*dz);
-        const float pixel = __builtin_fminf(a.z, b.z) / focal_pixels;
-
-        if (radius < .20f * pixel)
-            return true;
-
-        const float size = __builtin_fmaxf(radius, 1.6f * pixel);
-        add_beam(a, b, size, i);
-
-        if (bloom && halo_count < HaloLimit - 9) {
-            hal_rgba glow = hues[i];
-            glow.a = bloom == 2 ? 232 : 156;
-            halos[halo_count++] = (Halo){a, b, size * (bloom == 2 ? 4.1f : 3.2f), glow};
-            halos[halo_count++] = (Halo){b, b, size * 1.65f, {255,227,209,glow.a}};
-        }
-
-        return true;
-    }
-
-    return false;
 }
 
 static void bind_halo(void)
@@ -871,6 +884,10 @@ static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
             if (!m)
                 continue;
 
+            // Simple shot instances have one mesh. Only the nearest LOD carries the no-fog flag.
+            if (next_level && !cockpit && (link->format & 4) && !link->prev && !link->next && collect_laser(m, &w))
+                continue;
+
             const bool engine = m == exhaust[0] || m == exhaust[1];
             if (engine && exhaust_beams(m, &w))
                 continue;
@@ -903,8 +920,8 @@ static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
             else if (m->format&0x40000000)
                 sprites(m->list.sprite,&w);
             else if (m->vertices) {
-                if (next_level && !cockpit && (m->format & 0x10000) && collect_light(m, &w))
-                    continue;
+                if (next_level && !cockpit && bloom && (m->format & 0x10000))
+                    collect_engine_glow(m, &w);
 
                 faces(m, cockpit);
             }

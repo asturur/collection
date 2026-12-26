@@ -34,9 +34,9 @@ all 16 story missions to open the corresponding bonus mission. Replay eligible m
 to fly the Naboo Starfighter. For example, after winning at Mos Eisley, select mission 1
 and press Right on the X-wing screen.
 
-**Graphics → Bloom** controls the glow around laser bolts and engine exhaust.
-Choose Off, Normal (default) or Strong. Engine glow brightens under acceleration.
-With bloom off, bolts keep their bright cores and exhaust still fades softly.
+**Graphics → Bloom** controls engine glow. Choose Off, Normal (default) or Strong.
+The glow brightens under acceleration. At every setting, player and enemy bolts
+keep a bright core with a red, green or blue edge.
 
 Press **Esc, Tab or Start** during flight to open the pause menu. Choose **Controls** to
 change bindings or **Graphics** to adjust the picture. Esc or B backs out of either page
