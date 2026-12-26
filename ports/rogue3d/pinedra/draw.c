@@ -17,6 +17,7 @@ static int next_tex, bound, filter, next_level;
 void scene_textures(void) { next_level=1; }
 static float focal_pixels;
 static float fog_start, fog_end, fog_color[4];
+int cockpit_radar_drawn;
 extern float video_options(int *filter);
 
 void init_draw(void)
@@ -295,10 +296,11 @@ static void terrain(hal_hmtile *head)
     profile_stage(Geometry);
 }
 
-static void faces(hal_mesh *m)
+static void faces(hal_mesh *m, bool cockpit)
 {
     int primitive = 0;
     int count = 0;
+    bool culling = false;
 
     for (hal_prim_group *g = m->list.face; g; g = g->next) {
         uint *f = g->faces;
@@ -315,10 +317,18 @@ static void faces(hal_mesh *m)
             const int n = (flags & 8) ? 4 : 3;
             const int id = (flags & 4) ? texture(f[2] >> 16) : 0;
 
-            if (primitive != n || bound != id || count + n > VertexLimit) {
+            const bool cull = cockpit && !(flags & 0x80);
+            if (primitive != n || bound != id || count + n > VertexLimit || culling != cull) {
                 if (count)
                     glDrawArrays(primitive == 4 ? GL_QUADS : GL_TRIANGLES, 0, count);
 
+                if (culling != cull) {
+                    if (cull)
+                        glEnable(GL_CULL_FACE);
+                    else
+                        glDisable(GL_CULL_FACE);
+                    culling = cull;
+                }
                 bind(id);
                 primitive = n;
                 count = 0;
@@ -350,6 +360,8 @@ static void faces(hal_mesh *m)
 
     if (count)
         glDrawArrays(primitive == 4 ? GL_QUADS : GL_TRIANGLES, 0, count);
+    if (culling)
+        glDisable(GL_CULL_FACE);
 }
 
 static void rect(float x,float y,float z,float w,float h)
@@ -462,9 +474,11 @@ static void sprites(sfx_sprite *s, hal_matrix *world)
     profile_stage(Geometry);
 }
 
-static void nodes(hal_node *n,hal_matrix *parent)
+static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
 {
     for (;n;n=n->next) {
+        if (n == radar)
+            continue;
         hal_matrix w;
         hal_mtx_Multiply(parent,&n->matrix,&w);
         float *r=w.rot;
@@ -490,10 +504,10 @@ static void nodes(hal_node *n,hal_matrix *parent)
             else if (m->format&0x40000000)
                 sprites(m->list.sprite,&w);
             else if (m->vertices)
-                faces(m);
+                faces(m, cockpit);
         }
         if (n->child)
-            nodes(n->child,&w);
+            nodes(n->child,&w, cockpit, radar);
     }
 }
 
@@ -547,6 +561,7 @@ bool hal_SetFog(uchar r,uchar g,uchar b,float start,float density)
 
 bool hal_BeginFrame(void)
 {
+    cockpit_radar_drawn = 0;
     profile_stage(Scene);
     glViewport(0,0,mister_width,mister_height);
     glDepthMask(GL_TRUE);
@@ -582,7 +597,29 @@ bool hal_DrawView(hal_view *v)
     glColorPointer(4,GL_UNSIGNED_BYTE,sizeof(DrawVertex),&vertices[0].color);
     glTexCoordPointer(2,GL_FLOAT,sizeof(DrawVertex),&vertices[0].u);
 
-    nodes(v->nodes,&v->matrix);
+    // The cockpit pass has different clip planes. Retain the world color only.
+    const bool cockpit = hal_clear_enable && hal_clear_depth && !hal_clear_color;
+    hal_node *radar = NULL;
+    if (cockpit) {
+        glDepthMask(GL_TRUE);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        glFrontFace(GL_CCW);
+        if (radar_current) {
+            for (hal_node *n = v->nodes; n; n = n->next)
+                if (n == &radar_current->part)
+                    radar = n;
+        }
+    }
+
+    nodes(v->nodes,&v->matrix,cockpit,radar);
+
+    // The game queues the transparent radar separately from the opaque panel.
+    if (radar) {
+        cockpit_radar_drawn = 1;
+        hal_node overlay = *radar;
+        overlay.next = NULL;
+        nodes(&overlay, &v->matrix, false, NULL);
+    }
 
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     glDisableClientState(GL_COLOR_ARRAY);

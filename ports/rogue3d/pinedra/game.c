@@ -34,7 +34,7 @@ char *_strupr(char *s)
 }
 
 extern float frame_time(void);
-extern unsigned controls(float *turn, float *pitch);
+extern unsigned long long controls(float *turn, float *pitch, float dt);
 extern void S30Display_EndFrame(void);
 extern void init_draw(void);
 float hal_GetViewAspect(hal_view *view)
@@ -144,13 +144,13 @@ void controller_SetHoldTime(int player, keyfn fn, int time) { held[fn]=time; }
 int controller_UnlockButton(int player, keyfn fn) { return locked[fn]=0; }
 void controller_Update(float dt)
 {
-    unsigned bits=controls(&axis_values[0][AXISFN_TURN], &axis_values[0][AXISFN_PITCH]);
+    unsigned long long bits=controls(&axis_values[0][AXISFN_TURN], &axis_values[0][AXISFN_PITCH], dt);
 
-    if (bits>>31)
+    if (bits>>63)
         game_loop_flags |= 0x40;
 
     for (int i=0;i<KEYFN_MAX;i++) {
-        if (i<31 && (bits & (1u<<i))) {
+        if (bits & (1ull<<i)) {
             held[i]+=dt;
         } else {
             held[i]=0;

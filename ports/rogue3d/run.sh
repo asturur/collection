@@ -2,7 +2,7 @@
 cd "$(dirname "$0")" || exit 1
 program=$PWD/rogue3d
 export LD_LIBRARY_PATH=/media/fat/pinedra/lib
-. /media/fat/pinedra/settings.sh rogue3d mister-video.cfg '^resolution=[0-3]$'
+. /media/fat/pinedra/settings.sh rogue3d mister-video.cfg '^resolution=[0-6]$'
 [ "$pnd_data_ok" ] && cd "$pnd_data" || exit 1
 if [ "$(stat -c %s DATA.HDR 2>/dev/null)" != 96 ] || [ "$(stat -c %s DATA.DAT 2>/dev/null)" != 31670192 ]; then
     echo "Rogue Squadron 3D needs DATA.HDR and DATA.DAT from GOG 2.0.0.3 in $PWD" >&2
@@ -25,7 +25,7 @@ if grep -qs '^profile=2$' mister-video.cfg; then
 fi
 if [ -z "$pnd_keep" ]; then
     case "${pnd_w}x${pnd_h}" in
-        960x720|1280x960|1440x1080|640x360|960x540|1280x720|1920x1080|640x400|960x600|1280x800|1600x1000) export PND_MODE="${pnd_w}x${pnd_h}" ;;
+        720x540|800x600|960x720|1024x768|1280x960|1440x1080|640x360|960x540|1280x720|1920x1080|640x400|960x600|1280x800|1600x1000) export PND_MODE="${pnd_w}x${pnd_h}" ;;
         *) export PND_MODE=640x480 ;;
     esac
     set -- --resolution "$PND_MODE" "$@"

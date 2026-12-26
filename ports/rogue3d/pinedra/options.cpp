@@ -3,13 +3,14 @@
 #include "hud_font.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 namespace mister {
 
 static constexpr char config[] = "mister-video.cfg";
 static constexpr char temporary[] = "mister-video.cfg.tmp";
-static constexpr char format[] = "distance=%u\nfog=%u\nfilter=%u\nprofile=%u\nresolution=%u\nmipmaps=%u\nmsaa=%u\naspect=%u\n";
+static constexpr char format[] = "distance=%u\nfog=%u\nfilter=%u\nprofile=%u\nresolution=%u\nmipmaps=%u\nmsaa=%u\naspect=%u\nmouse=%u\n";
 static std::atomic<bool> save_failed;
 
 void load_options()
@@ -22,21 +23,21 @@ void load_options()
         return;
     }
 
-    unsigned d, f, t, p, r = 0, m = 1, a = 1, aspect = 0;
-    const int fields = fscanf(file, format, &d, &f, &t, &p, &r, &m, &a, &aspect);
+    unsigned d, f, t, p, r = 0, m = 1, a = 1, aspect = 0, mouse = 2;
+    const int fields = fscanf(file, format, &d, &f, &t, &p, &r, &m, &a, &aspect, &mouse);
     fclose(file);
 
     if (fields == 4 && f <= 2) {
         constexpr unsigned original[] = {Normal, Late, Off};
         f = original[f];
-    } else if (fields != 6 && fields != 7 && fields != 8)
+    } else if (fields < 6)
     {
         return;
     }
 
-    if (d < distance_count && f <= Off && t <= 1 && p <= 2 && r < mode_count && m <= 2 && a <= 1 && aspect < aspect_count)
+    if (d < distance_count && f <= Off && t <= 1 && p <= 2 && mode_index(aspect, r) >= 0 && m <= 2 && a <= 1 && mouse <= 3)
     {
-        options.store({d, f, t, p, r, m, a, aspect});
+        options.store({d, f, t, p, r, m, a, aspect, mouse});
     }
 }
 
@@ -51,9 +52,16 @@ static bool save(Options v)
     }
 
     const int n = fprintf(file, format, unsigned(v.distance), unsigned(v.fog), unsigned(v.filter),
-                          unsigned(v.profile), unsigned(v.resolution), unsigned(v.mipmaps), unsigned(v.msaa), unsigned(v.aspect));
+                          unsigned(v.profile), unsigned(v.resolution), unsigned(v.mipmaps), unsigned(v.msaa), unsigned(v.aspect), unsigned(v.mouse));
 
     return fclose(file) == 0 && n > 0 && rename(temporary, config) == 0;
+}
+
+void set_mouse(unsigned sensitivity) {
+    auto v = options.load();
+    v.mouse = sensitivity;
+    options.store(v);
+    save_failed = !save(v);
 }
 
 bool handle(Action action)
@@ -79,7 +87,9 @@ bool handle(Action action)
 
         return true;
     } else if (action == Action::Reset) {
+        const unsigned mouse = v.mouse;
         v = {};
+        v.mouse = mouse;
     } else if (action == Action::Left || action == Action::Right) {
         const int delta = action == Action::Left ? -1 : 1;
 
@@ -96,11 +106,20 @@ bool handle(Action action)
             case Mipmaps:
                 v.mipmaps = (v.mipmaps + delta + 3) % 3;
                 break;
-            case Aspect:
-                v.aspect = (v.aspect + delta + aspect_count) % aspect_count;
+            case Aspect: {
+                const unsigned aspect = (v.aspect + delta + aspect_count) % aspect_count;
+                const int height = v.mode().height;
+                int nearest = 10000;
+                for (auto m : modes) {
+                    if (m.aspect == aspect && std::abs(m.height - height) < nearest) {
+                        nearest = std::abs(m.height - height);
+                        v.set_mode(m);
+                    }
+                }
                 break;
+            }
             case Resolution:
-                v.resolution = (v.resolution + delta + mode_count) % mode_count;
+                v.set_mode(modes[(mode_index(v.aspect, v.resolution) + delta + mode_count) % mode_count]);
                 break;
             case Antialias:
                 v.msaa ^= 1;

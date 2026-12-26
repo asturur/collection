@@ -30,10 +30,16 @@ archives from `games/pinedra/rogue3d/` by default. No N64 ROM or Windows game ex
 Press Enter or A three times to select Start, the mission and the X-wing. Use the left stick,
 D-pad, arrow keys or WASD to fly. Fire with A, the right trigger or Space. Use B or X for
 secondary fire, the shoulders or left Ctrl and left Shift for brake and thrust, Start or Tab
-to pause, and R3 or F2 for graphics. Esc leaves flight.
+to pause, and R3 or F2 for graphics. C cycles cameras and 0 toggles the cockpit. Esc leaves flight.
 
-The first launch defaults to 640×480. Select aspect ratio before resolution in Graphics. 4:3,
-16:9 and 16:10 are available. The cockpit view widens while menus stay at 4:3.
+Move the mouse to steer and pitch. Stop moving to return to neutral. Left and right click
+fire the primary and secondary weapons. Change sensitivity or disable mouse flight under
+**Options → Settings**. Invert pitch affects all flight controls.
+
+The first launch defaults to 640×480. In Graphics, Resolution cycles through every size.
+Aspect ratio jumps to the nearest height in 4:3, 16:9 or 16:10. The 4:3 sizes are
+640×480, 720×540, 800×600, 960×720, 1024×768, 1280×960 and 1440×1080.
+The cockpit view widens while menus stay at 4:3.
 F3 cycles profiling and F4 changes fog. F6 and F7 at the title run 600 frames of straight
 flight or turning and firing, respectively, and exit. The mixer outputs 48 kHz stereo on
 CPU 1 by default. Set `PND_AUDIO_CORE=0` to move it to CPU 0.

@@ -1,4 +1,5 @@
 #include "gog_scene.h"
+#include "flight_mouse.h"
 #include "video.h"
 
 SDL_Window *mister_window;
@@ -60,6 +61,8 @@ struct Game {
     bool paused = false, running = true;
 
     bool invert = false;
+    unsigned long long pressed = 0;
+    FlightMouse mouse;
     Game() {
         title.jpeg(a["backdrop/title"]);
         backdrop.jpeg(a["backdrop/back1"]);
@@ -161,10 +164,15 @@ struct Game {
                     go(Options);
                 break;
             case Settings:
-                row = (row + delta + 2) % 2;
-                if (ok && row == 0)
+                if (k == Up || k == Down) {
+                    row = (row + delta + 3) % 3;
+                    break;
+                }
+                if ((ok || delta) && row == 0)
                     invert = !invert;
-                else if (ok)
+                else if ((ok || delta) && row == 1)
+                    mister::set_mouse((mister::options.load().mouse + (k == Left ? 3 : 1)) % 4);
+                else if (ok && row == 2)
                     go(Options);
                 break;
         }
@@ -248,7 +256,10 @@ struct Game {
         } else if (screen == Settings) {
             font.line(a.strings[SettingsText], 320, 62, 1.05f, gold);
             choice(0, invert ? "INVERT PITCH: ON" : "INVERT PITCH: OFF", 148);
-            choice(1, a.strings[BackText], 220);
+            constexpr const char *mouse[] = {"MOUSE FLIGHT: OFF", "MOUSE FLIGHT: LOW", "MOUSE FLIGHT: NORMAL", "MOUSE FLIGHT: HIGH"};
+            choice(1, mouse[mister::options.load().mouse], 200);
+            choice(2, a.strings[BackText], 252);
+            font.line("LEFT CLICK / FIRE       RIGHT CLICK / SECONDARY", 320, 320, .45f, blue);
         } else {
             constexpr int names[] = {92, 93, 95, 96, 91, 94};
             font.line(a.strings[BiographiesText], 320, 27, 1, gold);
@@ -333,7 +344,7 @@ extern "C" void register_asset(const char *, const uint8_t *, size_t);
 static Game *active;
 static SDL_GameController *pad;
 static Uint64 last;
-static bool testing, straight;
+static bool testing, straight, test_cockpit;
 
 extern "C" float frame_time() {
     const auto now = SDL_GetPerformanceCounter();
@@ -355,6 +366,20 @@ static void events(Game &game) {
         }
 
         Key key = None;
+        if (game.screen == Flight && !game.paused && mister::selected < 0 && !benchmark && !testing) {
+            if (e.type == SDL_MOUSEBUTTONDOWN && mister::options.load().mouse) {
+                if (e.button.button == SDL_BUTTON_LEFT)
+                    game.pressed |= 1u << 13;
+                if (e.button.button == SDL_BUTTON_RIGHT)
+                    game.pressed |= 1u << 14;
+            }
+            if (e.type == SDL_KEYDOWN && !e.key.repeat) {
+                if (e.key.keysym.sym == SDLK_c)
+                    game.pressed |= 1u << 1;
+                if (e.key.keysym.sym == SDLK_0)
+                    game.pressed |= 1ull << 33;
+            }
+        }
         if (e.type == SDL_QUIT)
             game.running = false;
         if (e.type == SDL_KEYDOWN && !e.key.repeat)
@@ -379,7 +404,7 @@ static void events(Game &game) {
     }
 }
 
-extern "C" unsigned controls(float *turn, float *pitch) {
+extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     Game &game = *active;
     events(game);
     const bool pause = game.paused || mister::selected >= 0;
@@ -388,7 +413,8 @@ extern "C" unsigned controls(float *turn, float *pitch) {
     while (game.running && (game.paused || mister::selected >= 0)) {
         game.draw(0);
         flat();
-        game.font.line("PAUSED   /   TAB TO RESUME", 320, 420, .55f, white);
+        if (mister::selected < 0)
+            game.font.line("PAUSED   /   TAB TO RESUME", 320, 420, .55f, white);
         S30Display_EndFrame();
         events(game);
         last = 0;
@@ -397,8 +423,13 @@ extern "C" unsigned controls(float *turn, float *pitch) {
 
     if (pause && output)
         SDL_PauseAudioDevice(output,0);
+    if (pause) {
+        game.mouse = {};
+        game.pressed = 0;
+        SDL_GetRelativeMouseState(nullptr, nullptr);
+    }
     if (!game.running)
-        return 1u<<31;
+        return 1ull<<63;
 
     if (testing) {
         short buffer[3200];
@@ -413,6 +444,8 @@ extern "C" unsigned controls(float *turn, float *pitch) {
             return 0;
 
         *turn = ++frames > 140 ? .4f : 0;
+        if (test_cockpit && frames == 120)
+            return (1ull << 33) | (1u << 13);
         return 1u<<13;
     }
 
@@ -428,9 +461,22 @@ extern "C" unsigned controls(float *turn, float *pitch) {
     float climb = (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W] || held(SDL_CONTROLLER_BUTTON_DPAD_UP))
                 - (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S] || held(SDL_CONTROLLER_BUTTON_DPAD_DOWN));
 
+    unsigned long long bits = game.pressed;
+    game.pressed = 0;
+    const unsigned mouse = mister::options.load().mouse;
+    if (mouse) {
+        int dx, dy;
+        const auto buttons = SDL_GetRelativeMouseState(&dx, &dy);
+        game.mouse.update(dx, dy, dt, mouse);
+        steer += game.mouse.turn;
+        climb += game.mouse.pitch;
+        if (buttons & SDL_BUTTON_LMASK)
+            bits |= 1u << 13;
+        if (buttons & SDL_BUTTON_RMASK)
+            bits |= 1u << 14;
+    }
     *turn = std::clamp(steer + axis(SDL_CONTROLLER_AXIS_LEFTX), -1.f, 1.f);
     *pitch = std::clamp(climb - axis(SDL_CONTROLLER_AXIS_LEFTY), -1.f, 1.f) * (game.invert ? -1 : 1);
-    unsigned bits = 0;
     if (keys[SDL_SCANCODE_SPACE] || held(SDL_CONTROLLER_BUTTON_A) || axis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > .3f)
         bits |= 1u<<13;
     if (keys[SDL_SCANCODE_X] || held(SDL_CONTROLLER_BUTTON_B))
@@ -443,8 +489,6 @@ extern "C" unsigned controls(float *turn, float *pitch) {
         bits |= 1u<<16;
     if (keys[SDL_SCANCODE_F] || held(SDL_CONTROLLER_BUTTON_Y))
         bits |= 1u<<17;
-    if (keys[SDL_SCANCODE_C])
-        bits |= 1u<<1;
     return bits;
 }
 
@@ -452,6 +496,10 @@ void run(bool offline, const char *script) {
     Game game;
     active = &game;
     testing = offline;
+    if (offline && script && *script == '@') {
+        test_cockpit = true;
+        script++;
+    }
     if (offline && script && *script=='!') {
         script++;
         straight = true;
@@ -477,8 +525,16 @@ void run(bool offline, const char *script) {
         if (game.screen == Flight) {
 
             game.ship.reset();
+            const bool mouse = !offline && !benchmark && mister::options.load().mouse;
+            if (mouse) {
+                if (SDL_SetRelativeMouseMode(SDL_TRUE) != 0)
+                    fprintf(stderr, "Mouse capture failed: %s\n", SDL_GetError());
+                SDL_GetRelativeMouseState(nullptr, nullptr);
+            }
             last = 0;
             mission_start();
+            if (mouse)
+                SDL_SetRelativeMouseMode(SDL_FALSE);
             break;
         }
 
@@ -503,14 +559,9 @@ int main(int argc, char **argv) {
     mister::load_options();
     if (argc >= 3 && !strcmp(argv[1], "--resolution")) {
         auto opt = mister::options.load();
-        for (unsigned a = 0; a < mister::aspect_count; ++a) {
-            for (unsigned i = 0; i < mister::mode_count; ++i) {
-                if (!strcmp(argv[2], mister::modes[a][i].label)) {
-                    opt.aspect = a;
-                    opt.resolution = i;
-                }
-            }
-        }
+        for (auto mode : mister::modes)
+            if (!strcmp(argv[2], mode.label))
+                opt.set_mode(mode);
         argc -= 2;
         argv += 2;
         mister::options.store(opt);

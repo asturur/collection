@@ -34,9 +34,23 @@ void __cdecl gsys_StopAllFFEffects(void) {  }
 
 bool __cdecl hal_DisableBorders(void) { return 1; }
 
-bool __fastcall hal_EnableClear(bool on) { return 1; }
-bool __fastcall hal_EnableColorClear(bool on) { return 1; }
-bool __fastcall hal_EnableDepthClear(bool on) { return 1; }
+bool __fastcall hal_EnableClear(bool on)
+{
+    hal_clear_enable = on;
+    return true;
+}
+
+bool __fastcall hal_EnableColorClear(bool on)
+{
+    hal_clear_color = on;
+    return true;
+}
+
+bool __fastcall hal_EnableDepthClear(bool on)
+{
+    hal_clear_depth = on;
+    return true;
+}
 bool __fastcall hal_EnableFog(bool on) { return 1; }
 bool __cdecl hal_EndFrame(void) { return 1; }
 bool __cdecl hal_FlushLists(void) { return 1; }

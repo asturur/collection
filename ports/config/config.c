@@ -3911,7 +3911,8 @@ static int res_ok(int g, int k)
     /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
      * 960 x 720 and 1280 x 720 */
     if (!strcmp(GAMES[g].id, "rogue3d"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1440x1080")
+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
+               || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1024x768") || !strcmp(RES[k], "1440x1080")
                || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "1280x720")
                || !strcmp(RES[k], "1920x1080");
     if (!strcmp(GAMES[g].id, "tyrian"))

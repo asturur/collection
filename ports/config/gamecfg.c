@@ -34,10 +34,11 @@ static const short Q3MODES[][2] = {
 #define N(a) ((int)(sizeof a / sizeof a[0]))
 
 static const short ROGUE_MODES[][2] = {
-    { 640, 480 }, { 960, 720 }, { 1280, 960 }, { 1440, 1080 },
+    { 640, 480 }, { 960, 720 }, { 1280, 960 }, { 1440, 1080 }, { 720, 540 }, { 800, 600 }, { 1024, 768 },
     { 640, 360 }, { 960, 540 }, { 1280, 720 }, { 1920, 1080 },
     { 640, 400 }, { 960, 600 }, { 1280, 800 }, { 1600, 1000 },
 };
+static const int ROGUE_FIRST[] = { 0, 7, 11, N(ROGUE_MODES) };
 
 /* The order of hdmiMode in the Pinedra port of The Force Engine. */
 static const short DF_MODES[][2] = {
@@ -201,9 +202,10 @@ static int size_in(const char *buf, const gcfg *c, int *w, int *h)
         if (c->modes == ROGUE_MODES) {
             int aspect = 0;
             num(buf, c, "aspect", &aspect);
-            if (m < 0 || m >= 4 || aspect < 0 || aspect >= 3)
+            if (aspect < 0 || aspect >= N(ROGUE_FIRST) - 1 || m < 0 ||
+                m >= ROGUE_FIRST[aspect + 1] - ROGUE_FIRST[aspect])
                 return -1;
-            m += 4 * aspect;
+            m += ROGUE_FIRST[aspect];
         }
         if (m >= 0) {
             if (m >= c->nmodes)
@@ -299,8 +301,11 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
             }
         }
         if (c->modes == ROGUE_MODES) {
-            buf = put(buf, &len, c, "aspect", mode / 4, 0, nl);
-            mode %= 4;
+            int aspect = 0;
+            while (mode >= ROGUE_FIRST[aspect + 1])
+                aspect++;
+            buf = put(buf, &len, c, "aspect", aspect, 0, nl);
+            mode -= ROGUE_FIRST[aspect];
         }
         if (buf)
             buf = put(buf, &len, c, c->mode, mode, 0, nl);

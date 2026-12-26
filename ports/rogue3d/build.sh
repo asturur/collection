@@ -14,6 +14,9 @@ git -C "$src" archive "$PIN" include src | tar xf - -C "$D"
 cp -R "$HERE/pinedra" "$D/"
 docker run --rm --network none -u "$(id -u):$(id -g)" -e JOBS="${JOBS:-4}" \
     -v "$D:/s" -v "$W/runtime:/rt:ro" -w /s pinedra-arm bash -ec '
+        g++ -std=gnu++2a -ffunction-sections -fdata-sections -I/rt/include -Wl,--gc-sections \
+            pinedra/tests/pinedra_controls.cpp pinedra/options.cpp -o /tmp/pinedra_controls
+        (cd /tmp && ./pinedra_controls)
         make -j"$JOBS" -f pinedra/Makefile
         arm-linux-gnueabihf-strip -o rogue3d build/rs3d
         arm-linux-gnueabihf-readelf -d rogue3d | grep NEEDED
