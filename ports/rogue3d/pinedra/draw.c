@@ -966,6 +966,7 @@ static float arrow_distance(float x, float y, float length, float half_width)
 
 static float sight_distance(int kind, float dx, float dy)
 {
+    const float stroke_scale = .75f;
     const float x = __builtin_fabsf(dx);
     const float y = __builtin_fabsf(dy);
 
@@ -977,24 +978,24 @@ static float sight_distance(int kind, float dx, float dy)
         const float ticks = __builtin_fminf(side, __builtin_fmaxf(top, x));
         const float ring = kind == Sight ? ring_distance(x, y, 14.5f, 11.6f) :
             __builtin_fabsf(x + y + .012f * (x-y) * (x-y) - 17.25f) * .7071f;
-        return __builtin_fminf(ring, ticks) - .42f;
+        return __builtin_fminf(ring, ticks) - .42f * stroke_scale;
     }
     case Tracker:
     case HomingTracker: {
         const float tick = __builtin_fmaxf(2.6f - x, __builtin_fabsf(x - y - 1) * .7071f);
         const float ring = kind == Tracker ? ring_distance(x, y, 6.5f, 5.5f) :
             __builtin_fabsf(.52f * x + y - 4.1f) * .89f;
-        return __builtin_fminf(ring, tick) - .36f;
+        return __builtin_fminf(ring, tick) - .36f * stroke_scale;
     }
     case BombSight:
-        return __builtin_fminf(arrow_distance(x - 1, y, 8.3f, 5), arrow_distance(y - 1, x, 6.5f, 5)) - .4f;
+        return __builtin_fminf(arrow_distance(x - 1, y, 8.3f, 5), arrow_distance(y - 1, x, 6.5f, 5)) - .4f * stroke_scale;
     case LockRing:
-        return ring_distance(x, y, 7.5f, 6.3f) - .35f;
+        return ring_distance(x, y, 7.5f, 6.3f) - .35f * stroke_scale;
     case LockLeft:
     case LockRight:
-        return arrow_distance((kind == LockLeft ? -dx : dx) + .5f, y, 7.8f, 5.2f) - .38f;
+        return arrow_distance((kind == LockLeft ? -dx : dx) + .5f, y, 7.8f, 5.2f) - .38f * stroke_scale;
     default:
-        return arrow_distance((kind == LockTop ? -dy : dy) + 2, x, 5, 5) - .38f;
+        return arrow_distance((kind == LockTop ? -dy : dy) + 2, x, 5, 5) - .38f * stroke_scale;
     }
 }
 
