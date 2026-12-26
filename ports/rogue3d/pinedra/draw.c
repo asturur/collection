@@ -500,7 +500,45 @@ enum { HaloLimit = 96, HaloSize = 32 };
 static Halo halos[HaloLimit];
 static int halo_count;
 static GLuint halo_texture;
-static hal_mesh *exhaust;
+static hal_mesh *exhaust[2];
+
+enum { LightLimit = 64 };
+static struct {
+    hal_mesh *mesh;
+    float matrix[16];
+} lights[LightLimit];
+static int light_count;
+
+static bool is_trail(const hal_mesh *m)
+{
+    if (m->format != sfx_trail_mesh.mesh.format || !m->list.face || !m->list.face->face_num)
+        return false;
+
+    const hal_quad_gouraud *q = m->list.face->faces;
+    const hal_quad_gouraud *trail_quad = sfx_trail_mesh.quads;
+    return q->mode == trail_quad->mode && q->flags == trail_quad->flags && q->material == trail_quad->material;
+}
+
+// Trails are linked ahead of the ship. Blend them over the scene without occluding the nozzle or other trails.
+static void draw_lights(void)
+{
+    if (!light_count)
+        return;
+
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    glDisable(GL_FOG);
+    glDisable(GL_ALPHA_TEST);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+    for (int i = 0; i < light_count; ++i) {
+        glLoadMatrixf(lights[i].matrix);
+        faces(lights[i].mesh, false);
+    }
+
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_ALPHA_TEST);
+}
 
 // These ships use animated exhaust geometry instead of the flat trail faces.
 static void exhaust_halos(hal_mesh *m, hal_matrix *world)
@@ -583,11 +621,6 @@ static void engine_halos(hal_mesh *m, hal_matrix *world)
 
 static void collect_halos(hal_mesh *m, hal_matrix *world)
 {
-    if (m == exhaust) {
-        exhaust_halos(m, world);
-        return;
-    }
-
     for (int i = 0; i < trails_num_glows; ++i) {
         if (m == trails_glow_snodes[i]->fn) {
             engine_halos(m, world);
@@ -706,6 +739,18 @@ static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
             hal_mesh *m=link->format&4 ? link->instance_of : link;
             if (!m)
                 continue;
+
+            if (light_count < LightLimit && (m == exhaust[0] || m == exhaust[1] || (next_level && is_trail(m)))) {
+                lights[light_count].mesh = m;
+                memcpy(lights[light_count].matrix, mat, sizeof(mat));
+                ++light_count;
+
+                if (bloom && m == exhaust[0] && (current_game.Craft == 8 || current_game.Craft == 5))
+                    exhaust_halos(m, &w);
+
+                continue;
+            }
+
             glLoadMatrixf(mat);
             glDepthMask(!(m->format&0x20000));
             if ((m->format&0x40000) && !(m->format&0x80000000))
@@ -787,7 +832,7 @@ bool hal_BeginFrame(void)
     profile_stage(Scene);
     glViewport(0,0,mister_width,mister_height);
     glDepthMask(GL_TRUE);
-    glClearColor(.78f,.76f,.67f,1);
+    glClearColor(hal_clear_rgb.r / 255.f, hal_clear_rgb.g / 255.f, hal_clear_rgb.b / 255.f, 1);
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
     return true;
 }
@@ -834,14 +879,19 @@ bool hal_DrawView(hal_view *v)
     }
 
     halo_count = 0;
-    exhaust = NULL;
+    light_count = 0;
 
-    if (bloom && next_level && !cockpit && (current_game.Craft == 8 || current_game.Craft == 5) &&
-        players[0].active && players[0].craft.inst) {
-        hob_snode *eng = object_FindSNode(players[0].craft.inst, "eng_a");
-        exhaust = eng ? eng->fn : NULL;
+    for (int i = 0; i < 2; ++i) {
+        hob_snode *eng = NULL;
+
+        if (next_level && !cockpit && players[0].active && players[0].craft.inst)
+            eng = object_FindSNode(players[0].craft.inst, i ? "eng_b" : "eng_a");
+
+        exhaust[i] = eng ? eng->fn : NULL;
     }
+
     nodes(v->nodes,&v->matrix,cockpit,radar);
+    draw_lights();
 
     // The game queues the transparent radar separately from the opaque panel.
     if (radar) {

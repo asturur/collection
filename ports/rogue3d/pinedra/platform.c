@@ -57,7 +57,11 @@ bool __cdecl hal_FlushLists(void) { return 1; }
 uint __cdecl hal_GetCardType(void) { return 0; }
 bool __fastcall hal_GrabScreen(uchar **pixels, ushort *width, ushort *height, uchar *bpp) { return 1; }
 bool __fastcall hal_SetBorders(uchar unused, ushort left, ushort top, ushort right, ushort bottom, uchar r, uchar g, uchar b) { return 1; }
-bool __fastcall hal_SetClearColor(uchar r, uchar g, uchar b) { return 1; }
+bool __fastcall hal_SetClearColor(uchar r, uchar g, uchar b)
+{
+    hal_clear_rgb = (hal_rgb){r, g, b};
+    return true;
+}
 bool __fastcall hal_SetClearRects(hal_rect_list *rects) { return 1; }
 bool __fastcall hal_SetDitherMode(uchar mode) { return 1; }
 
