@@ -42,6 +42,10 @@ The glow brightens under acceleration.
 Cool (default) gives bolts a bright core and a red, green or blue edge at every
 detail level. Normal uses the original game models.
 
+**Graphics → Reticle** switches between Normal (original artwork) and Sharp
+(default). Sharp smooths the green gunsight, yellow homing and bomb sights,
+and red target lock markers. You can switch during flight.
+
 Press **Esc, Tab or Start** during flight to open the pause menu. Choose **Controls** to
 change bindings or **Graphics** to adjust the picture. Esc or B backs out of either page
 and keeps the flight paused. Choose **Resume** or press Esc, Tab or Start again to fly.

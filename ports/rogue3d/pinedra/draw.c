@@ -19,8 +19,8 @@ void scene_textures(void) { next_level=1; }
 static float focal_pixels;
 static float fog_start, fog_end, fog_color[4];
 int cockpit_radar_drawn;
-static int bloom, cool_lasers;
-extern float video_options(int *filter, int *bloom, int *cool_lasers);
+static int bloom, cool_lasers, sharp_reticle;
+extern float video_options(int *filter, int *bloom, int *cool_lasers, int *sharp_reticle);
 
 void init_draw(void)
 {
@@ -870,6 +870,13 @@ static void draw_halos(void)
     glEnable(GL_ALPHA_TEST);
 }
 
+// Cockpit counters are transparent quads embedded in the panel, separate from the HUD layers.
+static struct {
+    hal_mesh *mesh;
+    float matrix[16];
+} digits[4];
+static int digit_count;
+
 static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
 {
     for (;n;n=n->next) {
@@ -883,6 +890,15 @@ static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
             hal_mesh *m=link->format&4 ? link->instance_of : link;
             if (!m)
                 continue;
+
+            if (cockpit && digit_count < 4 && m->vertex_num == 4 && (m->format & 0xc0020000) == 0x20000 &&
+                m->list.face && m->list.face->face_num == 1 && m->list.face->faces &&
+                (*(uint *)m->list.face->faces & GaugeDigit)) {
+                digits[digit_count].mesh = m;
+                memcpy(digits[digit_count].matrix, mat, sizeof(mat));
+                ++digit_count;
+                continue;
+            }
 
             // Simple shot instances have one mesh. Only the nearest LOD carries the no-fog flag.
             if (cool_lasers && next_level && !cockpit && (link->format & 4) && !link->prev && !link->next && collect_laser(m, &w))
@@ -931,6 +947,104 @@ static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
     }
 }
 
+// Match the game's weapon overlay order. The two projections move independently.
+enum { Sight, Tracker, BombSight, LockRing, LockLeft, LockRight, LockTop, LockBottom, HomingSight, HomingTracker, SightCount };
+
+static float ring_distance(float x, float y, float rx, float ry)
+{
+    const float u = x / rx;
+    const float v = y / ry;
+    return __builtin_fabsf(__builtin_sqrtf(u*u + v*v) - 1) * ry;
+}
+
+static float arrow_distance(float x, float y, float length, float half_width)
+{
+    const float base = __builtin_fmaxf(__builtin_fabsf(x - length), y - half_width);
+    const float edge = __builtin_fmaxf(__builtin_fabsf(y - x * half_width / length) * .8f, x - length);
+    return __builtin_fminf(base, edge);
+}
+
+static float sight_distance(int kind, float dx, float dy)
+{
+    const float x = __builtin_fabsf(dx);
+    const float y = __builtin_fabsf(dy);
+
+    switch (kind) {
+    case Sight:
+    case HomingSight: {
+        const float side = __builtin_fmaxf(12 - x, y);
+        const float top = kind == Sight ? __builtin_fabsf(y - 11.6f) - 1.4f : 12 - y;
+        const float ticks = __builtin_fminf(side, __builtin_fmaxf(top, x));
+        const float ring = kind == Sight ? ring_distance(x, y, 14.5f, 11.6f) :
+            __builtin_fabsf(x + y + .012f * (x-y) * (x-y) - 17.25f) * .7071f;
+        return __builtin_fminf(ring, ticks) - .42f;
+    }
+    case Tracker:
+    case HomingTracker: {
+        const float tick = __builtin_fmaxf(2.6f - x, __builtin_fabsf(x - y - 1) * .7071f);
+        const float ring = kind == Tracker ? ring_distance(x, y, 6.5f, 5.5f) :
+            __builtin_fabsf(.52f * x + y - 4.1f) * .89f;
+        return __builtin_fminf(ring, tick) - .36f;
+    }
+    case BombSight:
+        return __builtin_fminf(arrow_distance(x - 1, y, 8.3f, 5), arrow_distance(y - 1, x, 6.5f, 5)) - .4f;
+    case LockRing:
+        return ring_distance(x, y, 7.5f, 6.3f) - .35f;
+    case LockLeft:
+    case LockRight:
+        return arrow_distance((kind == LockLeft ? -dx : dx) + .5f, y, 7.8f, 5.2f) - .38f;
+    default:
+        return arrow_distance((kind == LockTop ? -dy : dy) + 2, x, 5, 5) - .38f;
+    }
+}
+
+static bool bind_sight(const layer *l, const Surface *s)
+{
+    static GLuint masks[SightCount];
+    int kind = 0;
+    while (kind < SightCount && l != &weapons2_vars[0].layers[kind] && l != &weapons2_vars[1].layers[kind])
+        ++kind;
+
+    if (kind == SightCount || s->w > 32 || s->h > 32)
+        return false;
+
+    bound = -1;
+    glEnable(GL_TEXTURE_2D);
+    if (!masks[kind]) {
+        enum { Scale = 4 };
+        static hal_rgba pixels[32 * Scale * 32 * Scale];
+        const int width = s->w * Scale;
+        const int height = s->h * Scale;
+
+        for (int j = 0; j < height; ++j) {
+            for (int i = 0; i < width; ++i) {
+                const float x = (i + .5f - width * .5f) / Scale;
+                const float y = (j + .5f - height * .5f) / Scale;
+                const float coverage = saturate(.5f - sight_distance(kind, x, y) * 2.5f);
+                // Keep transparent texels white so linear filtering never adds a dark rim.
+                pixels[j * width + i] = (hal_rgba){255, 255, 255, 255 * coverage};
+            }
+        }
+
+        glGenTextures(1, &masks[kind]);
+        glBindTexture(GL_TEXTURE_2D, masks[kind]);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    } else {
+        glBindTexture(GL_TEXTURE_2D, masks[kind]);
+    }
+
+    if (kind == Sight || kind == Tracker) {
+        const int alpha = l->a * 160 / 100;
+        glColor4ub(l->r, l->g, l->b, alpha > 255 ? 255 : alpha);
+    }
+
+    return true;
+}
+
 static void layers(layer *l,hal_view *v)
 {
     glDisable(GL_DEPTH_TEST);
@@ -954,7 +1068,8 @@ static void layers(layer *l,hal_view *v)
             int id=texture(l->map[i]);
             if (!id)
                 continue;
-            bind(id);
+            if (!sharp_reticle || !next_level || l->width != 1 || l->height != 1 || !bind_sight(l, &surfaces[id]))
+                bind(id);
             int x=(i%l->width)*surfaces[id].w;
             int y=(i/l->width)*surfaces[id].h;
             if (l->flags&16) {
@@ -974,7 +1089,7 @@ bool hal_SetFog(uchar r,uchar g,uchar b,float start,float density)
     fog_color[2]=b/255.f;
     fog_color[3]=1;
     fog_end=density>0 ? start+32.f/density : 36;
-    float option=video_options(&filter, &bloom, &cool_lasers);
+    float option=video_options(&filter, &bloom, &cool_lasers, &sharp_reticle);
     fog_start=option<0 ? -1 : option>0 ? option*fog_end : start;
     return true;
 }
@@ -994,7 +1109,7 @@ bool hal_DrawView(hal_view *v)
 {
     profile_stage(Geometry);
     bound=-1;
-    video_options(&filter, &bloom, &cool_lasers);
+    video_options(&filter, &bloom, &cool_lasers, &sharp_reticle);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_ALPHA_TEST);
@@ -1034,6 +1149,7 @@ bool hal_DrawView(hal_view *v)
     beam_count = 0;
     halo_count = 0;
     light_count = 0;
+    digit_count = 0;
 
     for (int i = 0; i < 2; ++i) {
         hob_snode *eng = NULL;
@@ -1046,6 +1162,16 @@ bool hal_DrawView(hal_view *v)
 
     nodes(v->nodes,&v->matrix,cockpit,radar);
     draw_lights();
+
+    if (digit_count) {
+        glDisable(GL_FOG);
+        glDepthMask(GL_FALSE);
+        glDisable(GL_DEPTH_TEST);
+        for (int i = 0; i < digit_count; ++i) {
+            glLoadMatrixf(digits[i].matrix);
+            faces(digits[i].mesh, false);
+        }
+    }
 
     // The game queues the transparent radar separately from the opaque panel.
     if (radar) {

@@ -146,6 +146,7 @@ int main()
     auto legacy = options.load();
     assert(legacy.bloom == 1);
     assert(legacy.cool_lasers);
+    assert(legacy.sharp_reticle);
     selected = Bloom;
     handle(Action::Right);
     options.store({});
@@ -157,6 +158,13 @@ int main()
     options.store({});
     load_options();
     assert(!options.load().cool_lasers && options.load().bloom == 2);
+    handle(Action::Down);
+    assert(selected == Reticle);
+    handle(Action::Left);
+    options.store({});
+    load_options();
+    assert(!options.load().sharp_reticle && !options.load().cool_lasers);
+    handle(Action::Up);
     handle(Action::Right);
     assert(options.load().cool_lasers && options.load().bloom == 2);
     handle(Action::Up);
@@ -167,6 +175,7 @@ int main()
     handle(Action::Left);
     handle(Action::Reset);
     assert(options.load().cool_lasers);
+    assert(options.load().sharp_reticle);
     assert(!legacy.invert_mouse && !legacy.invert_pad && !legacy.invert_keyboard);
     legacy.mouse = 3;
     assert(save_options(legacy));

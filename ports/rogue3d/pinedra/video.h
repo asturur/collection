@@ -12,6 +12,7 @@ static inline float horizontal_scale(void)
 }
 
 enum { HudLeft=0x10000000, HudRight=0x20000000, HudWipe=0x40000000 };
+enum { GaugeDigit = 0x10000000 };
 enum ProfileStage {
     Simulation, Scene, Scan, Collect, Lod, Geometry, Terrain, Sprites, Layers, Present, StageCount
 };

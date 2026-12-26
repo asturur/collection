@@ -981,10 +981,11 @@ int main(int argc, char **argv) {
     return status;
 }
 
-extern "C" float video_options(int *filter, int *bloom, int *cool_lasers) {
+extern "C" float video_options(int *filter, int *bloom, int *cool_lasers, int *sharp_reticle) {
     auto o = mister::options.load();
     *bloom = o.bloom;
     *cool_lasers = o.cool_lasers;
+    *sharp_reticle = o.sharp_reticle;
     *filter = o.filter ? 3 : o.mipmaps;
     if (o.msaa)
         glEnable(GL_MULTISAMPLE);

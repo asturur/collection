@@ -11,7 +11,7 @@ namespace mister {
 static constexpr char config[] = "mister-video.cfg";
 static constexpr char temporary[] = "mister-video.cfg.tmp";
 static constexpr char format[] = "distance=%u\nfog=%u\nfilter=%u\nprofile=%u\nresolution=%u\nmipmaps=%u\nmsaa=%u\naspect=%u\nmouse=%u\n"
-                                 "invert_mouse_y=%u\ninvert_pad_y=%u\ninvert_keyboard_y=%u\nbloom=%u\nlasers=%u\n";
+                                 "invert_mouse_y=%u\ninvert_pad_y=%u\ninvert_keyboard_y=%u\nbloom=%u\nlasers=%u\nreticle=%u\n";
 static std::atomic<bool> save_failed;
 
 void load_options()
@@ -25,9 +25,9 @@ void load_options()
     }
 
     unsigned d, f, t, p, r = 0, m = 1, a = 1, aspect = 0, mouse = 2;
-    unsigned mouse_y = 0, pad_y = 0, keyboard_y = 0, bloom = 1, lasers = 1;
+    unsigned mouse_y = 0, pad_y = 0, keyboard_y = 0, bloom = 1, lasers = 1, reticle = 1;
     const int fields = fscanf(file, format, &d, &f, &t, &p, &r, &m, &a, &aspect, &mouse,
-                              &mouse_y, &pad_y, &keyboard_y, &bloom, &lasers);
+                              &mouse_y, &pad_y, &keyboard_y, &bloom, &lasers, &reticle);
     fclose(file);
 
     if (fields == 4 && f <= 2) {
@@ -41,7 +41,7 @@ void load_options()
     if (d < distance_count && f <= Off && t <= 1 && p <= 2 && mode_index(aspect, r) >= 0 && m <= 2 && a <= 1 && mouse <= 3)
     {
         options.store({d, f, t, p, r, m, a, aspect, mouse, mouse_y == 1, pad_y == 1, keyboard_y == 1,
-                       bloom <= 2 ? bloom : 1, lasers != 0});
+                       bloom <= 2 ? bloom : 1, lasers != 0, reticle != 0});
     }
 }
 
@@ -58,7 +58,7 @@ static bool save(Options v)
     const int n = fprintf(file, format, unsigned(v.distance), unsigned(v.fog), unsigned(v.filter),
                           unsigned(v.profile), unsigned(v.resolution), unsigned(v.mipmaps), unsigned(v.msaa), unsigned(v.aspect), unsigned(v.mouse),
                           unsigned(v.invert_mouse), unsigned(v.invert_pad), unsigned(v.invert_keyboard), unsigned(v.bloom),
-                          unsigned(v.cool_lasers));
+                          unsigned(v.cool_lasers), unsigned(v.sharp_reticle));
 
     return fclose(file) == 0 && n > 0 && rename(temporary, config) == 0;
 }
@@ -140,6 +140,9 @@ bool handle(Action action)
                 break;
             case Lasers:
                 v.cool_lasers ^= 1;
+                break;
+            case Reticle:
+                v.sharp_reticle ^= 1;
                 break;
             case Profile:
                 v.profile = (v.profile + delta + 3) % 3;
@@ -245,9 +248,9 @@ void draw_menu(int width, int height)
     constexpr unsigned white = 0xe7f4ff;
     constexpr unsigned ink = 0x091625;
     constexpr unsigned dim = 0x98b7cf;
-    constexpr int row_height = 24;
+    constexpr int row_height = 22;
     constexpr const char *labels[] = {"Draw distance", "Fog range", "3D filtering", "Mipmaps", "Aspect ratio",
-                                      "Resolution", "Anti-aliasing", "Bloom", "Lasers", "Performance"};
+                                      "Resolution", "Anti-aliasing", "Bloom", "Lasers", "Reticle", "Performance"};
     constexpr const char *glow[] = {"Off", "Normal", "Strong"};
     constexpr const char *distance[] = {"1.0x", "1.1x", "1.2x", "1.3x", "1.5x"};
     constexpr const char *fog[] = {"Full", "Last 50%", "Last 35%", "Last 15%", "Off"};
@@ -255,7 +258,7 @@ void draw_menu(int width, int height)
     constexpr const char *stats[] = {"Off", "Compact", "Detailed"};
     const char *values[] = {distance[v.distance], fog[v.fog], v.filter ? "Nearest" : "Original",
                             mips[v.mipmaps], aspects[v.aspect], v.mode().label, v.msaa ? "2x MSAA" : "Off",
-                            glow[v.bloom], v.cool_lasers ? "Cool" : "Normal", stats[v.profile]};
+                            glow[v.bloom], v.cool_lasers ? "Cool" : "Normal", v.sharp_reticle ? "Sharp" : "Normal", stats[v.profile]};
     static_assert(sizeof labels / sizeof labels[0] == Count && sizeof values / sizeof values[0] == Count);
 
     glPushAttrib(GL_ALL_ATTRIB_BITS);
