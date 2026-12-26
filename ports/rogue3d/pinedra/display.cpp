@@ -2,6 +2,7 @@
 #include "flight_mouse.h"
 #include "flight_bindings.h"
 #include "video.h"
+#include <unistd.h>
 
 SDL_Window *mister_window;
 int mister_width, mister_height;
@@ -61,6 +62,9 @@ struct Game {
     Screen screen = Title;
     float angle = 0;
     bool paused = false, running = true;
+    bool return_to_title = false;
+    static constexpr int reset_row = FlightBindings::count;
+    static constexpr int leave_row = reset_row + 1;
 
     bool invert = false;
     unsigned long long pressed = 0, wait_release = 0;
@@ -103,12 +107,12 @@ struct Game {
     void controls_input(Key k) {
 
         if (k == Up || k == Down) {
-            constexpr int rows = FlightBindings::count + 1;
+            const int rows = paused ? leave_row + 1 : reset_row + 1;
             row = (row + (k == Up ? rows - 1 : 1)) % rows;
         } else if (k == Enter) {
             listening = true;
             reserved = false;
-        } else if (paused && k == Pause) {
+        } else if (paused && (k == Pause || k == Back)) {
             paused = false;
         } else if (!paused && k == Back) {
             go(Options);
@@ -123,13 +127,19 @@ struct Game {
             return;
         }
 
-        if (row == FlightBindings::count) {
-            if (pad ? code == SDL_CONTROLLER_BUTTON_A : code == SDL_SCANCODE_RETURN)
-                bindings = {};
-            else {
-                listening = false;
+        if (row >= reset_row) {
+            listening = false;
+
+            if (pad ? code != SDL_CONTROLLER_BUTTON_A : code != SDL_SCANCODE_RETURN)
+                return;
+
+            if (paused && row == leave_row) {
+                return_to_title = true;
+                running = false;
                 return;
             }
+
+            bindings = {};
         } else if (!bindings.assign(row, pad, code)) {
             reserved = true;
             return;
@@ -266,8 +276,8 @@ struct Game {
 
     void draw_controls() {
 
-        constexpr int reset = FlightBindings::count;
-        constexpr int first = 108, spacing = 26;
+        constexpr int first = 108;
+        const int spacing = paused ? 23 : 26;
         constexpr int action = 122, keyboard = 320, pad = 518;
         font.line(paused ? "PAUSED   /   CONTROLS" : controls_title, 320, 12, .87f, gold);
         shade(24, 53, 592, 288, 164);
@@ -277,9 +287,9 @@ struct Game {
         font.line("STEER", action, 81, .54f, white);
         font.line("WASD / ARROWS", keyboard, 81, .51f, white, 182);
         font.line("L STICK / D-PAD", pad, 81, .51f, white, 182);
-        shade(26, first + row * spacing - 3, 588, 25, 238);
+        shade(26, first + row * spacing - 2, 588, spacing - 1, 238);
 
-        for (int i = 0; i < reset; ++i) {
+        for (int i = 0; i < reset_row; ++i) {
             const int y = first + i * spacing;
             const unsigned color = row == i ? gold : white;
             const auto code = static_cast<SDL_Scancode>(bindings.keys[i]);
@@ -293,23 +303,28 @@ struct Game {
             font.line(button, pad, y, .56f, color, 182);
         }
 
-        font.line("RESTORE DEFAULTS", 320, first + reset * spacing, .51f, row == reset ? gold : blue);
+        font.line("RESTORE DEFAULTS", 320, first + reset_row * spacing, .51f, row == reset_row ? gold : blue);
+
+        if (paused)
+            font.line("RETURN TO TITLE", 320, first + leave_row * spacing, .51f, row == leave_row ? gold : blue);
         const bool enabled = mister::options.load().mouse;
         font.line(enabled ? "MOUSE   /   MOVE TO STEER    LEFT FIRE    RIGHT TORPEDO" : "MOUSE OFF   /   ENABLE IN SETTINGS",
                   320, 348, .46f, white);
         font.line("GRAPHICS  F2 OR R3      PROFILE  F3      FOG  F4", 320, 371, .46f, white);
-        font.line("PAUSE  TAB OR START      EXIT FLIGHT  ESC", 320, 394, .46f, white);
 
         if (listening) {
-            const char *prompt = row == reset ? "RESTORE ALL BINDINGS?   ENTER OR A TO CONFIRM" :
+            const char *prompt = row == leave_row ? "ABANDON MISSION?   ENTER OR A TO CONFIRM" :
+                                 row == reset_row ? "RESTORE ALL BINDINGS?   ENTER OR A TO CONFIRM" :
                                  reserved ? "RESERVED   /   TRY ANOTHER KEY OR BUTTON" : "PRESS A KEY OR GAMEPAD BUTTON";
             font.line(prompt, 320, 422, .52f, gold);
-            font.line(row == reset ? "ESC OR START TO CANCEL" : "USED INPUTS SWAP     ESC OR START TO CANCEL",
+            font.line(row >= reset_row ? "ESC OR START TO CANCEL" : "USED INPUTS SWAP     ESC OR START TO CANCEL",
                       320, 448, .46f, blue);
         } else {
-            font.line(save_failed ? "COULD NOT SAVE BINDINGS" : "UP / DOWN TO SELECT     ENTER OR A TO CHANGE",
+            font.line(paused ? "ESC / TAB / START TO RESUME" : "PAUSE  ESC / TAB / START", 320, 394, .46f, white);
+            font.line(save_failed ? "COULD NOT SAVE BINDINGS" : "UP / DOWN TO SELECT",
                       320, 422, .49f, save_failed ? gold : blue);
-            font.line(paused ? "TAB OR START TO RESUME" : "ESC OR B TO GO BACK", 320, 448, .49f, gold);
+            font.line(paused ? "ENTER OR A TO CHOOSE" : "ENTER OR A TO CHANGE     ESC OR B TO GO BACK",
+                      320, 448, .49f, gold);
         }
     }
 
@@ -511,11 +526,9 @@ static void events(Game &game) {
 
         if (game.screen != Flight && key != None)
             sndFXStart(key == Enter ? 24 : 23, 80, 64);
-        if (game.screen == Flight && mister::selected < 0 && keyboard_press && e.key.keysym.sym == SDLK_ESCAPE)
-            game.running = false;
-        else if (game.screen != Flight || game.paused || mister::selected >= 0 || key == Graphics || key == Stats || key == Fog)
+        if (game.screen != Flight || game.paused || mister::selected >= 0 || key == Graphics || key == Stats || key == Fog)
             game.input(key);
-        else if (key == Pause) {
+        else if (key == Pause || (keyboard_press && e.key.keysym.sym == SDLK_ESCAPE)) {
             game.row = 0;
             game.paused = true;
         }
@@ -613,7 +626,7 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     return bits | (held_actions & ~game.wait_release);
 }
 
-void run(bool offline, const char *script) {
+bool run(bool offline, const char *script) {
     Game game;
     active = &game;
     testing = offline;
@@ -670,11 +683,14 @@ void run(bool offline, const char *script) {
     sound_stats();
     if (pad)
         SDL_GameControllerClose(pad);
+
+    return game.return_to_title;
 }
 
 }
 
 int main(int argc, char **argv) {
+    const char *program = argv[0];
     setvbuf(stdout, nullptr, _IOLBF, 0);
     const bool offline = getenv("RS64_CAPTURE") != nullptr;
     mister::load_options();
@@ -706,9 +722,10 @@ int main(int argc, char **argv) {
 
     mister_open();
     int status = 0;
+    bool return_to_title = false;
 
     try {
-        gog::run(offline, argc > 1 ? argv[1] : "");
+        return_to_title = gog::run(offline, argc > 1 ? argv[1] : "");
     } catch (const std::exception &error) {
         puts(error.what());
         status = 1;
@@ -718,6 +735,14 @@ int main(int argc, char **argv) {
     if (mister_window)
         SDL_DestroyWindow(mister_window);
     SDL_Quit();
+
+    // Mission startup destroys the frontend pools and replaces global engine state.
+    if (return_to_title && !offline) {
+        execl("/proc/self/exe", program, "--resolution", mister::options.load().mode().label, (char *)nullptr);
+        std::perror("Could not restart the title screen");
+        return 1;
+    }
+
     return status;
 }
 

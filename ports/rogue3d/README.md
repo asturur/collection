@@ -29,7 +29,11 @@ archives from `games/pinedra/rogue3d/` by default. No N64 ROM or Windows game ex
 
 Press Enter or A three times to select Start, the mission and the X-wing.
 
-Open **Options → Controls** or pause with **Tab / Start** to see the current bindings.
+Press **Esc, Tab or Start** to pause or resume. To abandon a flight, choose **Return to Title**
+on the pause screen and confirm with Enter or A. Esc cancels the confirmation.
+At the title, Esc exits to the Collection.
+
+Open **Options → Controls** or pause to see the current bindings.
 Select an action with Up or Down, press Enter or A, then press a key or gamepad button.
 Reusing a binding swaps the two actions. Esc or Start cancels capture.
 **Restore Defaults** asks for confirmation. Changes save automatically to `mister-controls.cfg` beside the game data.
@@ -39,8 +43,8 @@ Steering, mouse controls, R2 fire and menu shortcuts stay fixed. Camera and cock
 
 By default, use the left stick,
 D-pad, arrow keys or WASD to fly. Fire with A, the right trigger or Space. Use B or X for
-secondary fire, the shoulders or left Ctrl and left Shift for brake and thrust, Start or Tab
-to pause, and R3 or F2 for graphics. C cycles cameras and 0 toggles the cockpit. Esc leaves flight.
+secondary fire, the shoulders or left Ctrl and left Shift for brake and thrust,
+and R3 or F2 for graphics. C cycles cameras and 0 toggles the cockpit.
 
 Move the mouse to steer and pitch. Stop moving to return to neutral. Hold left click for
 lasers. Right-click once per proton torpedo. The X-wing starts with six.
