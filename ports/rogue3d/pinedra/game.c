@@ -68,6 +68,8 @@ bool hal_RenderFrame(void)
     return true;
 }
 
+static float logo_scale_x, logo_scale_y;
+
 void title_start(void)
 {
     prepare_host();
@@ -86,6 +88,10 @@ void title_start(void)
     fonts_AddLayersToPool(5,20);
     fonts_SetFormat(2,640,0);
     title_InitLogo();
+    const layer *logo = backdrop_GetLayer(Logo);
+    logo_scale_x = logo->scale_x;
+    logo_scale_y = logo->scale_y;
+
     layer_util_SetLayerPriority(LayerPool,&LogoShadowLayer,33);
     layer_util_SetLayerPriority(LayerPool,fonts_GetLayer(5,8),15);
     layer_util_SetLayerVisible(LayerPool,backdrop_GetLayer(SkywalkerHead),true);
@@ -102,9 +108,16 @@ void title_draw(int row,float dt)
     MenuData.Selected=row;
     frame_time_Begin(dt);
     title_UpdateMenu(&MenuData,dt,1,true,true);
-    layer_util_SetLayerVisible(LayerPool,backdrop_GetLayer(Logo),true);
+
+    // Keep the left edge fixed so the right emblem clears the portrait in 4:3.
+    layer *logo = backdrop_GetLayer(Logo);
+    const float scale = mister_width * 3 == mister_height * 4 ? .82f : 1.f;
+    logo->scale_x = LogoShadowLayer.scale_x = logo_scale_x * scale;
+    logo->scale_y = LogoShadowLayer.scale_y = logo_scale_y * scale;
+
+    layer_util_SetLayerVisible(LayerPool,logo,true);
     layer_util_SetLayerVisible(LayerPool,&LogoShadowLayer,true);
-    backdrop_GetLayer(Logo)->a=255;
+    logo->a=255;
     LogoShadowLayer.a=128;
     View.width=640;
     View.height=480;
