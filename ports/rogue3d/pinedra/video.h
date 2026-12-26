@@ -21,6 +21,13 @@ void profile_end(void);
 enum { BenchmarkStraight = 1, BenchmarkTurn = 2, BenchmarkFrames = 600 };
 extern int benchmark;
 
+enum { MissionComplete = 1, MissionFailed = 2, MissionGameOver = 3 };
+typedef struct {
+    unsigned outcome, seconds, shots, hits, accuracy, kills, saved, bonus, medal;
+} MissionResult;
+
+MissionResult mission_start(void);
+
 #ifdef __cplusplus
 }
 #endif

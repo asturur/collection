@@ -117,7 +117,7 @@ void title_draw(int row,float dt)
     hal_DrawView(&View);
 }
 
-void mission_start(void)
+MissionResult mission_start(void)
 {
     TextResource_Free();
     fonts_UnloadFont(5);
@@ -133,7 +133,25 @@ void mission_start(void)
     GameLoop_InitLevel();
     printf("level initialized\n");
     GameLoop_Run();
-    printf("mission ended outcome=%d time=%.2f shots=%d\n",current_progress.outcome,level_time,current_level_stats.ShotsFired);
+    const unsigned outcome = current_progress.outcome;
+    level_stats *stats = &current_level_stats;
+    printf("mission ended outcome=%u time=%.2f shots=%u\n", outcome, level_time, stats->ShotsFired);
+
+    if (outcome != MissionComplete && outcome != MissionFailed && outcome != MissionGameOver)
+        return (MissionResult){0};
+
+    // Collect the tally before the launcher replaces the engine and its level data.
+    stats->Time = (unsigned)game_time;
+    level_script_CalculateFriendliesSaved();
+    unsigned medal = 0;
+
+    if (outcome == MissionComplete && asset_size("medal_info") >= 3 * sizeof(*RawRequirements)) {
+        medals_LoadRequirements();
+        medal = medals_GetMedal(current_game.Level, stats);
+    }
+
+    return (MissionResult){outcome, stats->Time, stats->ShotsFired, stats->ShotsHit,
+                           medals_GetAccuracy(stats), stats->Kills, stats->FriendliesSaved, stats->Bonus, medal};
 }
 
 static float held[KEYFN_MAX];

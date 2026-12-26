@@ -20,7 +20,7 @@ constexpr unsigned white = 0xe9f3ff;
 constexpr unsigned blue = 0x9bd5ff;
 constexpr const char *models[] = {"xwing"};
 constexpr int craft_names[] = {24};
-enum Screen { Title, Select, Craft, Flight, Options, Pilots, Settings, Bindings };
+enum Screen { Title, Select, Craft, Flight, Options, Pilots, Settings, Bindings, Results };
 constexpr char controls_title[] = "CONTROLS";
 constexpr char flight_title[] = "FLIGHT SETTINGS";
 enum TextId { StartText = 162, OptionsText, BackText, BiographiesText = 172, SettingsText = 177, DefaultsText = 182 };
@@ -61,6 +61,7 @@ struct Game {
 
     int row = 0, level = 0, craft = 0, pilot = 0;
     Screen screen = Title;
+    MissionResult result{};
     float angle = 0;
     enum class PausePage { Closed, Menu, Controls, FlightSettings };
     enum PauseRow { Resume, EditControls, EditGraphics, EditFlight, ReturnToTitle, PauseRows };
@@ -258,6 +259,14 @@ struct Game {
             return;
         }
 
+        if (screen == Results) {
+            if (k == Enter || k == Back || k == Pause) {
+                return_to_title = true;
+                running = false;
+            }
+            return;
+        }
+
         if (k == Back) {
             constexpr Screen previous[] = {Title, Title, Select, Craft, Title, Options, Options, Options};
             if (screen == Title)
@@ -315,6 +324,7 @@ struct Game {
                 break;
             case Settings:
             case Bindings:
+            case Results:
                 break;
         }
     }
@@ -350,6 +360,37 @@ struct Game {
         const auto text = index == row ? ">  " + s + "  <" : s;
         font.line(text, 321, y + 2, .78f, 0x000000);
         font.line(text, 320, y, .78f, index == row ? gold : white);
+    }
+
+    void draw_results() {
+
+        const char *heading = result.outcome == MissionComplete ? "MISSION COMPLETE" :
+                              result.outcome == MissionGameOver ? "GAME OVER" : "MISSION FAILED";
+        constexpr const char *medals[] = {"", "BRONZE MEDAL", "SILVER MEDAL", "GOLD MEDAL"};
+        char elapsed[24];
+        std::snprintf(elapsed, sizeof elapsed, "%u:%02u", result.seconds / 60, result.seconds % 60);
+
+        font.line(heading, 320, 40, 1.05f, gold);
+        font.line(a.strings[level], 320, 97, .63f, blue);
+        shade(92, 141, 456, 218, 180);
+
+        auto stat = [&](int line, const char *label, const std::string &value) {
+            const int y = 154 + line * 33;
+            font.line(label, 234, y, .58f, white, 265);
+            font.line(value, 451, y, .62f, gold, 145);
+        };
+
+        stat(0, "MISSION TIME", elapsed);
+        stat(1, "ENEMIES DESTROYED", std::to_string(result.kills));
+        stat(2, "HITS / SHOTS", std::to_string(result.hits) + " / " + std::to_string(result.shots));
+        stat(3, "ACCURACY", std::to_string(result.accuracy) + " PCT");
+        stat(4, "FRIENDLIES SAVED", std::to_string(result.saved));
+        stat(5, "BONUSES", std::to_string(result.bonus));
+
+        if (result.medal > 0 && result.medal < std::size(medals))
+            font.line(medals[result.medal], 320, 376, .76f, gold);
+
+        font.line("ENTER / A TO RETURN TO TITLE", 320, 434, .55f, blue);
     }
 
     void draw_pause() {
@@ -446,6 +487,11 @@ struct Game {
 
         image(backdrop, 0, 0, 640, 480);
         shade(0, 0, 640, 480, 142);
+        if (screen == Results) {
+            draw_results();
+            return;
+        }
+
         if (pause_page == PausePage::Menu) {
             draw_pause();
             return;
@@ -528,7 +574,6 @@ Key button(int k) {
     }
 }
 
-extern "C" void mission_start();
 extern "C" void mix_audio(short *, int);
 extern "C" void load_effects();
 extern "C" unsigned sndFXStart(unsigned short, unsigned char, unsigned char);
@@ -627,7 +672,7 @@ static void events(Game &game) {
             pad = nullptr;
         }
 
-        if (game.screen != Flight && key != None)
+        if (game.screen != Flight && game.screen != Results && key != None)
             sndFXStart(key == Enter ? 24 : 23, 80, 64);
         if (game.screen != Flight || game.paused() || mister::selected >= 0 || key == Graphics || key == Stats || key == Fog)
             game.input(key);
@@ -774,10 +819,18 @@ bool run(bool offline, const char *script) {
             if (!offline && !benchmark)
                 capture_flight_mouse(mister::options.load().mouse != 0);
             last = 0;
-            mission_start();
+            game.result = mission_start();
             if (!offline && !benchmark)
                 capture_flight_mouse(false);
-            break;
+
+            if (!game.running || benchmark || !game.result.outcome)
+                break;
+
+            if (output)
+                SDL_PauseAudioDevice(output, 1);
+
+            game.go(Results);
+            last = 0;
         }
 
         game.draw(frame_time());

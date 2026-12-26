@@ -35,6 +35,10 @@ and keeps the flight paused. Choose **Resume** or press Esc, Tab or Start again 
 **Return to Title** requires confirmation with Enter or A. Esc cancels the prompt.
 At the title screen, Esc exits to the Collection.
 
+After a win, failure or game over, review the mission statistics and press Enter or A
+to return to the title. Medals appear on the results screen for qualifying wins.
+The results last until you leave that screen.
+
 You can also open **Options → Controls** from the title screen.
 Select an action with Up or Down, press Enter or A, then press a key or gamepad button.
 Reusing a binding swaps the two actions. Esc or Start cancels capture.
