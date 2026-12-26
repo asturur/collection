@@ -283,7 +283,7 @@ void draw_menu(int width, int height)
         }
     }
 
-    text(119, 378, 0.48f, white, "Arrows   Adjust      R   Reset      F2   Close");
+    text(119, 378, 0.48f, white, "Arrows   Adjust      R   Reset      Esc / B   Back");
     text(119, 404, 0.44f, dim, save_failed ? "Could not save settings" : "Flight pauses while this menu is open");
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);

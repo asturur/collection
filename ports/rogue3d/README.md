@@ -29,11 +29,13 @@ archives from `games/pinedra/rogue3d/` by default. No N64 ROM or Windows game ex
 
 Press Enter or A three times to select Start, the mission and the X-wing.
 
-Press **Esc, Tab or Start** to pause or resume. To abandon a flight, choose **Return to Title**
-on the pause screen and confirm with Enter or A. Esc cancels the confirmation.
-At the title, Esc exits to the Collection.
+Press **Esc, Tab or Start** during flight to open the pause menu. Choose **Controls** to
+change bindings or **Graphics** to adjust the picture. Esc or B backs out of either page
+and keeps the flight paused. Choose **Resume** or press Esc, Tab or Start again to fly.
+**Return to Title** requires confirmation with Enter or A. Esc cancels the prompt.
+At the title screen, Esc exits to the Collection.
 
-Open **Options → Controls** or pause to see the current bindings.
+You can also open **Options → Controls** from the title screen.
 Select an action with Up or Down, press Enter or A, then press a key or gamepad button.
 Reusing a binding swaps the two actions. Esc or Start cancels capture.
 **Restore Defaults** asks for confirmation. Changes save automatically to `mister-controls.cfg` beside the game data.

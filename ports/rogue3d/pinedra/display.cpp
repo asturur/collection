@@ -61,10 +61,12 @@ struct Game {
     int row = 0, level = 0, craft = 0, pilot = 0;
     Screen screen = Title;
     float angle = 0;
-    bool paused = false, running = true;
+    enum class PausePage { Closed, Menu, Controls };
+    enum PauseRow { Resume, EditControls, EditGraphics, ReturnToTitle, PauseRows };
+    PausePage pause_page = PausePage::Closed;
+    bool running = true;
     bool return_to_title = false;
     static constexpr int reset_row = FlightBindings::count;
-    static constexpr int leave_row = reset_row + 1;
 
     bool invert = false;
     unsigned long long pressed = 0, wait_release = 0;
@@ -104,17 +106,45 @@ struct Game {
         refresh();
     }
 
+    bool paused() const { return pause_page != PausePage::Closed; }
+
+    void pause_input(Key k) {
+
+        if (k == Pause || k == Back) {
+            pause_page = PausePage::Closed;
+        } else if (k == Up || k == Down) {
+            row = (row + (k == Up ? PauseRows - 1 : 1)) % PauseRows;
+        } else if (k == Enter) {
+            switch (row) {
+                case Resume:
+                    pause_page = PausePage::Closed;
+                    break;
+                case EditControls:
+                    pause_page = PausePage::Controls;
+                    row = 0;
+                    break;
+                case EditGraphics:
+                    mister::handle(mister::Action::Menu);
+                    break;
+                case ReturnToTitle:
+                    listening = true;
+                    break;
+            }
+        }
+    }
+
     void controls_input(Key k) {
 
         if (k == Up || k == Down) {
-            const int rows = paused ? leave_row + 1 : reset_row + 1;
+            constexpr int rows = reset_row + 1;
             row = (row + (k == Up ? rows - 1 : 1)) % rows;
         } else if (k == Enter) {
             listening = true;
             reserved = false;
-        } else if (paused && (k == Pause || k == Back)) {
-            paused = false;
-        } else if (!paused && k == Back) {
+        } else if (pause_page == PausePage::Controls && (k == Pause || k == Back)) {
+            pause_page = PausePage::Menu;
+            row = EditControls;
+        } else if (k == Back) {
             go(Options);
             row = 3;
         }
@@ -122,18 +152,18 @@ struct Game {
 
     void capture(bool pad, int code) {
 
-        if (pad ? code == SDL_CONTROLLER_BUTTON_START : code == SDL_SCANCODE_ESCAPE) {
+        if (pad ? code == SDL_CONTROLLER_BUTTON_START : code == SDL_SCANCODE_ESCAPE || code == SDL_SCANCODE_TAB) {
             listening = false;
             return;
         }
 
-        if (row >= reset_row) {
+        if (pause_page == PausePage::Menu || row == reset_row) {
             listening = false;
 
             if (pad ? code != SDL_CONTROLLER_BUTTON_A : code != SDL_SCANCODE_RETURN)
                 return;
 
-            if (paused && row == leave_row) {
+            if (pause_page == PausePage::Menu && row == ReturnToTitle) {
                 return_to_title = true;
                 running = false;
                 return;
@@ -166,7 +196,12 @@ struct Game {
             return;
         }
 
-        if (screen == Bindings || paused) {
+        if (pause_page == PausePage::Menu) {
+            pause_input(k);
+            return;
+        }
+
+        if (screen == Bindings || pause_page == PausePage::Controls) {
             controls_input(k);
             return;
         }
@@ -198,8 +233,10 @@ struct Game {
                     go(Flight);
                 break;
             case Flight:
-                if (ok)
-                    paused = !paused;
+                if (k == Pause) {
+                    row = Resume;
+                    pause_page = PausePage::Menu;
+                }
                 break;
             case Options:
                 row = (row + delta + 5) % 5;
@@ -274,12 +311,30 @@ struct Game {
         font.line(text, 320, y, .78f, index == row ? gold : white);
     }
 
+    void draw_pause() {
+
+        font.line("PAUSED", 320, 49, 1.15f, gold);
+        font.line(a.strings[level], 320, 105, .58f, blue);
+        choice(Resume, "RESUME", 166);
+        choice(EditControls, controls_title, 213);
+        choice(EditGraphics, "GRAPHICS", 260);
+        choice(ReturnToTitle, "RETURN TO TITLE", 319);
+
+        if (listening) {
+            font.line("ABANDON MISSION?", 320, 389, .65f, gold);
+            font.line("ENTER / A TO CONFIRM      ESC / B TO CANCEL", 320, 435, .47f, white);
+        } else {
+            font.line("ENTER / A TO SELECT", 320, 408, .49f, white);
+            font.line("ESC / TAB / START TO RESUME", 320, 439, .49f, blue);
+        }
+    }
+
     void draw_controls() {
 
         constexpr int first = 108;
-        const int spacing = paused ? 23 : 26;
+        constexpr int spacing = 26;
         constexpr int action = 122, keyboard = 320, pad = 518;
-        font.line(paused ? "PAUSED   /   CONTROLS" : controls_title, 320, 12, .87f, gold);
+        font.line(paused() ? "PAUSED   /   CONTROLS" : controls_title, 320, 12, .87f, gold);
         shade(24, 53, 592, 288, 164);
         font.line("ACTION", action, 56, .5f, blue);
         font.line("KEYBOARD", keyboard, 56, .5f, blue);
@@ -305,25 +360,22 @@ struct Game {
 
         font.line("RESTORE DEFAULTS", 320, first + reset_row * spacing, .51f, row == reset_row ? gold : blue);
 
-        if (paused)
-            font.line("RETURN TO TITLE", 320, first + leave_row * spacing, .51f, row == leave_row ? gold : blue);
         const bool enabled = mister::options.load().mouse;
         font.line(enabled ? "MOUSE   /   MOVE TO STEER    LEFT FIRE    RIGHT TORPEDO" : "MOUSE OFF   /   ENABLE IN SETTINGS",
                   320, 348, .46f, white);
         font.line("GRAPHICS  F2 OR R3      PROFILE  F3      FOG  F4", 320, 371, .46f, white);
 
         if (listening) {
-            const char *prompt = row == leave_row ? "ABANDON MISSION?   ENTER OR A TO CONFIRM" :
-                                 row == reset_row ? "RESTORE ALL BINDINGS?   ENTER OR A TO CONFIRM" :
+            const char *prompt = row == reset_row ? "RESTORE ALL BINDINGS?   ENTER OR A TO CONFIRM" :
                                  reserved ? "RESERVED   /   TRY ANOTHER KEY OR BUTTON" : "PRESS A KEY OR GAMEPAD BUTTON";
             font.line(prompt, 320, 422, .52f, gold);
-            font.line(row >= reset_row ? "ESC OR START TO CANCEL" : "USED INPUTS SWAP     ESC OR START TO CANCEL",
+            font.line(row == reset_row ? "ESC OR START TO CANCEL" : "USED INPUTS SWAP     ESC OR START TO CANCEL",
                       320, 448, .46f, blue);
         } else {
-            font.line(paused ? "ESC / TAB / START TO RESUME" : "PAUSE  ESC / TAB / START", 320, 394, .46f, white);
+            font.line(paused() ? "ESC / B TO RETURN TO PAUSE MENU" : "PAUSE  ESC / TAB / START", 320, 394, .46f, white);
             font.line(save_failed ? "COULD NOT SAVE BINDINGS" : "UP / DOWN TO SELECT",
                       320, 422, .49f, save_failed ? gold : blue);
-            font.line(paused ? "ENTER OR A TO CHOOSE" : "ENTER OR A TO CHANGE     ESC OR B TO GO BACK",
+            font.line(paused() ? "ENTER OR A TO CHANGE" : "ENTER OR A TO CHANGE     ESC OR B TO GO BACK",
                       320, 448, .49f, gold);
         }
     }
@@ -341,7 +393,7 @@ struct Game {
             glDisable(GL_MULTISAMPLE);
         flat();
 
-        if (screen == Flight && (!paused || mister::selected >= 0))
+        if (screen == Flight && (!paused() || mister::selected >= 0))
             return;
 
         if (screen == Title) {
@@ -352,7 +404,11 @@ struct Game {
 
         image(backdrop, 0, 0, 640, 480);
         shade(0, 0, 640, 480, 142);
-        if (screen == Bindings || paused) {
+        if (pause_page == PausePage::Menu) {
+            draw_pause();
+            return;
+        }
+        if (screen == Bindings || pause_page == PausePage::Controls) {
             draw_controls();
             return;
         }
@@ -498,7 +554,7 @@ static void events(Game &game) {
         }
 
         Key key = None;
-        if (game.screen == Flight && !game.paused && mister::selected < 0 && !benchmark) {
+        if (game.screen == Flight && !game.paused() && mister::selected < 0 && !benchmark) {
             if (e.type == SDL_MOUSEBUTTONDOWN && mister::options.load().mouse) {
                 if (e.button.button == SDL_BUTTON_LEFT)
                     game.pressed |= 1u << 13;
@@ -526,22 +582,20 @@ static void events(Game &game) {
 
         if (game.screen != Flight && key != None)
             sndFXStart(key == Enter ? 24 : 23, 80, 64);
-        if (game.screen != Flight || game.paused || mister::selected >= 0 || key == Graphics || key == Stats || key == Fog)
+        if (game.screen != Flight || game.paused() || mister::selected >= 0 || key == Graphics || key == Stats || key == Fog)
             game.input(key);
-        else if (key == Pause || (keyboard_press && e.key.keysym.sym == SDLK_ESCAPE)) {
-            game.row = 0;
-            game.paused = true;
-        }
+        else if (key == Pause || (keyboard_press && e.key.keysym.sym == SDLK_ESCAPE))
+            game.input(Pause);
     }
 }
 
 extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     Game &game = *active;
     events(game);
-    const bool pause = game.paused || mister::selected >= 0;
+    const bool pause = game.paused() || mister::selected >= 0;
     if (pause && output)
         SDL_PauseAudioDevice(output,1);
-    while (game.running && (game.paused || mister::selected >= 0)) {
+    while (game.running && (game.paused() || mister::selected >= 0)) {
         game.draw(0);
         S30Display_EndFrame();
         events(game);
