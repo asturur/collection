@@ -366,7 +366,7 @@ static void events(Game &game) {
         }
 
         Key key = None;
-        if (game.screen == Flight && !game.paused && mister::selected < 0 && !benchmark && !testing) {
+        if (game.screen == Flight && !game.paused && mister::selected < 0 && !benchmark) {
             if (e.type == SDL_MOUSEBUTTONDOWN && mister::options.load().mouse) {
                 if (e.button.button == SDL_BUTTON_LEFT)
                     game.pressed |= 1u << 13;
@@ -436,6 +436,9 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
         mix_audio(buffer,1600);
     }
 
+    unsigned long long bits = game.pressed;
+    game.pressed = 0;
+
     if (testing || benchmark) {
         static int frames;
         *turn = *pitch = 0;
@@ -445,8 +448,8 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
 
         *turn = ++frames > 140 ? .4f : 0;
         if (test_cockpit && frames == 120)
-            return (1ull << 33) | (1u << 13);
-        return 1u<<13;
+            bits |= 1ull << 33;
+        return bits | (1u << 13);
     }
 
     auto keys = SDL_GetKeyboardState(nullptr);
@@ -461,8 +464,6 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     float climb = (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W] || held(SDL_CONTROLLER_BUTTON_DPAD_UP))
                 - (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S] || held(SDL_CONTROLLER_BUTTON_DPAD_DOWN));
 
-    unsigned long long bits = game.pressed;
-    game.pressed = 0;
     const unsigned mouse = mister::options.load().mouse;
     if (mouse) {
         int dx, dy;

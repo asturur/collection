@@ -54,7 +54,7 @@ bool hal_GetFrameStats(hal_frame_stats *stats)
 bool hal_RenderFrame(void)
 {
     if (game_loop_frames % 150==0)
-        printf("frame %d pos %g %g %g shots %d time %.2f\n",game_loop_frames,players[0].craft.matrix.pos[0],players[0].craft.matrix.pos[1],players[0].craft.matrix.pos[2], current_level_stats.ShotsFired,level_time);
+        printf("frame %d pos %g %g %g shots %d time %.2f weapon=%u ammo=%u\n",game_loop_frames,players[0].craft.matrix.pos[0],players[0].craft.matrix.pos[1],players[0].craft.matrix.pos[2], current_level_stats.ShotsFired,level_time,current_game.Weapon,weapons2_GetAmmo());
 
     extern void sound_stats(void);
     if (game_loop_frames%300==0)
@@ -127,6 +127,7 @@ void mission_start(void)
     scene_textures();
     current_game.Level=0;
     current_game.Craft=0;
+    current_game.Weapon = main_frontend_GetCraftWeapon(current_game.Level, current_game.Craft, 0);
     game_loop_first_attempt=true;
     params_InitLevel();
     GameLoop_InitLevel();

@@ -32,8 +32,9 @@ D-pad, arrow keys or WASD to fly. Fire with A, the right trigger or Space. Use B
 secondary fire, the shoulders or left Ctrl and left Shift for brake and thrust, Start or Tab
 to pause, and R3 or F2 for graphics. C cycles cameras and 0 toggles the cockpit. Esc leaves flight.
 
-Move the mouse to steer and pitch. Stop moving to return to neutral. Left and right click
-fire the primary and secondary weapons. Change sensitivity or disable mouse flight under
+Move the mouse to steer and pitch. Stop moving to return to neutral. Hold left click for
+lasers. Right-click once per proton torpedo. The X-wing starts with six.
+Change sensitivity or disable mouse flight under
 **Options → Settings**. Invert pitch affects all flight controls.
 
 The first launch defaults to 640×480. In Graphics, Resolution cycles through every size.

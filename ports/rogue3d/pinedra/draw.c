@@ -3,6 +3,7 @@
 #include "video.h"
 
 enum { ParticleSize = 16, ParticleMask = ParticleSize - 1 };
+enum { WrapV = 0x100, WrapU = 0x200, AlphaMap8 = 0x400, AlphaMap4 = 0x800 };
 static const float alpha_cutoff = .05f;
 
 typedef struct {
@@ -51,6 +52,16 @@ ushort hal_d3d_CreateTexture(ushort id, hal_tex_info *tex, hal_rgb *pal, ushort 
     const int type=format&15;
     const int alpha=(format&0x8000)!=0;
     static hal_rgba pixels[1024*1024];
+    uchar *opacity = NULL;
+
+    if ((format & (AlphaMap4 | AlphaMap8)) && tex->data[1])
+    {
+        const int packed = (format & AlphaMap4) != 0;
+
+        // The HAL expander writes whole blocks, including both nibbles of packed maps.
+        if (shift <= 10 && !(w % (1u << (shift + packed))) && !(h % (1u << shift)))
+            opacity = hal_ExpandAlphaMap(tex->data[1], w, h, shift, packed ? 1 : 2);
+    }
 
     for (int i=0;i<w*h;i++) {
         hal_rgba c={255,255,255,255};
@@ -87,10 +98,15 @@ ushort hal_d3d_CreateTexture(ushort id, hal_tex_info *tex, hal_rgb *pal, ushort 
                 c.r=c.g=c.b=value;
         }
 
+        if (opacity)
+            c.a = opacity[i];
         if ((format&0x4000) && key && c.r==key->r && c.g==key->g && c.b==key->b)
             c.a=0;
         pixels[i]=c;
     }
+
+    if (opacity)
+        gsys_free(opacity);
 
     if (w == ParticleSize && h == ParticleSize) {
         for (int i = 0; i < ParticleSize * ParticleSize; ++i)
@@ -108,10 +124,9 @@ ushort hal_d3d_CreateTexture(ushort id, hal_tex_info *tex, hal_rgb *pal, ushort 
         glTexSubImage2D(GL_TEXTURE_2D,0,0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
     } else {
         glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
-        if (!next_level || (name && name[0]=='s' && name[1]=='k' && name[2]=='y')) {
-            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
-        }
+        const int wrap = next_level && !(name && !strncmp(name, "sky", 3)) ? format : 0;
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap & WrapU ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap & WrapV ? GL_REPEAT : GL_CLAMP_TO_EDGE);
         glGenerateMipmap(GL_TEXTURE_2D);
     }
     return id;
