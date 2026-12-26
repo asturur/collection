@@ -1,4 +1,5 @@
 #include "../flight_mouse.h"
+#include "../flight_bindings.h"
 #include "../options.h"
 #include <cassert>
 #include <cstdio>
@@ -21,9 +22,44 @@ static void check_mouse(int hz)
     assert(mouse.turn == 0 && mouse.pitch == 0);
 }
 
+static void check_bindings() {
+
+    using gog::FlightBindings;
+    FlightBindings bindings;
+    const FlightBindings defaults;
+    assert(bindings.find(false, SDL_SCANCODE_X) == 1);
+    assert(bindings.find(true, SDL_CONTROLLER_BUTTON_B) == 1);
+    assert(!bindings.assign(1, false, SDL_SCANCODE_TAB));
+    assert(!bindings.assign(1, false, SDL_SCANCODE_W));
+    assert(!bindings.assign(1, true, SDL_CONTROLLER_BUTTON_RIGHTSTICK));
+    assert(!bindings.assign(1, true, SDL_CONTROLLER_BUTTON_START));
+    assert(!bindings.assign(1, true, SDL_CONTROLLER_BUTTON_DPAD_UP));
+    assert(bindings.assign(0, false, SDL_SCANCODE_X));
+    assert(bindings.keys[1] == SDL_SCANCODE_SPACE);
+    assert(bindings.assign(1, false, SDL_SCANCODE_T));
+    assert(bindings.assign(1, true, SDL_CONTROLLER_BUTTON_A));
+    assert(bindings.buttons[0] == SDL_CONTROLLER_BUTTON_B);
+    assert(bindings.assign(7, true, SDL_CONTROLLER_BUTTON_LEFTSTICK));
+    assert(bindings.save());
+
+    FlightBindings loaded;
+    assert(loaded.load());
+    assert(loaded.keys == bindings.keys && loaded.buttons == bindings.buttons);
+
+    bindings.keys[1] = bindings.keys[0];
+    assert(bindings.save());
+    assert(!loaded.load() && loaded.keys[1] == SDL_SCANCODE_T);
+    bindings.keys[0] = 9000;
+    assert(bindings.save());
+    assert(!loaded.load());
+    assert(defaults.save());
+    assert(loaded.load() && loaded.keys == defaults.keys && loaded.buttons == defaults.buttons);
+}
+
 int main()
 {
     using namespace mister;
+    check_bindings();
     check_mouse(30);
     check_mouse(60);
     check_mouse(120);

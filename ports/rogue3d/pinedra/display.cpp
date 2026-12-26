@@ -1,5 +1,6 @@
 #include "gog_scene.h"
 #include "flight_mouse.h"
+#include "flight_bindings.h"
 #include "video.h"
 
 SDL_Window *mister_window;
@@ -18,7 +19,8 @@ constexpr unsigned white = 0xe9f3ff;
 constexpr unsigned blue = 0x9bd5ff;
 constexpr const char *models[] = {"xwing"};
 constexpr int craft_names[] = {24};
-enum Screen { Title, Select, Craft, Flight, Options, Pilots, Settings };
+enum Screen { Title, Select, Craft, Flight, Options, Pilots, Settings, Bindings };
+constexpr char controls_title[] = "CONTROLS";
 enum TextId { StartText = 162, OptionsText, BackText, BiographiesText = 172, SettingsText = 177, DefaultsText = 182 };
 enum Key { None, Up, Down, Left, Right, Enter, Back, Graphics, Stats, Fog, Pause, Quit };
 
@@ -61,9 +63,12 @@ struct Game {
     bool paused = false, running = true;
 
     bool invert = false;
-    unsigned long long pressed = 0;
+    unsigned long long pressed = 0, wait_release = 0;
     FlightMouse mouse;
+    FlightBindings bindings;
+    bool listening = false, reserved = false, save_failed = false;
     Game() {
+        bindings.load();
         title.jpeg(a["backdrop/title"]);
         backdrop.jpeg(a["backdrop/back1"]);
 
@@ -95,6 +100,45 @@ struct Game {
         refresh();
     }
 
+    void controls_input(Key k) {
+
+        if (k == Up || k == Down) {
+            constexpr int rows = FlightBindings::count + 1;
+            row = (row + (k == Up ? rows - 1 : 1)) % rows;
+        } else if (k == Enter) {
+            listening = true;
+            reserved = false;
+        } else if (paused && k == Pause) {
+            paused = false;
+        } else if (!paused && k == Back) {
+            go(Options);
+            row = 3;
+        }
+    }
+
+    void capture(bool pad, int code) {
+
+        if (pad ? code == SDL_CONTROLLER_BUTTON_START : code == SDL_SCANCODE_ESCAPE) {
+            listening = false;
+            return;
+        }
+
+        if (row == FlightBindings::count) {
+            if (pad ? code == SDL_CONTROLLER_BUTTON_A : code == SDL_SCANCODE_RETURN)
+                bindings = {};
+            else {
+                listening = false;
+                return;
+            }
+        } else if (!bindings.assign(row, pad, code)) {
+            reserved = true;
+            return;
+        }
+
+        listening = false;
+        save_failed = !bindings.save();
+    }
+
     void input(Key k) {
         using mister::Action;
         if (k == Quit) {
@@ -112,8 +156,13 @@ struct Game {
             return;
         }
 
+        if (screen == Bindings || paused) {
+            controls_input(k);
+            return;
+        }
+
         if (k == Back) {
-            constexpr Screen previous[] = {Title, Title, Select, Craft, Title, Options, Options};
+            constexpr Screen previous[] = {Title, Title, Select, Craft, Title, Options, Options, Options};
             if (screen == Title)
                 running = false;
             else
@@ -143,7 +192,7 @@ struct Game {
                     paused = !paused;
                 break;
             case Options:
-                row = (row + delta + 4) % 4;
+                row = (row + delta + 5) % 5;
                 if (ok) {
                     if (row == 0)
                         go(Pilots);
@@ -151,6 +200,8 @@ struct Game {
                         go(Settings);
                     else if (row == 2)
                         mister::handle(Action::Menu);
+                    else if (row == 3)
+                        go(Bindings);
                     else
                         go(Title);
                 }
@@ -174,6 +225,8 @@ struct Game {
                     mister::set_mouse((mister::options.load().mouse + (k == Left ? 3 : 1)) % 4);
                 else if (ok && row == 2)
                     go(Options);
+                break;
+            case Bindings:
                 break;
         }
     }
@@ -211,6 +264,55 @@ struct Game {
         font.line(text, 320, y, .78f, index == row ? gold : white);
     }
 
+    void draw_controls() {
+
+        constexpr int reset = FlightBindings::count;
+        constexpr int first = 108, spacing = 26;
+        constexpr int action = 122, keyboard = 320, pad = 518;
+        font.line(paused ? "PAUSED   /   CONTROLS" : controls_title, 320, 12, .87f, gold);
+        shade(24, 53, 592, 288, 164);
+        font.line("ACTION", action, 56, .5f, blue);
+        font.line("KEYBOARD", keyboard, 56, .5f, blue);
+        font.line("GAMEPAD", pad, 56, .5f, blue);
+        font.line("STEER", action, 81, .54f, white);
+        font.line("WASD / ARROWS", keyboard, 81, .51f, white, 182);
+        font.line("L STICK / D-PAD", pad, 81, .51f, white, 182);
+        shade(26, first + row * spacing - 3, 588, 25, 238);
+
+        for (int i = 0; i < reset; ++i) {
+            const int y = first + i * spacing;
+            const unsigned color = row == i ? gold : white;
+            const auto code = static_cast<SDL_Scancode>(bindings.keys[i]);
+            std::string button = FlightBindings::button_name(bindings.buttons[i]);
+
+            if (i == 0)
+                button = button == "-" ? "R2" : button + " / R2";
+
+            font.line(FlightBindings::actions[i].label, action, y, .56f, color, 170);
+            font.line(SDL_GetScancodeName(code), keyboard, y, .56f, color, 182);
+            font.line(button, pad, y, .56f, color, 182);
+        }
+
+        font.line("RESTORE DEFAULTS", 320, first + reset * spacing, .51f, row == reset ? gold : blue);
+        const bool enabled = mister::options.load().mouse;
+        font.line(enabled ? "MOUSE   /   MOVE TO STEER    LEFT FIRE    RIGHT TORPEDO" : "MOUSE OFF   /   ENABLE IN SETTINGS",
+                  320, 348, .46f, white);
+        font.line("GRAPHICS  F2 OR R3      PROFILE  F3      FOG  F4", 320, 371, .46f, white);
+        font.line("PAUSE  TAB OR START      EXIT FLIGHT  ESC", 320, 394, .46f, white);
+
+        if (listening) {
+            const char *prompt = row == reset ? "RESTORE ALL BINDINGS?   ENTER OR A TO CONFIRM" :
+                                 reserved ? "RESERVED   /   TRY ANOTHER KEY OR BUTTON" : "PRESS A KEY OR GAMEPAD BUTTON";
+            font.line(prompt, 320, 422, .52f, gold);
+            font.line(row == reset ? "ESC OR START TO CANCEL" : "USED INPUTS SWAP     ESC OR START TO CANCEL",
+                      320, 448, .46f, blue);
+        } else {
+            font.line(save_failed ? "COULD NOT SAVE BINDINGS" : "UP / DOWN TO SELECT     ENTER OR A TO CHANGE",
+                      320, 422, .49f, save_failed ? gold : blue);
+            font.line(paused ? "TAB OR START TO RESUME" : "ESC OR B TO GO BACK", 320, 448, .49f, gold);
+        }
+    }
+
     void draw(float dt) {
         const auto opt = mister::options.load();
         const int panel = mister_height * 4 / 3;
@@ -224,7 +326,7 @@ struct Game {
             glDisable(GL_MULTISAMPLE);
         flat();
 
-        if (screen == Flight)
+        if (screen == Flight && (!paused || mister::selected >= 0))
             return;
 
         if (screen == Title) {
@@ -235,6 +337,10 @@ struct Game {
 
         image(backdrop, 0, 0, 640, 480);
         shade(0, 0, 640, 480, 142);
+        if (screen == Bindings || paused) {
+            draw_controls();
+            return;
+        }
         if (screen == Select) {
             font.line(a.strings[57], 320, 23, .95f, gold);
             image(preview, 128, 77, 384, 240);
@@ -252,7 +358,8 @@ struct Game {
             choice(0, a.strings[BiographiesText], 164);
             choice(1, a.strings[SettingsText], 211);
             choice(2, "GRAPHICS", 258);
-            choice(3, a.strings[BackText], 305);
+            choice(3, controls_title, 305);
+            choice(4, a.strings[BackText], 352);
         } else if (screen == Settings) {
             font.line(a.strings[SettingsText], 320, 62, 1.05f, gold);
             choice(0, invert ? "INVERT PITCH: ON" : "INVERT PITCH: OFF", 148);
@@ -356,6 +463,16 @@ extern "C" float frame_time() {
 static void events(Game &game) {
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
+        const bool keyboard_press = e.type == SDL_KEYDOWN && !e.key.repeat;
+        const bool button_press = e.type == SDL_CONTROLLERBUTTONDOWN && pad &&
+                                  e.cbutton.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad));
+        const int code = button_press ? int(e.cbutton.button) : keyboard_press ? int(e.key.keysym.scancode) : -1;
+
+        if (game.listening && (button_press || keyboard_press)) {
+            game.capture(button_press, code);
+            continue;
+        }
+
         if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_r && mister::selected >= 0)
             mister::handle(mister::Action::Reset);
         if (e.type == SDL_KEYDOWN && !e.key.repeat && game.screen == Title &&
@@ -373,18 +490,17 @@ static void events(Game &game) {
                 if (e.button.button == SDL_BUTTON_RIGHT)
                     game.pressed |= 1u << 14;
             }
-            if (e.type == SDL_KEYDOWN && !e.key.repeat) {
-                if (e.key.keysym.sym == SDLK_c)
-                    game.pressed |= 1u << 1;
-                if (e.key.keysym.sym == SDLK_0)
-                    game.pressed |= 1ull << 33;
+            if (keyboard_press || button_press) {
+                const int index = game.bindings.find(button_press, code);
+                if (index >= 0)
+                    game.pressed |= FlightBindings::actions[index].bit;
             }
         }
         if (e.type == SDL_QUIT)
             game.running = false;
-        if (e.type == SDL_KEYDOWN && !e.key.repeat)
+        if (keyboard_press)
             key = keyboard(e.key.keysym.sym);
-        if (e.type == SDL_CONTROLLERBUTTONDOWN)
+        if (button_press)
             key = button(e.cbutton.button);
         if (e.type == SDL_CONTROLLERDEVICEADDED && !pad)
             pad = SDL_GameControllerOpen(e.cdevice.which);
@@ -395,12 +511,14 @@ static void events(Game &game) {
 
         if (game.screen != Flight && key != None)
             sndFXStart(key == Enter ? 24 : 23, 80, 64);
-        if (game.screen != Flight || mister::selected >= 0 || key == Graphics || key == Stats || key == Fog)
-            game.input(key);
-        else if (key == Pause)
-            game.paused = !game.paused;
-        else if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
+        if (game.screen == Flight && mister::selected < 0 && keyboard_press && e.key.keysym.sym == SDLK_ESCAPE)
             game.running = false;
+        else if (game.screen != Flight || game.paused || mister::selected >= 0 || key == Graphics || key == Stats || key == Fog)
+            game.input(key);
+        else if (key == Pause) {
+            game.row = 0;
+            game.paused = true;
+        }
     }
 }
 
@@ -412,9 +530,6 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
         SDL_PauseAudioDevice(output,1);
     while (game.running && (game.paused || mister::selected >= 0)) {
         game.draw(0);
-        flat();
-        if (mister::selected < 0)
-            game.font.line("PAUSED   /   TAB TO RESUME", 320, 420, .55f, white);
         S30Display_EndFrame();
         events(game);
         last = 0;
@@ -478,19 +593,24 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     }
     *turn = std::clamp(steer + axis(SDL_CONTROLLER_AXIS_LEFTX), -1.f, 1.f);
     *pitch = std::clamp(climb - axis(SDL_CONTROLLER_AXIS_LEFTY), -1.f, 1.f) * (game.invert ? -1 : 1);
-    if (keys[SDL_SCANCODE_SPACE] || held(SDL_CONTROLLER_BUTTON_A) || axis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > .3f)
+    if (axis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > .3f)
         bits |= 1u<<13;
-    if (keys[SDL_SCANCODE_X] || held(SDL_CONTROLLER_BUTTON_B))
-        bits |= 1u<<14;
-    if (keys[SDL_SCANCODE_LSHIFT] || held(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER))
-        bits |= 1u<<12;
-    if (keys[SDL_SCANCODE_LCTRL] || held(SDL_CONTROLLER_BUTTON_LEFTSHOULDER))
-        bits |= 1u<<9;
-    if (keys[SDL_SCANCODE_R] || held(SDL_CONTROLLER_BUTTON_X))
-        bits |= 1u<<16;
-    if (keys[SDL_SCANCODE_F] || held(SDL_CONTROLLER_BUTTON_Y))
-        bits |= 1u<<17;
-    return bits;
+
+    unsigned long long held_actions = 0;
+
+    for (int i = 0; i < FlightBindings::count; ++i) {
+        const auto &action = FlightBindings::actions[i];
+        const int button = game.bindings.buttons[i];
+
+        if (!action.tap && (keys[game.bindings.keys[i]] ||
+            (button != FlightBindings::unbound && held(static_cast<SDL_GameControllerButton>(button)))))
+            held_actions |= action.bit;
+    }
+
+    // Buttons held through the pause menu must be released before firing.
+    game.wait_release = pause ? held_actions : game.wait_release & held_actions & ~bits;
+
+    return bits | (held_actions & ~game.wait_release);
 }
 
 void run(bool offline, const char *script) {

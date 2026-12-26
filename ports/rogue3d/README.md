@@ -27,7 +27,17 @@ Use the GOG offline installer `setup_sw_rogue_squadron3d_2.0.0.3.exe` in Collect
 folder, or supply `DATA.DAT` and `DATA.HDR` from `ROGUE/DATA/OUT` together. The game reads these
 archives from `games/pinedra/rogue3d/` by default. No N64 ROM or Windows game executable is needed.
 
-Press Enter or A three times to select Start, the mission and the X-wing. Use the left stick,
+Press Enter or A three times to select Start, the mission and the X-wing.
+
+Open **Options → Controls** or pause with **Tab / Start** to see the current bindings.
+Select an action with Up or Down, press Enter or A, then press a key or gamepad button.
+Reusing a binding swaps the two actions. Esc or Start cancels capture.
+**Restore Defaults** asks for confirmation. Changes save automatically to `mister-controls.cfg` beside the game data.
+
+Use letters, digits, Space, Shift or Ctrl, or the pad's A, B, X, Y, L1, R1, L3 or Select.
+Steering, mouse controls, R2 fire and menu shortcuts stay fixed. Camera and cockpit start with keyboard bindings only.
+
+By default, use the left stick,
 D-pad, arrow keys or WASD to fly. Fire with A, the right trigger or Space. Use B or X for
 secondary fire, the shoulders or left Ctrl and left Shift for brake and thrust, Start or Tab
 to pause, and R3 or F2 for graphics. C cycles cameras and 0 toggles the cockpit. Esc leaves flight.
