@@ -1,8 +1,8 @@
 # Rogue Squadron 3D
 
-This preview runs **Ambush at Mos Eisley** in the X-wing. You need a local build and your GOG files.
-It includes combat, speech and sound effects. The briefing and hangar are simplified. Campaign progression,
-pilot saves, movies and music are unavailable. Some lighting, transparency and sound effects are approximate.
+This preview includes 16 story missions and three unlockable bonus missions. You need a local build and your GOG files.
+The briefing and hangar are simplified. Multiple pilot profiles, movies and music are unavailable.
+Some lighting, transparency and sound effects are approximate.
 
 ## Build for local use
 
@@ -27,7 +27,15 @@ Use the GOG offline installer `setup_sw_rogue_squadron3d_2.0.0.3.exe` in Collect
 folder, or supply `DATA.DAT` and `DATA.HDR` from `ROGUE/DATA/OUT` together. The game reads these
 archives from `games/pinedra/rogue3d/` by default. No N64 ROM or Windows game executable is needed.
 
-Press Enter or A three times to select Start, the mission and the X-wing.
+Choose **Start** to resume at the next mission. Use Left and Right on the mission and craft
+screens to cycle unlocked choices. Press Enter or A to select, then again to launch.
+Each story victory unlocks the next mission. Earn at least bronze, silver or gold across
+all 16 story missions to open the corresponding bonus mission. Replay eligible missions
+to fly the Naboo Starfighter. For example, after winning at Mos Eisley, select mission 1
+and press Right on the X-wing screen.
+
+**Graphics → Bloom** controls laser halos and engine glow on craft with animated exhaust
+flares. Choose Off, Normal (default) or Strong. The glow brightens under acceleration.
 
 Press **Esc, Tab or Start** during flight to open the pause menu. Choose **Controls** to
 change bindings or **Graphics** to adjust the picture. Esc or B backs out of either page
@@ -35,9 +43,10 @@ and keeps the flight paused. Choose **Resume** or press Esc, Tab or Start again 
 **Return to Title** requires confirmation with Enter or A. Esc cancels the prompt.
 At the title screen, Esc exits to the Collection.
 
-After a win, failure or game over, review the mission statistics and press Enter or A
-to return to the title. Medals appear on the results screen for qualifying wins.
-The results last until you leave that screen.
+Wins automatically save completed missions, best medals and upgrades to a single
+`campaign.sav` beside the game data. Each launch starts with three lives.
+Press Enter or A on the results screen to continue to mission selection, or Esc or B
+to return to the title. A failed mission leaves your previous save intact.
 
 You can also open **Options → Controls** from the title screen.
 Select an action with Up or Down, press Enter or A, then press a key or gamepad button.
@@ -53,7 +62,7 @@ secondary fire, the shoulders or left Ctrl and left Shift for brake and thrust,
 and R3 or F2 for graphics. C cycles cameras and 0 toggles the cockpit.
 
 Move the mouse to steer and pitch. Stop moving to return to neutral. Hold left click for
-lasers. Right-click once per proton torpedo. The X-wing starts with six.
+lasers. Right-click to fire the secondary weapon, which depends on the craft and mission.
 
 Under **Pause → Flight Settings** or **Options → Settings**, toggle **Invert Mouse Y**, **Invert Gamepad Y**
 or **Invert Keyboard Y** independently. The gamepad switch covers the left stick and D-pad.

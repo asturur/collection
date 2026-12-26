@@ -11,7 +11,7 @@ namespace mister {
 static constexpr char config[] = "mister-video.cfg";
 static constexpr char temporary[] = "mister-video.cfg.tmp";
 static constexpr char format[] = "distance=%u\nfog=%u\nfilter=%u\nprofile=%u\nresolution=%u\nmipmaps=%u\nmsaa=%u\naspect=%u\nmouse=%u\n"
-                                 "invert_mouse_y=%u\ninvert_pad_y=%u\ninvert_keyboard_y=%u\n";
+                                 "invert_mouse_y=%u\ninvert_pad_y=%u\ninvert_keyboard_y=%u\nbloom=%u\n";
 static std::atomic<bool> save_failed;
 
 void load_options()
@@ -25,9 +25,9 @@ void load_options()
     }
 
     unsigned d, f, t, p, r = 0, m = 1, a = 1, aspect = 0, mouse = 2;
-    unsigned mouse_y = 0, pad_y = 0, keyboard_y = 0;
+    unsigned mouse_y = 0, pad_y = 0, keyboard_y = 0, bloom = 1;
     const int fields = fscanf(file, format, &d, &f, &t, &p, &r, &m, &a, &aspect, &mouse,
-                              &mouse_y, &pad_y, &keyboard_y);
+                              &mouse_y, &pad_y, &keyboard_y, &bloom);
     fclose(file);
 
     if (fields == 4 && f <= 2) {
@@ -40,7 +40,7 @@ void load_options()
 
     if (d < distance_count && f <= Off && t <= 1 && p <= 2 && mode_index(aspect, r) >= 0 && m <= 2 && a <= 1 && mouse <= 3)
     {
-        options.store({d, f, t, p, r, m, a, aspect, mouse, mouse_y == 1, pad_y == 1, keyboard_y == 1});
+        options.store({d, f, t, p, r, m, a, aspect, mouse, mouse_y == 1, pad_y == 1, keyboard_y == 1, bloom <= 2 ? bloom : 1});
     }
 }
 
@@ -56,7 +56,7 @@ static bool save(Options v)
 
     const int n = fprintf(file, format, unsigned(v.distance), unsigned(v.fog), unsigned(v.filter),
                           unsigned(v.profile), unsigned(v.resolution), unsigned(v.mipmaps), unsigned(v.msaa), unsigned(v.aspect), unsigned(v.mouse),
-                          unsigned(v.invert_mouse), unsigned(v.invert_pad), unsigned(v.invert_keyboard));
+                          unsigned(v.invert_mouse), unsigned(v.invert_pad), unsigned(v.invert_keyboard), unsigned(v.bloom));
 
     return fclose(file) == 0 && n > 0 && rename(temporary, config) == 0;
 }
@@ -132,6 +132,9 @@ bool handle(Action action)
                 break;
             case Antialias:
                 v.msaa ^= 1;
+                break;
+            case Bloom:
+                v.bloom = (v.bloom + delta + 3) % 3;
                 break;
             case Profile:
                 v.profile = (v.profile + delta + 3) % 3;
@@ -237,13 +240,14 @@ void draw_menu(int width, int height)
     constexpr unsigned white = 0xe7f4ff;
     constexpr unsigned ink = 0x091625;
     constexpr unsigned dim = 0x98b7cf;
-    constexpr const char *labels[] = {"Draw distance", "Fog range", "3D filtering", "Mipmaps", "Aspect ratio", "Resolution", "Anti-aliasing", "Performance"};
+    constexpr const char *labels[] = {"Draw distance", "Fog range", "3D filtering", "Mipmaps", "Aspect ratio", "Resolution", "Anti-aliasing", "Bloom", "Performance"};
+    constexpr const char *glow[] = {"Off", "Normal", "Strong"};
     constexpr const char *distance[] = {"1.0x", "1.1x", "1.2x", "1.3x", "1.5x"};
     constexpr const char *fog[] = {"Full", "Last 50%", "Last 35%", "Last 15%", "Off"};
     constexpr const char *mips[] = {"Off", "Single level", "Blended"};
     constexpr const char *stats[] = {"Off", "Compact", "Detailed"};
     const char *values[] = {distance[v.distance], fog[v.fog], v.filter ? "Nearest" : "Original",
-                            mips[v.mipmaps], aspects[v.aspect], v.mode().label, v.msaa ? "2x MSAA" : "Off", stats[v.profile]};
+                            mips[v.mipmaps], aspects[v.aspect], v.mode().label, v.msaa ? "2x MSAA" : "Off", glow[v.bloom], stats[v.profile]};
 
     glPushAttrib(GL_ALL_ATTRIB_BITS);
     const int panel = height * 4 / 3;
@@ -271,7 +275,7 @@ void draw_menu(int width, int height)
     box(84, 43, 472, 394, ink, 240);
     box(84, 43, 472, 4, gold);
     box(108, 106, 424, 1, 0x415572);
-    box(108, 115 + row * 31, 424, 29, gold);
+    box(108, 113 + row * 27, 424, 27, gold);
     box(108, 365, 424, 1, 0x415572);
 
     bind_font();
@@ -281,7 +285,7 @@ void draw_menu(int width, int height)
     text(391, 71, 0.47f, dim, "PINEDRA   /   F2");
 
     for (int i = 0; i < Count; ++i) {
-        const int y = 119 + i * 31;
+        const int y = 116 + i * 27;
         text(121, y, 0.62f, row == i ? ink : white, labels[i]);
         text(364, y, 0.62f, row == i ? ink : gold, values[i]);
 

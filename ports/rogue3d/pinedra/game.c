@@ -117,7 +117,33 @@ void title_draw(int row,float dt)
     hal_DrawView(&View);
 }
 
-MissionResult mission_start(void)
+void campaign_apply(const CampaignData *save)
+{
+    current_progress.game_started = 1;
+    current_progress.max_level = 0;
+
+    for (int i = 0; i < MissionCount; ++i) {
+        current_progress.level_medals[i] = save->medals[i];
+        if (save->completed & (1u << i))
+            current_progress.max_level = i + 1;
+    }
+
+    current_game.Options[0] |= save->upgrades;
+    current_progress.rank[0] = medals_GetRank(current_progress.level_medals);
+    main_frontend_AwardMedalBonuses(current_progress.level_medals);
+}
+
+unsigned mission_crafts(int level)
+{
+    return main_frontend_GetUnlockedCraftMask(level) & ((1u << CraftCount) - 1);
+}
+
+int mission_default(int level)
+{
+    return main_frontend_level_crafts[level];
+}
+
+MissionResult mission_start(int level, int craft, CampaignData *save)
 {
     TextResource_Free();
     fonts_UnloadFont(5);
@@ -125,8 +151,8 @@ MissionResult mission_start(void)
     hal_DeleteAllMaterials();
     extern void scene_textures(void);
     scene_textures();
-    current_game.Level=0;
-    current_game.Craft=0;
+    current_game.Level = level;
+    current_game.Craft = craft;
     current_game.Weapon = main_frontend_GetCraftWeapon(current_game.Level, current_game.Craft, 0);
     game_loop_first_attempt=true;
     params_InitLevel();
@@ -145,9 +171,18 @@ MissionResult mission_start(void)
     level_script_CalculateFriendliesSaved();
     unsigned medal = 0;
 
-    if (outcome == MissionComplete && asset_size("medal_info") >= 3 * sizeof(*RawRequirements)) {
+    if (outcome == MissionComplete && asset_size("medal_info") >= MissionCount * 3 * sizeof(*RawRequirements)) {
         medals_LoadRequirements();
         medal = medals_GetMedal(current_game.Level, stats);
+    }
+
+    if (outcome == MissionComplete) {
+        load_save_AwardLevelUpgrade(level);
+        save->upgrades = current_game.Options[0] & CraftUpgrades;
+        save->completed |= 1u << level;
+
+        if (medal <= 3 && medal > save->medals[level])
+            save->medals[level] = medal;
     }
 
     return (MissionResult){outcome, stats->Time, stats->ShotsFired, stats->ShotsHit,

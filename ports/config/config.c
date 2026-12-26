@@ -235,7 +235,7 @@ static const game GAMES[] = {
     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
     { "rogue3d", "Rogue Squadron 3D", "rogue3d", "run", "rogue3d", "Scoundrel",
-      { "DATA.DAT" }, { "Mos Eisley" }, "", "Local build and DATA.HDR and DATA.DAT from GOG 2.0.0.3", NULL, NULL },
+      { "DATA.DAT" }, { "Campaign" }, "", "Local build and DATA.HDR and DATA.DAT from GOG 2.0.0.3", NULL, NULL },
     { "darkforces", "Dark Forces", "darkforces", "run", "darkforces-mister", "The Force Engine",
       { "DARK.GOB" }, { "Full game" }, "", "Four GOB files and the LFD folder from Dark Forces", NULL, NULL },
     /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
@@ -9118,7 +9118,7 @@ static const struct { const char *id, *text; } DESCS[] = {
                        "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                        "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
                        "https://github.com/Turbochop/pilotwings64-pinedra" },
-    { "rogue3d", "Star Wars: Rogue Squadron 3D (1998). Defend Mos Eisley in an X-wing. First mission only. "
+    { "rogue3d", "Star Wars: Rogue Squadron 3D (1998). Fly 16 campaign missions and unlock three bonus missions. "
                  "Requires a local build and GOG 2.0.0.3. A selects and fires, B launches a secondary weapon, "
                  "Start pauses and R3 opens Graphics. Scoundrel port by Andrea Bogazzi. "
                  "https://github.com/pinedra-collection/collection/tree/main/ports/rogue3d" },

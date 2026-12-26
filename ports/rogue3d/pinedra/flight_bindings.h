@@ -16,7 +16,7 @@ struct FlightBindings {
 
     static constexpr Action actions[] = {
         {"LASERS",       1ull << 13, false},
-        {"TORPEDO",      1ull << 14, false},
+        {"SECONDARY",    1ull << 14, false},
         {"THRUST",       1ull << 12, false},
         {"BRAKE",        1ull << 9,  false},
         {"ROLL",         1ull << 16, false},

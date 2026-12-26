@@ -158,6 +158,9 @@ struct Archive {
         auto it = files.find("data/" + key);
 
         if (it == files.end())
+            it = files.find("data2/" + key);
+
+        if (it == files.end())
             throw std::runtime_error("Missing PC asset " + key);
 
         return it->second;

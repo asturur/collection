@@ -2,6 +2,7 @@
 #include "flight_mouse.h"
 #include "flight_bindings.h"
 #include "video.h"
+#include "campaign.h"
 #include <unistd.h>
 
 SDL_Window *mister_window;
@@ -18,8 +19,9 @@ namespace gog {
 constexpr unsigned gold = 0xffd24b;
 constexpr unsigned white = 0xe9f3ff;
 constexpr unsigned blue = 0x9bd5ff;
-constexpr const char *models[] = {"xwing"};
-constexpr int craft_names[] = {24};
+constexpr const char *models[] = {"xwing", "ywing", "awing", "vwing", "snowspeeder", "falcon", "tieinter", "t16", "koelsch"};
+static_assert(std::size(models) == CraftCount);
+constexpr const char *medal_names[] = {"", "BRONZE", "SILVER", "GOLD"};
 enum Screen { Title, Select, Craft, Flight, Options, Pilots, Settings, Bindings, Results };
 constexpr char controls_title[] = "CONTROLS";
 constexpr char flight_title[] = "FLIGHT SETTINGS";
@@ -62,6 +64,9 @@ struct Game {
     int row = 0, level = 0, craft = 0, pilot = 0;
     Screen screen = Title;
     MissionResult result{};
+    Campaign campaign;
+    bool progress_saved = true;
+    int next_level = -1;
     float angle = 0;
     enum class PausePage { Closed, Menu, Controls, FlightSettings };
     enum PauseRow { Resume, EditControls, EditGraphics, EditFlight, ReturnToTitle, PauseRows };
@@ -86,14 +91,17 @@ struct Game {
     }
 
     void load_craft() {
-        ship = std::make_unique<Model>(a, std::string("pl_crafts/") + models[craft]);
+        const char *folder = craft == 6 ? "imp_stuff/" : craft == 8 ? "" : "pl_crafts/";
+        ship = std::make_unique<Model>(a, std::string(folder) + models[craft]);
 
         angle = 140;
     }
 
     void refresh() {
-        if (screen == Select)
+        if (screen == Select) {
+            craft = mission_default(level);
             preview.jpeg(a["backdrop/level" + std::to_string(level)]);
+        }
         if (screen == Craft)
             load_craft();
         if (screen == Pilots) {
@@ -261,6 +269,13 @@ struct Game {
 
         if (screen == Results) {
             if (k == Enter || k == Back || k == Pause) {
+                if (k != Back) {
+                    next_level = level;
+
+                    if (result.outcome == MissionComplete && progress_saved)
+                        next_level = campaign.resume();
+                }
+
                 return_to_title = true;
                 running = false;
             }
@@ -286,10 +301,29 @@ struct Game {
                     go(row == 0 ? Select : Options);
                 break;
             case Select:
+                if (delta) {
+                    const int count = campaign.last() + 1;
+                    level = (level + count + delta) % count;
+                    refresh();
+                }
+
                 if (ok)
                     go(Craft);
                 break;
             case Craft:
+                if (delta) {
+                    const unsigned mask = mission_crafts(level);
+
+                    for (int i = 0; i < CraftCount; ++i) {
+                        craft = (craft + CraftCount + delta) % CraftCount;
+
+                        if (mask & (1u << craft))
+                            break;
+                    }
+
+                    refresh();
+                }
+
                 if (ok)
                     go(Flight);
                 break;
@@ -364,9 +398,9 @@ struct Game {
 
     void draw_results() {
 
-        const char *heading = result.outcome == MissionComplete ? "MISSION COMPLETE" :
+        const char *heading = result.outcome == MissionComplete && level == StoryCount - 1 ? "CAMPAIGN COMPLETE" :
+                              result.outcome == MissionComplete ? "MISSION COMPLETE" :
                               result.outcome == MissionGameOver ? "GAME OVER" : "MISSION FAILED";
-        constexpr const char *medals[] = {"", "BRONZE MEDAL", "SILVER MEDAL", "GOLD MEDAL"};
         char elapsed[24];
         std::snprintf(elapsed, sizeof elapsed, "%u:%02u", result.seconds / 60, result.seconds % 60);
 
@@ -387,10 +421,14 @@ struct Game {
         stat(4, "FRIENDLIES SAVED", std::to_string(result.saved));
         stat(5, "BONUSES", std::to_string(result.bonus));
 
-        if (result.medal > 0 && result.medal < std::size(medals))
-            font.line(medals[result.medal], 320, 376, .76f, gold);
+        if (!progress_saved)
+            font.line("PROGRESS NOT SAVED", 320, 376, .70f, gold);
+        else if (result.medal > 0 && result.medal < std::size(medal_names))
+            font.line(std::string(medal_names[result.medal]) + " MEDAL", 320, 376, .76f, gold);
+        else if (result.outcome == MissionComplete && level == StoryCount - 1)
+            font.line("EARN BRONZE ON EVERY MISSION TO UNLOCK BONUS 1", 320, 376, .52f, gold);
 
-        font.line("ENTER / A TO RETURN TO TITLE", 320, 434, .55f, blue);
+        font.line("ENTER / A   MISSIONS       ESC / B   TITLE", 320, 434, .53f, blue);
     }
 
     void draw_pause() {
@@ -444,7 +482,7 @@ struct Game {
         font.line("RESTORE DEFAULTS", 320, first + reset_row * spacing, .51f, row == reset_row ? gold : blue);
 
         const bool enabled = mister::options.load().mouse;
-        font.line(enabled ? "MOUSE   /   MOVE TO STEER    LEFT FIRE    RIGHT TORPEDO" : "MOUSE OFF   /   ENABLE IN SETTINGS",
+        font.line(enabled ? "MOUSE   /   MOVE TO STEER    LEFT FIRE    RIGHT SECONDARY" : "MOUSE OFF   /   ENABLE IN SETTINGS",
                   320, 348, .46f, white);
         font.line("GRAPHICS  F2 OR R3      PROFILE  F3      FOG  F4", 320, 371, .46f, white);
 
@@ -501,17 +539,33 @@ struct Game {
             return;
         }
         if (screen == Select) {
-            font.line(a.strings[57], 320, 23, .95f, gold);
+            const bool story = level < StoryCount;
+            const int index = story ? level + 1 : level - StoryCount + 1;
+            std::string caption = (story ? "MISSION " : "BONUS ") + std::to_string(index) + (story ? " / 16" : " / 3");
+
+            if (campaign.last())
+                caption = "<   " + caption + "   >";
+
+            font.line(caption, 320, 20, .9f, gold);
             image(preview, 128, 77, 384, 240);
-            font.line(a.strings[level], 320, 325, .72f, gold);
-            paragraph(a.strings[33 + level], 320, 365, 554, .48f, 4);
+            font.line(a.strings[level], 320, 322, .72f, gold, 600);
+            paragraph(a.strings[33 + level], 320, 358, 554, .48f, 4);
+            const char *status = campaign.medals[level] ? medal_names[campaign.medals[level]] :
+                                 campaign.completed & (1u << level) ? "COMPLETE" : "NEW";
+            const std::string label = campaign.writable ? status : "SAVE UNREADABLE";
+            font.line(label + "       ENTER / A   SELECT       ESC / B   BACK", 320, 447, .48f, blue);
+            return;
         } else if (screen == Craft) {
             if (mister::selected < 0)
                 angle = std::fmod(angle + dt * 30, 360.f);
             ship->ship(angle, 0, false);
             flat();
             font.line(a.strings[56], 320, 22, .9f, gold);
-            font.line(a.strings[craft_names[craft]], 320, 383, .82f, gold);
+            const bool multiple = mission_crafts(level) != (1u << craft);
+            const auto &name = a.strings[24 + craft];
+            font.line(multiple ? "<   " + name + "   >" : name, 320, 383, .82f, gold);
+            font.line("ENTER / A   LAUNCH       ESC / B   BACK", 320, 434, .52f, blue);
+            return;
         } else if (screen == Options) {
             font.line(a.strings[OptionsText], 320, 62, 1.15f, gold);
             choice(0, a.strings[BiographiesText], 164);
@@ -539,8 +593,7 @@ struct Game {
             paragraph(a.strings[66 + pilot], 320, 306, 546, .47f, 7);
         }
 
-        font.line(screen == Craft ? "ENTER / START MISSION       ESC / BACK" : "ENTER / SELECT       ESC / BACK",
-                  320, 448, .45f, blue);
+        font.line("ENTER / SELECT       ESC / BACK", 320, 448, .45f, blue);
     }
 };
 
@@ -641,6 +694,7 @@ static void events(Game &game) {
         if (e.type == SDL_KEYDOWN && !e.key.repeat && game.screen == Title &&
             mister::selected < 0 && !testing && (e.key.keysym.sym == SDLK_F6 || e.key.keysym.sym == SDLK_F7)) {
             benchmark = e.key.keysym.sym == SDLK_F7 ? BenchmarkTurn : BenchmarkStraight;
+            game.level = game.craft = 0;
             game.screen = Flight;
             break;
         }
@@ -783,7 +837,7 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     return bits | (held_actions & ~game.wait_release);
 }
 
-bool run(bool offline, const char *script) {
+bool run(bool offline, const char *script, int &next_level) {
     Game game;
     active = &game;
     testing = offline;
@@ -802,6 +856,16 @@ bool run(bool offline, const char *script) {
     for (auto &[name, data] : game.a.files)
         register_asset(name.c_str()+name.find('/')+1, data.p, data.size);
     title_start();
+    if (!game.campaign.load())
+        puts("Campaign save unreadable, preserving the original file");
+    campaign_apply(&game.campaign);
+    game.level = game.campaign.resume();
+
+    if (!offline && !strncmp(script, "--select=", 9)) {
+        game.level = std::clamp(atoi(script + 9), 0, game.campaign.last());
+        game.go(Select);
+    }
+
     load_effects();
     if (!offline)
         start_audio();
@@ -819,7 +883,7 @@ bool run(bool offline, const char *script) {
             if (!offline && !benchmark)
                 capture_flight_mouse(mister::options.load().mouse != 0);
             last = 0;
-            game.result = mission_start();
+            game.result = mission_start(game.level, game.craft, &game.campaign);
             if (!offline && !benchmark)
                 capture_flight_mouse(false);
 
@@ -828,6 +892,12 @@ bool run(bool offline, const char *script) {
 
             if (output)
                 SDL_PauseAudioDevice(output, 1);
+
+            if (game.result.outcome == MissionComplete) {
+                game.progress_saved = game.campaign.store();
+                printf("campaign saved=%d completed=%05x next=%d\n", game.progress_saved,
+                       game.campaign.completed, game.campaign.resume());
+            }
 
             game.go(Results);
             last = 0;
@@ -845,6 +915,7 @@ bool run(bool offline, const char *script) {
     if (pad)
         SDL_GameControllerClose(pad);
 
+    next_level = game.next_level;
     return game.return_to_title;
 }
 
@@ -883,10 +954,11 @@ int main(int argc, char **argv) {
 
     mister_open();
     int status = 0;
+    int next_level = -1;
     bool return_to_title = false;
 
     try {
-        return_to_title = gog::run(offline, argc > 1 ? argv[1] : "");
+        return_to_title = gog::run(offline, argc > 1 ? argv[1] : "", next_level);
     } catch (const std::exception &error) {
         puts(error.what());
         status = 1;
@@ -899,7 +971,9 @@ int main(int argc, char **argv) {
 
     // Mission startup destroys the frontend pools and replaces global engine state.
     if (return_to_title && !offline) {
-        execl("/proc/self/exe", program, "--resolution", mister::options.load().mode().label, (char *)nullptr);
+        const auto select = "--select=" + std::to_string(next_level);
+        execl("/proc/self/exe", program, "--resolution", mister::options.load().mode().label,
+              next_level < 0 ? nullptr : select.c_str(), (char *)nullptr);
         std::perror("Could not restart the title screen");
         return 1;
     }
@@ -907,8 +981,9 @@ int main(int argc, char **argv) {
     return status;
 }
 
-extern "C" float video_options(int *filter) {
+extern "C" float video_options(int *filter, int *bloom) {
     auto o = mister::options.load();
+    *bloom = o.bloom;
     *filter = o.filter ? 3 : o.mipmaps;
     if (o.msaa)
         glEnable(GL_MULTISAMPLE);

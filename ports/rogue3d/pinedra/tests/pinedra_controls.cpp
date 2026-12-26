@@ -1,6 +1,7 @@
 #include "../flight_mouse.h"
 #include "../flight_bindings.h"
 #include "../options.h"
+#include "../campaign.h"
 #include <cassert>
 #include <cstdio>
 
@@ -89,9 +90,47 @@ static void check_bindings() {
     assert(loaded.load() && loaded.keys == defaults.keys && loaded.buttons == defaults.buttons);
 }
 
+static void check_campaign()
+{
+    Campaign save;
+    assert(save.last() == 0 && save.resume() == 0);
+
+    for (int i = 0; i < StoryCount; ++i) {
+        assert(save.resume() == i);
+        save.completed |= 1u << i;
+        assert(save.valid());
+    }
+
+    assert(save.last() == StoryCount - 1);
+
+    for (int tier = 1; tier <= 3; ++tier) {
+        std::fill_n(save.medals, StoryCount - 1, tier);
+        assert(save.last() == StoryCount - 2 + tier);
+        save.medals[StoryCount - 1] = tier;
+        assert(save.last() == StoryCount - 1 + tier);
+        assert(save.resume() == save.last());
+        save.completed |= 1u << save.last();
+    }
+
+    save.upgrades = CraftUpgrades;
+    assert(save.store());
+    Campaign loaded;
+    assert(loaded.load() && loaded.resume() == MissionCount - 1);
+    assert(loaded.upgrades == save.upgrades && loaded.completed == save.completed);
+    loaded.medals[0] = 4;
+    assert(!loaded.store());
+    FILE *broken = fopen(Campaign::path, "w");
+    assert(broken);
+    fputs("RS3D 1 00001", broken);
+    fclose(broken);
+    assert(!save.load() && !save.store());
+    assert(!std::remove(Campaign::path));
+}
+
 int main()
 {
     using namespace mister;
+    check_campaign();
     check_bindings();
     check_pitch();
     check_mouse(30);
@@ -105,6 +144,14 @@ int main()
     load_options();
     assert(options.load().mode().width == 1280 && options.load().mouse == 2);
     auto legacy = options.load();
+    assert(legacy.bloom == 1);
+    selected = Bloom;
+    handle(Action::Right);
+    options.store({});
+    load_options();
+    assert(options.load().bloom == 2);
+    handle(Action::Right);
+    assert(options.load().bloom == 0);
     assert(!legacy.invert_mouse && !legacy.invert_pad && !legacy.invert_keyboard);
     legacy.mouse = 3;
     assert(save_options(legacy));

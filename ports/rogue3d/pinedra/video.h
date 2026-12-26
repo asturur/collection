@@ -26,7 +26,16 @@ typedef struct {
     unsigned outcome, seconds, shots, hits, accuracy, kills, saved, bonus, medal;
 } MissionResult;
 
-MissionResult mission_start(void);
+enum { StoryCount = 16, MissionCount = 19, CraftCount = 9, CraftUpgrades = 0x3fc00 };
+typedef struct {
+    unsigned completed, upgrades;
+    unsigned char medals[MissionCount];
+} CampaignData;
+
+void campaign_apply(const CampaignData *save);
+unsigned mission_crafts(int level);
+int mission_default(int level);
+MissionResult mission_start(int level, int craft, CampaignData *save);
 
 #ifdef __cplusplus
 }

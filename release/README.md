@@ -35,7 +35,7 @@ This release has:
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
-- Star Wars: Rogue Squadron 3D (Scoundrel, first mission, local build by Andrea Bogazzi)
+- Star Wars: Rogue Squadron 3D (Scoundrel, campaign, local build by Andrea Bogazzi)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
   games' own programs, drawn by the Pinedra SPEC VR2 core)
 - Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
@@ -277,7 +277,7 @@ Steam). An original CD version works too, in English and patched to 1.05:
 from its folder copy `Update.big` as well, which holds the patch's data.
 Add the `Movies` folder if you want the cutscenes.
 
-Rogue Squadron 3D runs Ambush at Mos Eisley. Build the program locally
+Rogue Squadron 3D includes 16 story missions and three bonus missions. Build the program locally
 following [the port guide](../ports/rogue3d/README.md) and copy it to
 `pinedra/rogue3d/rogue3d` on your card. Collection supplies the launcher.
 Use GOG's `setup_sw_rogue_squadron3d_2.0.0.3.exe`, or both `DATA.HDR` and

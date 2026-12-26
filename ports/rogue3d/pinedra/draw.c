@@ -19,7 +19,8 @@ void scene_textures(void) { next_level=1; }
 static float focal_pixels;
 static float fog_start, fog_end, fog_color[4];
 int cockpit_radar_drawn;
-extern float video_options(int *filter);
+static int bloom;
+extern float video_options(int *filter, int *bloom);
 
 void init_draw(void)
 {
@@ -489,6 +490,209 @@ static void sprites(sfx_sprite *s, hal_matrix *world)
     profile_stage(Geometry);
 }
 
+typedef struct {
+    hal_vec3 start, end;
+    float radius;
+    hal_rgba color;
+} Halo;
+
+enum { HaloLimit = 96, HaloSize = 32 };
+static Halo halos[HaloLimit];
+static int halo_count;
+static GLuint halo_texture;
+static hal_mesh *exhaust;
+
+// These ships use animated exhaust geometry instead of the flat trail faces.
+static void exhaust_halos(hal_mesh *m, hal_matrix *world)
+{
+    const bool naboo = current_game.Craft == 8;
+    const hal_vec3s *v = m->vertices;
+    const float boost = __builtin_fminf(1, __builtin_fmaxf(0, (players[0].craft.speed - 3) * .75f));
+    const uchar power = (bloom == 2 ? 157 : 107) + 85 * boost;
+    const hal_rgba blue = {63,126,255,power};
+    const float scale = __builtin_sqrtf(world->rot[0]*world->rot[0] + world->rot[3]*world->rot[3] + world->rot[6]*world->rot[6]);
+
+    if (m->vertex_num != (naboo ? 16 : 15) || halo_count > HaloLimit - 8)
+        return;
+
+    // Two four-point nozzles on the N-1, five points along the Falcon's rear arc.
+    const int stride = naboo ? 4 : 1;
+    const float width = scale * (naboo ? 3.2f : 5.2f) * (1 + .45f * boost);
+    hal_vec3 arc[5];
+
+    for (int i = 0; i < (naboo ? 2 : 5); ++i) {
+        hal_vec3 center = {0};
+
+        for (int j = 0; j < stride; ++j) {
+            const hal_vec3s p = v[i*stride + j];
+            center.x += p.x / (256.f * stride);
+            center.y += p.y / (256.f * stride);
+            center.z += p.z / (256.f * stride);
+        }
+
+        hal_mtx_TransformPoint(world, &center, &arc[i]);
+        arc[i].z -= .18f * width;
+
+        if (naboo) {
+            halos[halo_count++] = (Halo){arc[i],arc[i],width,blue};
+            halos[halo_count++] = (Halo){arc[i],arc[i],width*.45f,{173,234,255,power}};
+        } else if (i) {
+            halos[halo_count++] = (Halo){arc[i],arc[i > 2 ? i-2 : 0],width,blue};
+        }
+    }
+}
+
+static void engine_halos(hal_mesh *m, hal_matrix *world)
+{
+    const hal_vec3s *points = m->vertices;
+    const float boost = __builtin_fminf(1, __builtin_fmaxf(0, (trails_length - 1) * 4.f));
+    const uchar power = (bloom == 2 ? 145 : 88) + 99 * boost;
+    const hal_rgba tint = current_game.Craft == 2 ? (hal_rgba){255,151,64,power} : (hal_rgba){255,76,108,power};
+    const uint *face = m->list.face->faces;
+
+    for (unsigned i = 0; i < m->list.face->face_num && halo_count < HaloLimit; ++i) {
+        const ushort *vi = (const ushort *)(face + ((face[1] >> 18) & 63));
+        const bool hidden = (face[0] & 256) != 0;
+        face += (face[1] >> 24) & 63;
+
+        if (hidden)
+            continue;
+
+        hal_vec3 center = {0}, pos, edge;
+
+        for (int j = 0; j < 4; ++j) {
+            center.x += points[vi[j]].x / 1024.f;
+            center.y += points[vi[j]].y / 1024.f;
+            center.z += points[vi[j]].z / 1024.f;
+        }
+
+        const hal_vec3s v = points[vi[0]];
+        hal_vec3 corner = {v.x / 256.f, v.y / 256.f, v.z / 256.f};
+        hal_mtx_TransformPoint(world, &center, &pos);
+        hal_mtx_TransformPoint(world, &corner, &edge);
+        const float dx = pos.x - edge.x, dy = pos.y - edge.y, dz = pos.z - edge.z;
+        const float radius = __builtin_sqrtf(dx*dx + dy*dy + dz*dz);
+        // Bring the glow just in front of the flickering exhaust cone.
+        pos.z -= 1.15f * radius;
+        halos[halo_count++] = (Halo){pos, pos, radius * (1.55f + .3f * boost), tint};
+
+        if (halo_count < HaloLimit)
+            halos[halo_count++] = (Halo){pos, pos, radius * .62f, {255,217,204, power + 10}};
+    }
+}
+
+static void collect_halos(hal_mesh *m, hal_matrix *world)
+{
+    if (m == exhaust) {
+        exhaust_halos(m, world);
+        return;
+    }
+
+    for (int i = 0; i < trails_num_glows; ++i) {
+        if (m == trails_glow_snodes[i]->fn) {
+            engine_halos(m, world);
+            return;
+        }
+    }
+
+    // The bolt models run along local Z. The instance matrix carries the shot length.
+    static const int types[] = {0, 2, 12};
+    static const hal_rgba colors[] = {{255,37,29,170}, {49,255,86,170}, {75,139,255,170}};
+
+    for (int i = 0; i < 3; ++i) {
+        hob_object *model = wpn_models[types[i]];
+
+        if (!model || model->root->meshes != m)
+            continue;
+
+        if (halo_count >= HaloLimit - 8)
+            return;
+
+        hal_vec3 tail = {0,0,-.52f}, head = {0,0,.24f}, side = {.17f,0,0}, edge;
+        Halo *h = &halos[halo_count++];
+        hal_mtx_TransformPoint(world, &tail, &h->start);
+        hal_mtx_TransformPoint(world, &head, &h->end);
+        hal_mtx_TransformPoint(world, &side, &edge);
+        const float dx = edge.x - world->pos[0], dy = edge.y - world->pos[1], dz = edge.z - world->pos[2];
+        h->radius = __builtin_sqrtf(dx*dx + dy*dy + dz*dz);
+        h->color = colors[i];
+        h->color.a = bloom == 2 ? 248 : 164;
+        h->start.z -= .4f * h->radius;
+        h->end.z -= .4f * h->radius;
+        halos[halo_count++] = (Halo){h->start, h->end, .37f * h->radius, {255,241,222,h->color.a}};
+        return;
+    }
+}
+
+static void draw_halos(void)
+{
+    if (!halo_count)
+        return;
+
+    bound = -1;
+    glEnable(GL_TEXTURE_2D);
+
+    if (!halo_texture) {
+        hal_rgba pixels[HaloSize * HaloSize];
+
+        for (int i = 0; i < HaloSize * HaloSize; ++i) {
+            const float x = (2 * (i % HaloSize) + 1.f) / HaloSize - 1;
+            const float y = (2 * (i / HaloSize) + 1.f) / HaloSize - 1;
+            const float f = __builtin_fmaxf(0, 1 - __builtin_sqrtf(x*x + y*y));
+            pixels[i] = (hal_rgba){255,255,255,255 * f * f};
+        }
+
+        glGenTextures(1, &halo_texture);
+        glBindTexture(GL_TEXTURE_2D, halo_texture);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, HaloSize, HaloSize, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    } else {
+        glBindTexture(GL_TEXTURE_2D, halo_texture);
+    }
+
+    glLoadIdentity();
+    glScalef(1,-1,-1);
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    glDisable(GL_FOG);
+    glDisable(GL_ALPHA_TEST);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glBegin(GL_QUADS);
+
+    for (int i = 0; i < halo_count; ++i) {
+        const Halo *h = &halos[i];
+        const hal_vec3 a = h->start, b = h->end;
+
+        if (a.z <= 0 || b.z <= 0)
+            continue;
+
+        const float depth = __builtin_fminf(a.z, b.z);
+        const float radius = __builtin_fminf(h->radius, .12f * depth);
+
+        if (radius * focal_pixels < 1.5f * depth)
+            continue;
+
+        const float dx = b.x * a.z - a.x * b.z, dy = b.y * a.z - a.y * b.z;
+        const float len = __builtin_sqrtf(dx*dx + dy*dy);
+        const float u = len > 0 ? radius * dx / len : radius;
+        const float v = len > 0 ? radius * dy / len : 0;
+        glColor4ubv(&h->color.r);
+        glTexCoord2f(0,0);
+        glVertex3f(a.x-u+v, a.y-v-u, a.z);
+        glTexCoord2f(1,0);
+        glVertex3f(b.x+u+v, b.y+v-u, b.z);
+        glTexCoord2f(1,1);
+        glVertex3f(b.x+u-v, b.y+v+u, b.z);
+        glTexCoord2f(0,1);
+        glVertex3f(a.x-u-v, a.y-v+u, a.z);
+    }
+
+    glEnd();
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_ALPHA_TEST);
+}
+
 static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
 {
     for (;n;n=n->next) {
@@ -518,8 +722,11 @@ static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
                 terrain(m->list.tile);
             else if (m->format&0x40000000)
                 sprites(m->list.sprite,&w);
-            else if (m->vertices)
+            else if (m->vertices) {
+                if (bloom && next_level && !cockpit && (m->format & 0x10000))
+                    collect_halos(m, &w);
                 faces(m, cockpit);
+            }
         }
         if (n->child)
             nodes(n->child,&w, cockpit, radar);
@@ -569,7 +776,7 @@ bool hal_SetFog(uchar r,uchar g,uchar b,float start,float density)
     fog_color[2]=b/255.f;
     fog_color[3]=1;
     fog_end=density>0 ? start+32.f/density : 36;
-    float option=video_options(&filter);
+    float option=video_options(&filter, &bloom);
     fog_start=option<0 ? -1 : option>0 ? option*fog_end : start;
     return true;
 }
@@ -589,7 +796,7 @@ bool hal_DrawView(hal_view *v)
 {
     profile_stage(Geometry);
     bound=-1;
-    video_options(&filter);
+    video_options(&filter, &bloom);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_ALPHA_TEST);
@@ -626,6 +833,14 @@ bool hal_DrawView(hal_view *v)
         }
     }
 
+    halo_count = 0;
+    exhaust = NULL;
+
+    if (bloom && next_level && !cockpit && (current_game.Craft == 8 || current_game.Craft == 5) &&
+        players[0].active && players[0].craft.inst) {
+        hob_snode *eng = object_FindSNode(players[0].craft.inst, "eng_a");
+        exhaust = eng ? eng->fn : NULL;
+    }
     nodes(v->nodes,&v->matrix,cockpit,radar);
 
     // The game queues the transparent radar separately from the opaque panel.
@@ -639,6 +854,7 @@ bool hal_DrawView(hal_view *v)
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     glDisableClientState(GL_COLOR_ARRAY);
     glDisableClientState(GL_VERTEX_ARRAY);
+    draw_halos();
     if (v->front_layers) {
         profile_stage(Layers);
         layers(v->front_layers,v);
