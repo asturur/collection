@@ -24,6 +24,7 @@ folder. The patches are changes to those projects and are under the same licence
 | Cave Story | NXEngine-evo | github.com/nxengine/nxengine-evo | GPL 3 |
 | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
 | Voodoo Lights | Sérgio Duarte's screensaver of 1997, its sources as released | discmaster.textfiles.com (the CD "The Best of Down Under Games") | as stated there |
+| Sunstreak | sukoshi1507's port of their own game, with quickjs-ng | github.com/sukoshi1507/sunstreak-pinedra, github.com/quickjs-ng/quickjs | none stated yet for the game and its port; quickjs-ng: MIT |
 | MDK | MDK SDL with the MiSTer port | github.com/nautilusbits/mdk-sdl (built from the github.com/asturur/mdk-sdl fork) | GPL 3 |
 | Rogue Squadron 3D | Scoundrel (local build only) | github.com/joankaradimov/scoundrel | No upstream licence listed. Engine excluded from packages. Menu under GPL 3, HUD font under the DejaVu terms. |
 | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
@@ -42,12 +43,14 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Capcom vs. SNK 2 | gibletto's | github.com/gibletto/cvs2-naomi-dc | AGPL 3 |
 | Super Geometry Dust | Turbochop's port of wermy's game | github.com/Turbochop/super-geometry-dust-pinedra | as stated there |
 | Pilotwings 64 | Turbochop's port, on the pw64 decompilation by Garrett Smith and contributors | github.com/Turbochop/pilotwings64-pinedra | MIT for the decompilation |
+| Lumines and Lumines II | Tourniquet's ports of the PSP games, decompiled | gitlab.com/DecompRecomp/lumines-recomp | as stated there |
 | Crazy Taxi, the arcade game | Pinedra's port for the SPEC VR2 core | gitlab.com/catallo/crazy-taxi-naomi-port | as stated there |
 | Giga Wing 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/gigawing2-recomp | as stated there |
 | Zero Gunner 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/zerogunner2-recomp | as stated there |
 | KOF Neowave | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/kofnw-recomp | as stated there |
 | Virtua Tennis 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/vtennis2-recomp | as stated there |
 | Chaos Field | hust's port for the SPEC VR2 core | archive.org/details/chaosfield-mister | AGPL 3 |
+| Virtua Fighter 4 - Final Tuned (Pinedra Edition) | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/vf4ft-recomp | as stated there |
 | Border Down | hust's port for the SPEC VR2 core | archive.org/details/borderdown-mister | AGPL 3 |
 | Crazy Taxi, the Dreamcast game | Pinedra's port for the SPEC VR2 core, on the crazy-taxi-decomp project's decompilation | gitlab.com/catallo/crazy-taxi-dreamcast-port | as stated there |
 | Power Stone 2 | kimchiman52's port for the SPEC VR2 core, on Subarasheese's powerstone2-decomp and its native port; it holds the Sonic Adventure decompilation's SH-4 maths library (used with its author's permission to that project) and code made from the game's program file | github.com/kimchiman52/powerstone2-mister | no licence stated (the decompilation, the SPEC VR2 port kit it builds on) |
@@ -55,7 +58,7 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 The catalogue pins each tested release by its SHA-256. Pinedra Collection downloads it from its author's
 repository when a player installs the game.
 
-The Pinedra SPEC VR2 core, which Crazy Taxi's two versions, Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Chaos Field, Border Down, Ikaruga, Under Defeat and Power Stone 2 run on, comes with Pinedra Collection's release as its own
+The Pinedra SPEC VR2 core, which Crazy Taxi's two versions, Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT, Chaos Field, Border Down, Ikaruga, Under Defeat and Power Stone 2 run on, comes with Pinedra Collection's release as its own
 repository releases it (github.com/pinedra-collection/pinedra-gpu-spec-vr2, the core file pinned by SHA-256 in
 `ports/vr2core`), under that repository's terms.
 
@@ -96,6 +99,8 @@ texts are in the bundle's `licenses/`. The bundle's libGL.so.1 is a link stub of
   its licence beside them).
 - **Voodoo Lights' five textures** (the draft above), from discmaster.textfiles.com's archive of the CD
   it came on, each checked by SHA-256. They are the author's, license as stated there.
+- **Sunstreak's files** (its rules, pictures, music and sounds), from its author's release on GitHub, checked by
+  SHA-256.
 Commercial game data is never included or downloaded: it comes from the player's own copy.
 
 ## The logo and the name

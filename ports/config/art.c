@@ -1110,6 +1110,11 @@ static const recipe RECIPES[] = {
     { "chaosfield@thumb", SP_NONE, { { "", "chaosfield.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Virtua Tennis 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
     { "virtuatennis2@thumb", SP_NONE, { { "", "virtuatennis2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Lumines and Lumines II: the games' boxes, libretro has no title pictures */
+    { "lumines@thumb", SP_NONE, { { "", "lumines.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "lumines2@thumb", SP_NONE, { { "", "lumines2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Virtua Fighter 4 FT (Tourniquet's port for the SPEC VR2 core): the game's box, libretro has no title picture */
+    { "virtuafighter4@thumb", SP_NONE, { { "", "virtuafighter4.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Border Down (hust's port for the SPEC VR2 core): as Chaos Field */
     { "borderdown@thumb", SP_NONE, { { "", "borderdown.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Power Stone 2 (kimchiman52's port for the SPEC VR2 core): the game's logo, from its web pages' title picture on
@@ -1128,6 +1133,7 @@ static const recipe RECIPES[] = {
                 "singleplayer/mission14/loading.jpg", K_PIC, NULL, NULL, { 0.36f, 0.275f, 0.935f, 0.685f }, WHOLE,
                 FIT_COVER } } },
     { "voodoo-lights@thumb", SP_NONE, { { "", "voodoo-lights.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "sunstreak@thumb", SP_NONE, { { "", "sunstreak.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     { "darkforces", SP_NONE, { { "TEXTURES.GOB", "WAIT.BM", K_DF_WAIT, "DARK.GOB", "WAIT.PAL",
                                  WHOLE, WHOLE, FIT_STRETCH } } },
     { "mdk", SP_NONE, { { "", "MISC/MDKS_001.GIF", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
@@ -1157,7 +1163,7 @@ int art_known(const char *id) { return recipe_of(id) != NULL; }
  * installs), NULL none: the games whose own files may give no picture (gibletto's ports with their arcade
  * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing), and MDK and Dark Forces
  * (art_thumb_first). Voodoo Lights': this repository's ports/voodoo-lights/title.png, as no file of the game
- * gives one */
+ * gives one, and Sunstreak's ports/sunstreak/title.png, which its author made for it */
 const char *art_thumb(const char *id)
 {
     static const struct { const char *id, *url; } T[] = {
@@ -1171,6 +1177,7 @@ const char *art_thumb(const char *id)
                          "Under%20Defeat%20%28Japan%29%20%28GDL-0035%29.png" },
         { "voodoo-lights", "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/voodoo-lights/"
                            "title.png" },
+        { "sunstreak", "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/sunstreak/title.png" },
         { "crazytaxi", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
                        "Crazy%20Taxi.png" },
         { "pilotwings64", "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/"
@@ -1190,6 +1197,12 @@ const char *art_thumb(const char *id)
                         "Star%20Wars_%20Dark%20Forces.png" },
         { "virtuatennis2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
                            "Virtua%20Tennis%202%20_%20Power%20Smash%202%20%28Rev%20A%29%20%28GDS-0015A%29.png" },
+        { "lumines", "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/"
+                     "Named_Boxarts/Lumines%20%28USA%29%20%28v1.01%29.png" },
+        { "lumines2", "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/"
+                      "Named_Boxarts/Lumines%20II%20%28USA%29.png" },
+        { "virtuafighter4", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Boxarts/"
+                            "Virtua%20Fighter%204_%20Final%20Tuned%20%28Ver.%20B%29%20%28GDS-0036F%29.png" },
         { "borderdown", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
                         "Border%20Down%20%28Rev%20A%29%20%28GDL-0023A%29.png" },
     };

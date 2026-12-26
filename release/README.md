@@ -33,6 +33,8 @@ This release has:
 - Tomb Raider (OpenLara)
 - Duke Nukem 3D (EDuke32)
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
+- Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
+  decompiled)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
 - Star Wars: Rogue Squadron 3D (Scoundrel, campaign, local build by Andrea Bogazzi)
@@ -46,6 +48,8 @@ This release has:
   game's own program, drawn by the Pinedra SPEC VR2 core)
 - Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
   by the Pinedra SPEC VR2 core)
+- Virtua Fighter 4 - Final Tuned (Pinedra Edition) (Tourniquet's
+  port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
 - Chaos Field (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
 - Border Down (hust's port: the arcade game's own program, drawn by the
@@ -56,6 +60,7 @@ This release has:
 - Cave Story (NXEngine-evo)
 - Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Tyrian (OpenTyrian)
+- Sunstreak (sukoshi1507's own racing game, in their port)
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
 - Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
@@ -72,8 +77,8 @@ This release has:
 Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
 shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
 Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
-game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights and Super
-Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
+game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights, Sunstreak and
+Super Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
 and in-game settings with the game. **Delete** removes them too. To keep them, use the
 [standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
 from the port's release instead.
@@ -297,6 +302,17 @@ MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
 detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
 https://github.com/Turbochop/pilotwings64-pinedra
 
+Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
+Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
+the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
+(ULUS10183). Other releases do not work and stay in the install folder. The
+programs are downloaded when you install a game, so the MiSTer has to be online
+for it. The OSD has a page, Unlocks, that gives all skins, stages and
+characters, and another, Lock everything again, that takes them back. In
+Lumines II save with Start in the game's main menu to keep them. To leave, open
+the OSD and choose Quit to Pinedra Collection.
+https://gitlab.com/DecompRecomp/lumines-recomp
+
 MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
 from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
 installed on a PC (GOG or Steam). GOG's setup file holds the game's texts in
@@ -344,6 +360,16 @@ Processor clock at 1000 MHz (Settings, General) for 60 frames a second. To
 leave, open the OSD and choose Quit to Pinedra Collection. Tourniquet's port:
 https://gitlab.com/DecompRecomp/vtennis2-recomp
 
+Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for
+the NAOMI 2 board, the last version of Virtua Fighter 4. Originally decompiled
+by djanice1980
+(https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised
+for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by having a
+locked 30fps mode, carefully reducing the detail of the character models,
+scenes, lighting and deformation (snow, sand) to fit a strict polygon budget.
+See https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take
+a few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
+
 Chaos Field is hust's port of MileStone's arcade game, on the same core. It
 needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd` and
 `cfield.zip`, both. Its program is downloaded when you install the game, so
@@ -372,6 +398,16 @@ Gryzor87: "Get the game" downloads it (64 MB). The left stick or the D-pad
 moves, A attacks, B jumps, and Start opens the game's menu. To leave, open the
 OSD and choose Quit to Pinedra Collection. The game's site:
 https://www.locomalito.com
+
+Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions
+under one entry. The Resolution in its Settings picks one: 640 x 480 is the
+4:3 picture, drawn at 320 x 200 pixels, and 640 x 360 the 16:9 one. "Get the
+game" downloads both editions' files from the port's release 1.0.1 (14 MB),
+so the MiSTer has to be online for it. You need no files of your own, and
+other versions' files don't work. Both editions share their scores, records
+and ghosts. The left stick or the D-pad steers, A or R is the gas, B, X or L
+the brake, Start pauses and Select goes back. The port:
+https://github.com/sukoshi1507/sunstreak-pinedra
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
@@ -423,8 +459,8 @@ music: it needs Ikaruga 0.2.2 or later). Ikaruga, Under Defeat and Cave Story
 unpack their files at the game's first start, so start the game once to see its
 music here. Crazy Taxi's music is the Dreamcast version's. Some games keep their
 music in a form the Music Player cannot read: Pilotwings 64, Animal Crossing,
-Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2 and the arcade version
-of Crazy Taxi.
+Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT,
+Lumines, Lumines II and the arcade version of Crazy Taxi.
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000
