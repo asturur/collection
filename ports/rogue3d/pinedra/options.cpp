@@ -10,7 +10,8 @@ namespace mister {
 
 static constexpr char config[] = "mister-video.cfg";
 static constexpr char temporary[] = "mister-video.cfg.tmp";
-static constexpr char format[] = "distance=%u\nfog=%u\nfilter=%u\nprofile=%u\nresolution=%u\nmipmaps=%u\nmsaa=%u\naspect=%u\nmouse=%u\n";
+static constexpr char format[] = "distance=%u\nfog=%u\nfilter=%u\nprofile=%u\nresolution=%u\nmipmaps=%u\nmsaa=%u\naspect=%u\nmouse=%u\n"
+                                 "invert_mouse_y=%u\ninvert_pad_y=%u\ninvert_keyboard_y=%u\n";
 static std::atomic<bool> save_failed;
 
 void load_options()
@@ -24,7 +25,9 @@ void load_options()
     }
 
     unsigned d, f, t, p, r = 0, m = 1, a = 1, aspect = 0, mouse = 2;
-    const int fields = fscanf(file, format, &d, &f, &t, &p, &r, &m, &a, &aspect, &mouse);
+    unsigned mouse_y = 0, pad_y = 0, keyboard_y = 0;
+    const int fields = fscanf(file, format, &d, &f, &t, &p, &r, &m, &a, &aspect, &mouse,
+                              &mouse_y, &pad_y, &keyboard_y);
     fclose(file);
 
     if (fields == 4 && f <= 2) {
@@ -37,7 +40,7 @@ void load_options()
 
     if (d < distance_count && f <= Off && t <= 1 && p <= 2 && mode_index(aspect, r) >= 0 && m <= 2 && a <= 1 && mouse <= 3)
     {
-        options.store({d, f, t, p, r, m, a, aspect, mouse});
+        options.store({d, f, t, p, r, m, a, aspect, mouse, mouse_y == 1, pad_y == 1, keyboard_y == 1});
     }
 }
 
@@ -52,16 +55,19 @@ static bool save(Options v)
     }
 
     const int n = fprintf(file, format, unsigned(v.distance), unsigned(v.fog), unsigned(v.filter),
-                          unsigned(v.profile), unsigned(v.resolution), unsigned(v.mipmaps), unsigned(v.msaa), unsigned(v.aspect), unsigned(v.mouse));
+                          unsigned(v.profile), unsigned(v.resolution), unsigned(v.mipmaps), unsigned(v.msaa), unsigned(v.aspect), unsigned(v.mouse),
+                          unsigned(v.invert_mouse), unsigned(v.invert_pad), unsigned(v.invert_keyboard));
 
     return fclose(file) == 0 && n > 0 && rename(temporary, config) == 0;
 }
 
-void set_mouse(unsigned sensitivity) {
-    auto v = options.load();
-    v.mouse = sensitivity;
+bool save_options(Options v) {
+
     options.store(v);
-    save_failed = !save(v);
+    const bool saved = save(v);
+    save_failed = !saved;
+
+    return saved;
 }
 
 bool handle(Action action)
@@ -87,9 +93,12 @@ bool handle(Action action)
 
         return true;
     } else if (action == Action::Reset) {
-        const unsigned mouse = v.mouse;
+        const auto previous = v;
         v = {};
-        v.mouse = mouse;
+        v.mouse = previous.mouse;
+        v.invert_mouse = previous.invert_mouse;
+        v.invert_pad = previous.invert_pad;
+        v.invert_keyboard = previous.invert_keyboard;
     } else if (action == Action::Left || action == Action::Right) {
         const int delta = action == Action::Left ? -1 : 1;
 
@@ -132,8 +141,7 @@ bool handle(Action action)
         return true;
     }
 
-    options.store(v);
-    save_failed = !save(v);
+    save_options(v);
 
     return true;
 }

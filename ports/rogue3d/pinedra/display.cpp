@@ -22,6 +22,7 @@ constexpr const char *models[] = {"xwing"};
 constexpr int craft_names[] = {24};
 enum Screen { Title, Select, Craft, Flight, Options, Pilots, Settings, Bindings };
 constexpr char controls_title[] = "CONTROLS";
+constexpr char flight_title[] = "FLIGHT SETTINGS";
 enum TextId { StartText = 162, OptionsText, BackText, BiographiesText = 172, SettingsText = 177, DefaultsText = 182 };
 enum Key { None, Up, Down, Left, Right, Enter, Back, Graphics, Stats, Fog, Pause, Quit };
 
@@ -61,14 +62,15 @@ struct Game {
     int row = 0, level = 0, craft = 0, pilot = 0;
     Screen screen = Title;
     float angle = 0;
-    enum class PausePage { Closed, Menu, Controls };
-    enum PauseRow { Resume, EditControls, EditGraphics, ReturnToTitle, PauseRows };
+    enum class PausePage { Closed, Menu, Controls, FlightSettings };
+    enum PauseRow { Resume, EditControls, EditGraphics, EditFlight, ReturnToTitle, PauseRows };
+    enum FlightRow { MouseY, PadY, KeyboardY, Sensitivity, FlightBack, FlightRows };
     PausePage pause_page = PausePage::Closed;
     bool running = true;
     bool return_to_title = false;
     static constexpr int reset_row = FlightBindings::count;
 
-    bool invert = false;
+    bool flight_save_failed = false;
     unsigned long long pressed = 0, wait_release = 0;
     FlightMouse mouse;
     FlightBindings bindings;
@@ -126,10 +128,55 @@ struct Game {
                 case EditGraphics:
                     mister::handle(mister::Action::Menu);
                     break;
+                case EditFlight:
+                    pause_page = PausePage::FlightSettings;
+                    row = MouseY;
+                    break;
                 case ReturnToTitle:
                     listening = true;
                     break;
             }
+        }
+    }
+
+    void flight_settings_input(Key k) {
+
+        const bool ok = k == Enter || (!paused() && k == Pause);
+
+        if (k == Back || (paused() && k == Pause) || (ok && row == FlightBack)) {
+            if (paused()) {
+                pause_page = PausePage::Menu;
+                row = EditFlight;
+            } else {
+                go(Options);
+                row = 1;
+            }
+            return;
+        }
+
+        if (k == Up || k == Down) {
+            row = (row + (k == Up ? FlightRows - 1 : 1)) % FlightRows;
+        } else if (ok || k == Left || k == Right) {
+            auto v = mister::options.load();
+
+            switch (row) {
+                case MouseY:
+                    v.invert_mouse ^= 1;
+                    break;
+                case PadY:
+                    v.invert_pad ^= 1;
+                    break;
+                case KeyboardY:
+                    v.invert_keyboard ^= 1;
+                    break;
+                case Sensitivity:
+                    v.mouse = (v.mouse + (k == Left ? 3 : 1)) % 4;
+                    break;
+                default:
+                    return;
+            }
+
+            flight_save_failed = !mister::save_options(v);
         }
     }
 
@@ -201,6 +248,11 @@ struct Game {
             return;
         }
 
+        if (screen == Settings || pause_page == PausePage::FlightSettings) {
+            flight_settings_input(k);
+            return;
+        }
+
         if (screen == Bindings || pause_page == PausePage::Controls) {
             controls_input(k);
             return;
@@ -262,17 +314,6 @@ struct Game {
                     go(Options);
                 break;
             case Settings:
-                if (k == Up || k == Down) {
-                    row = (row + delta + 3) % 3;
-                    break;
-                }
-                if ((ok || delta) && row == 0)
-                    invert = !invert;
-                else if ((ok || delta) && row == 1)
-                    mister::set_mouse((mister::options.load().mouse + (k == Left ? 3 : 1)) % 4);
-                else if (ok && row == 2)
-                    go(Options);
-                break;
             case Bindings:
                 break;
         }
@@ -315,10 +356,11 @@ struct Game {
 
         font.line("PAUSED", 320, 49, 1.15f, gold);
         font.line(a.strings[level], 320, 105, .58f, blue);
-        choice(Resume, "RESUME", 166);
-        choice(EditControls, controls_title, 213);
-        choice(EditGraphics, "GRAPHICS", 260);
-        choice(ReturnToTitle, "RETURN TO TITLE", 319);
+        choice(Resume, "RESUME", 148);
+        choice(EditControls, controls_title, 191);
+        choice(EditGraphics, "GRAPHICS", 234);
+        choice(EditFlight, flight_title, 277);
+        choice(ReturnToTitle, "RETURN TO TITLE", 335);
 
         if (listening) {
             font.line("ABANDON MISSION?", 320, 389, .65f, gold);
@@ -431,13 +473,18 @@ struct Game {
             choice(2, "GRAPHICS", 258);
             choice(3, controls_title, 305);
             choice(4, a.strings[BackText], 352);
-        } else if (screen == Settings) {
-            font.line(a.strings[SettingsText], 320, 62, 1.05f, gold);
-            choice(0, invert ? "INVERT PITCH: ON" : "INVERT PITCH: OFF", 148);
+        } else if (screen == Settings || pause_page == PausePage::FlightSettings) {
+            font.line(flight_title, 320, 47, 1.05f, gold);
+            font.line("Y AXIS CHANGES APPLY ONLY IN FLIGHT", 320, 101, .48f, blue);
+            choice(MouseY, opt.invert_mouse ? "INVERT MOUSE Y: ON" : "INVERT MOUSE Y: OFF", 148);
+            choice(PadY, opt.invert_pad ? "INVERT GAMEPAD Y: ON" : "INVERT GAMEPAD Y: OFF", 193);
+            choice(KeyboardY, opt.invert_keyboard ? "INVERT KEYBOARD Y: ON" : "INVERT KEYBOARD Y: OFF", 238);
             constexpr const char *mouse[] = {"MOUSE FLIGHT: OFF", "MOUSE FLIGHT: LOW", "MOUSE FLIGHT: NORMAL", "MOUSE FLIGHT: HIGH"};
-            choice(1, mouse[mister::options.load().mouse], 200);
-            choice(2, a.strings[BackText], 252);
-            font.line("LEFT CLICK / FIRE       RIGHT CLICK / SECONDARY", 320, 320, .45f, blue);
+            choice(Sensitivity, mouse[opt.mouse], 283);
+            choice(FlightBack, a.strings[BackText], 342);
+            font.line(flight_save_failed ? "COULD NOT SAVE SETTINGS" : "LEFT / RIGHT TO CHANGE     ESC / B TO GO BACK",
+                      320, 431, .48f, flight_save_failed ? gold : blue);
+            return;
         } else {
             constexpr int names[] = {92, 93, 95, 96, 91, 94};
             font.line(a.strings[BiographiesText], 320, 27, 1, gold);
@@ -589,6 +636,16 @@ static void events(Game &game) {
     }
 }
 
+static void capture_flight_mouse(bool enabled) {
+
+    const SDL_bool relative = enabled ? SDL_TRUE : SDL_FALSE;
+
+    if (SDL_GetRelativeMouseMode() != relative && SDL_SetRelativeMouseMode(relative) != 0)
+        fprintf(stderr, "Mouse capture failed: %s\n", SDL_GetError());
+
+    SDL_GetRelativeMouseState(nullptr, nullptr);
+}
+
 extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     Game &game = *active;
     events(game);
@@ -608,7 +665,8 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
     if (pause) {
         game.mouse = {};
         game.pressed = 0;
-        SDL_GetRelativeMouseState(nullptr, nullptr);
+        if (!testing && !benchmark && game.running)
+            capture_flight_mouse(mister::options.load().mouse != 0);
     }
     if (!game.running)
         return 1ull<<63;
@@ -643,23 +701,23 @@ extern "C" unsigned long long controls(float *turn, float *pitch, float dt) {
 
     float steer = (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D] || held(SDL_CONTROLLER_BUTTON_DPAD_RIGHT))
                 - (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A] || held(SDL_CONTROLLER_BUTTON_DPAD_LEFT));
-    float climb = (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W] || held(SDL_CONTROLLER_BUTTON_DPAD_UP))
-                - (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S] || held(SDL_CONTROLLER_BUTTON_DPAD_DOWN));
+    const int keyboard_y = (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W])
+                         - (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]);
+    const int dpad_y = held(SDL_CONTROLLER_BUTTON_DPAD_UP) - held(SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+    const auto opt = mister::options.load();
 
-    const unsigned mouse = mister::options.load().mouse;
-    if (mouse) {
+    if (opt.mouse) {
         int dx, dy;
         const auto buttons = SDL_GetRelativeMouseState(&dx, &dy);
-        game.mouse.update(dx, dy, dt, mouse);
+        game.mouse.update(dx, dy, dt, opt.mouse);
         steer += game.mouse.turn;
-        climb += game.mouse.pitch;
         if (buttons & SDL_BUTTON_LMASK)
             bits |= 1u << 13;
         if (buttons & SDL_BUTTON_RMASK)
             bits |= 1u << 14;
     }
     *turn = std::clamp(steer + axis(SDL_CONTROLLER_AXIS_LEFTX), -1.f, 1.f);
-    *pitch = std::clamp(climb - axis(SDL_CONTROLLER_AXIS_LEFTY), -1.f, 1.f) * (game.invert ? -1 : 1);
+    *pitch = opt.flight_pitch(opt.mouse ? game.mouse.pitch : 0.f, -axis(SDL_CONTROLLER_AXIS_LEFTY), dpad_y, keyboard_y);
     if (axis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > .3f)
         bits |= 1u<<13;
 
@@ -713,16 +771,12 @@ bool run(bool offline, const char *script) {
         if (game.screen == Flight) {
 
             game.ship.reset();
-            const bool mouse = !offline && !benchmark && mister::options.load().mouse;
-            if (mouse) {
-                if (SDL_SetRelativeMouseMode(SDL_TRUE) != 0)
-                    fprintf(stderr, "Mouse capture failed: %s\n", SDL_GetError());
-                SDL_GetRelativeMouseState(nullptr, nullptr);
-            }
+            if (!offline && !benchmark)
+                capture_flight_mouse(mister::options.load().mouse != 0);
             last = 0;
             mission_start();
-            if (mouse)
-                SDL_SetRelativeMouseMode(SDL_FALSE);
+            if (!offline && !benchmark)
+                capture_flight_mouse(false);
             break;
         }
 

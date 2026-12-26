@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 
@@ -48,9 +49,21 @@ struct Options {
     unsigned profile : 4 = 0;
     unsigned resolution : 4 = 0;
     unsigned mipmaps : 4 = 1;
-    unsigned msaa : 4 = 1;
+    unsigned msaa : 1 = 1;
     unsigned aspect : 2 = 0;
     unsigned mouse : 2 = 2;
+    unsigned invert_mouse : 1 = 0;
+    unsigned invert_pad : 1 = 0;
+    unsigned invert_keyboard : 1 = 0;
+
+    float flight_pitch(float mouse_y, float stick_y, int dpad_y, int keyboard_y) const
+    {
+
+        const int digital = (invert_keyboard ? -keyboard_y : keyboard_y) + (invert_pad ? -dpad_y : dpad_y);
+        const float analog = (invert_mouse ? -mouse_y : mouse_y) + (invert_pad ? -stick_y : stick_y);
+
+        return std::clamp(std::clamp(digital, -1, 1) + analog, -1.f, 1.f);
+    }
 
     Mode mode() const { return modes[mode_index(aspect, resolution)]; }
     void set_mode(Mode m) {
@@ -64,7 +77,7 @@ static_assert(std::atomic<Options>::is_always_lock_free);
 inline std::atomic<int> selected{-1};
 
 void load_options();
-void set_mouse(unsigned sensitivity);
+bool save_options(Options v);
 bool handle(Action action);
 void draw_menu(int width, int height);
 

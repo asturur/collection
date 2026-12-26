@@ -50,8 +50,11 @@ and R3 or F2 for graphics. C cycles cameras and 0 toggles the cockpit.
 
 Move the mouse to steer and pitch. Stop moving to return to neutral. Hold left click for
 lasers. Right-click once per proton torpedo. The X-wing starts with six.
-Change sensitivity or disable mouse flight under
-**Options → Settings**. Invert pitch affects all flight controls.
+
+Under **Pause → Flight Settings** or **Options → Settings**, toggle **Invert Mouse Y**, **Invert Gamepad Y**
+or **Invert Keyboard Y** independently. The gamepad switch covers the left stick and D-pad.
+These settings affect pitch only during flight. They default to Off and save automatically.
+Use **Mouse Flight** on the same page to disable mouse steering or choose Low, Normal or High sensitivity.
 
 The first launch defaults to 640×480. In Graphics, Resolution cycles through every size.
 Aspect ratio jumps to the nearest height in 4:3, 16:9 or 16:10. The 4:3 sizes are

@@ -22,6 +22,39 @@ static void check_mouse(int hz)
     assert(mouse.turn == 0 && mouse.pitch == 0);
 }
 
+static void check_pitch() {
+
+    using namespace mister;
+    for (unsigned mask = 0; mask < 8; ++mask) {
+        Options v;
+        v.invert_mouse = (mask & 1) != 0;
+        v.invert_pad = (mask & 2) != 0;
+        v.invert_keyboard = (mask & 4) != 0;
+        const int mouse = v.invert_mouse ? -1 : 1;
+        const int pad = v.invert_pad ? -1 : 1;
+        const int keyboard = v.invert_keyboard ? -1 : 1;
+        assert(v.flight_pitch(.25f, 0, 0, 0) == mouse * .25f);
+        assert(v.flight_pitch(0, -.5f, 0, 0) == pad * -.5f);
+        assert(v.flight_pitch(0, 0, 1, 0) == pad);
+        assert(v.flight_pitch(0, 0, 0, -1) == -keyboard);
+        assert(v.flight_pitch(.25f, -.5f, 0, 0) == mouse * .25f - pad * .5f);
+        assert(v.flight_pitch(0, 0, 1, 1) == std::clamp(pad + keyboard, -1, 1));
+        assert(v.flight_pitch(1, 1, 0, 0) == std::clamp(mouse + pad, -1, 1));
+        assert(save_options(v));
+        options.store({});
+        load_options();
+        const auto saved = options.load();
+        assert(saved.invert_mouse == v.invert_mouse && saved.invert_pad == v.invert_pad &&
+               saved.invert_keyboard == v.invert_keyboard);
+    }
+
+    selected = Distance;
+    handle(Action::Reset);
+    const auto reset = options.load();
+    assert(reset.invert_mouse && reset.invert_pad && reset.invert_keyboard);
+    selected = -1;
+}
+
 static void check_bindings() {
 
     using gog::FlightBindings;
@@ -60,6 +93,7 @@ int main()
 {
     using namespace mister;
     check_bindings();
+    check_pitch();
     check_mouse(30);
     check_mouse(60);
     check_mouse(120);
@@ -70,7 +104,10 @@ int main()
     fclose(old);
     load_options();
     assert(options.load().mode().width == 1280 && options.load().mouse == 2);
-    set_mouse(3);
+    auto legacy = options.load();
+    assert(!legacy.invert_mouse && !legacy.invert_pad && !legacy.invert_keyboard);
+    legacy.mouse = 3;
+    assert(save_options(legacy));
     selected = Aspect;
     handle(Action::Left);
     assert(options.load().mode().width == 960 && options.load().mode().height == 720);
