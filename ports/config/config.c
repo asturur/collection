@@ -326,6 +326,10 @@ static const game GAMES[] = {
      * (install.c) */
     { "donutdodo", "Donut Dodo", "donutdodo", "run", "donutdodo", "gmcnaught's port (Godot 3.5.2)",
       { "DonutDodo.pck" }, { "RetroPie Edition" }, "", "DonutDodo.pck from your copy of the RetroPie Edition", NULL, NULL },
+    /* Cash Cow DX through Godot 4.3 with the port's changes (ports/cashcowdx): the player's own CashCowDX.pck of the
+     * GOG release, of the one version the port knows (install.c) */
+    { "cashcowdx", "Cash Cow DX", "cashcowdx", "run", "cashcowdx", "gmcnaught's port (Godot 4.3)",
+      { "CashCowDX.pck" }, { "Full game" }, "", "CashCowDX.pck from your copy of the GOG release", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -3610,7 +3614,7 @@ static int vsync_default(int g)
 {
     static const char *on[] = { "doom", "doom2", "plutonia", "tnt", "openlara", "duke3d", "hexen", "heretic",
                                 "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld", "maldita", "sunstreak",
-                                "donutdodo" };
+                                "donutdodo", "cashcowdx" };
     for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
         if (!strcmp(GAMES[g].id, on[i]))
             return 2;                   /* "On" */
@@ -3921,7 +3925,8 @@ static int own_240(int g)
 #include "overlay/config_own_240.inc"
 #endif
     return !strcmp(GAMES[g].id, "cavestory") || !strcmp(GAMES[g].id, "tyrian")
-           || !strcmp(GAMES[g].id, "abuse") || !strcmp(GAMES[g].id, "donutdodo");
+           || !strcmp(GAMES[g].id, "abuse") || !strcmp(GAMES[g].id, "donutdodo")
+           || !strcmp(GAMES[g].id, "cashcowdx");
 }
 
 /* a game's window: the size the game keeps in its own configuration (gamecfg.c), else Pinedra's
@@ -3953,8 +3958,8 @@ static int res_ok(int g, int k)
     /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
     if (!strcmp(GAMES[g].id, "maldita"))
         return !strcmp(RES[k], "640x480");
-    /* Donut Dodo: its 320 x 240 picture enlarged in whole steps, twice and three times */
-    if (!strcmp(GAMES[g].id, "donutdodo"))
+    /* Donut Dodo and Cash Cow DX: their 320 x 240 picture enlarged in whole steps, twice and three times */
+    if (!strcmp(GAMES[g].id, "donutdodo") || !strcmp(GAMES[g].id, "cashcowdx"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720");
     /* Lumines: a 4:3 picture whatever the size, drawn at it; a wider one would only have bars */
     if (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2"))
@@ -4026,14 +4031,14 @@ static void size_scan(int g)
 
 /* a game's own setting, the row after the four every game has (-1: none). Quake III and Team Arena:
  * Auto download. Tyrian: Ship inertia. Donut Dodo: CRT layout. None where the switch does nothing: Duke Nukem 3D and Tomb Raider have no
- * mipmapped texture as they come (their textures take the same memory with every value), and a game
- * that stores its textures in 16 bits anyway. Tomb Raider: Mipmaps (0.7.11). Every other game:
+ * mipmapped texture as they come (their textures take the same memory with every value), Cash Cow DX has none
+ * either, and a game that stores its textures in 16 bits anyway. Tomb Raider: Mipmaps (0.7.11). Every other game:
  * Textures, a switch for every game that is not 16 bits anyway, but for the games on a core of their own
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
     static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "rogue3d", "darkforces", "pilotwings64", "lumines", "lumines2",
-                                  "sunstreak" };
+                                  "sunstreak", "cashcowdx" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
@@ -9031,6 +9036,12 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "needs DonutDodo.pck from your own copy of the RetroPie Edition, version 1.39: "
                    "https://zapposh.itch.io/donut-dodo-retropie-edition. gmcnaught's port, through Godot and FRT: "
                    "https://github.com/gmcnaught/donut.dodo-mister" },
+    { "cashcowdx", "Sebastian Kostka's arcade platformer in the manner of the 1980s, produced by Pixel Games: win Cash "
+                   "Cow's riches back from the Pig Pockets through five levels of several screens each, with bonus "
+                   "stages and secrets, and without continues. "
+                   "The D-pad or left stick moves, B jumps and confirms, A goes back, Start pauses. It needs "
+                   "CashCowDX.pck from your own copy of the GOG release. gmcnaught's port, through Godot 4.3: "
+                   "https://github.com/gmcnaught/cash.cow.dx-mister" },
     /* gibletto's ports (0.21.0) */
     { "mvc2", "Capcom's 2000 tag-team fighter for the NAOMI arcade board: 56 heroes from Marvel's comics and "
               "Capcom's games, three a side, with assists. gibletto's byte-matching decompilation, ported to the "

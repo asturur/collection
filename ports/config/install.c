@@ -611,6 +611,17 @@ static const rule DONUTDODO[] = {
     { "", "donutdodo.pck", "", 1, 0, PAK_ANY, NULL, NULL, NULL, NULL, DONUTDODO_PCK, "DonutDodo.pck" },
 };
 
+/* Cash Cow DX (ports/cashcowdx): CashCowDX.pck of the GOG release, of the one version the port was made for, known by
+ * its size and its SHA-256. Another version's stays in the install folder, and so does one inside an archive, where it
+ * can't be read before it is unpacked. The tests give a sum of their own */
+#ifndef CASHCOWDX_SHA256
+#define CASHCOWDX_SHA256 "4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c"
+#endif
+static const long long CASHCOWDX_PCK[] = { 24861488, 0 };
+static const rule CASHCOWDX[] = {
+    { "", "cashcowdx.pck", "", 1, 0, PAK_ANY, NULL, NULL, NULL, NULL, CASHCOWDX_PCK, "CashCowDX.pck" },
+};
+
 #define G(id, rules, gog, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, gog, NULL }
 #define GS(id, rules, setup, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, 1, setup }
 /* GOG's setup files as they were installed here (a newer version's number differs): Quake II: Quad
@@ -768,6 +779,9 @@ static const game_rules GAMES[] = {
       "at zapposh.itch.io/donut-dodo-retropie-edition. Only version 1.39 works, which this port was made for: the "
       "file of another version or edition is not taken and stays in the install folder.",
       "DonutDodo.pck (32,821,568 bytes, unpacked from the download, where it is in DonutDodo/gamedata)"),
+    G("cashcowdx", CASHCOWDX, -1, "Cash Cow DX needs your own copy of the GOG release. Only the version this port was made "
+      "for works: the file of another version is not taken and stays in the install folder.",
+      "CashCowDX.pck (24,861,488 bytes, unpacked from GOG's Linux installer, where it is in data/noarch/game)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
     GS("rogue3d", ROGUE3D, "setup_sw_rogue_squadron3d_2.0.0.3.exe", "Use Rogue Squadron 3D from GOG, version 2.0.0.3.",
@@ -1425,6 +1439,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 if (r == PW64 && (fl[i].inst >= 0 || !pw64_cart(fl[i].path)))
                     continue;
                 if (r == DONUTDODO && (fl[i].inst >= 0 || !sha256_is(fl[i].path, DONUTDODO_SHA256)))
+                    continue;
+                if (r == CASHCOWDX && (fl[i].inst >= 0 || !sha256_is(fl[i].path, CASHCOWDX_SHA256)))
                     continue;
                 if ((r == &LUMINES[0] || r == &LUMINES[1]) && (fl[i].inst >= 0 || !psp_disc(fl[i].path, "ULUS-10002")))
                     continue;
@@ -2194,6 +2210,7 @@ int install_size_mb(const char *game_id)
         { "darkforces", 70 }, { "pilotwings64", 20 }, { "lumines", 210 }, { "lumines2", 1140 },
         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
         { "donutdodo", 35 },
+        { "cashcowdx", 25 },
         { "kofneowave", 230 },    /* a set with other file names is written out a second time */
         { "virtuatennis2", 300 },
         { "virtuafighter4", 660 },
