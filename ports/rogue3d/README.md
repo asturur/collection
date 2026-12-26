@@ -35,8 +35,11 @@ to fly the Naboo Starfighter. For example, after winning at Mos Eisley, select m
 and press Right on the X-wing screen.
 
 **Graphics → Bloom** controls engine glow. Choose Off, Normal (default) or Strong.
-The glow brightens under acceleration. At every setting, player and enemy bolts
-keep a bright core with a red, green or blue edge.
+The glow brightens under acceleration.
+
+**Graphics → Lasers** changes player and enemy fire independently of engine bloom.
+Cool (default) gives bolts a bright core and a red, green or blue edge at every
+detail level. Normal uses the original game models.
 
 Press **Esc, Tab or Start** during flight to open the pause menu. Choose **Controls** to
 change bindings or **Graphics** to adjust the picture. Esc or B backs out of either page

@@ -6,7 +6,7 @@
 
 namespace mister {
 
-enum Row { Distance, Fog, Filter, Mipmaps, Aspect, Resolution, Antialias, Bloom, Profile, Count };
+enum Row { Distance, Fog, Filter, Mipmaps, Aspect, Resolution, Antialias, Bloom, Lasers, Profile, Count };
 enum class Action { None, Menu, Back, Up, Down, Left, Right, Reset, Stats, CycleFog };
 enum FogMode { Normal, Half, Late, Narrow, Off };
 inline constexpr float fog_start[] = {0.0f, 0.5f, 0.65f, 0.85f, -1.0f};
@@ -56,6 +56,7 @@ struct Options {
     unsigned invert_pad : 1 = 0;
     unsigned invert_keyboard : 1 = 0;
     unsigned bloom : 2 = 1;
+    unsigned cool_lasers : 1 = 1;
 
     float flight_pitch(float mouse_y, float stick_y, int dpad_y, int keyboard_y) const
     {

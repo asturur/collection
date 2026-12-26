@@ -19,8 +19,8 @@ void scene_textures(void) { next_level=1; }
 static float focal_pixels;
 static float fog_start, fog_end, fog_color[4];
 int cockpit_radar_drawn;
-static int bloom;
-extern float video_options(int *filter, int *bloom);
+static int bloom, cool_lasers;
+extern float video_options(int *filter, int *bloom, int *cool_lasers);
 
 void init_draw(void)
 {
@@ -885,7 +885,7 @@ static void nodes(hal_node *n,hal_matrix *parent, bool cockpit, hal_node *radar)
                 continue;
 
             // Simple shot instances have one mesh. Only the nearest LOD carries the no-fog flag.
-            if (next_level && !cockpit && (link->format & 4) && !link->prev && !link->next && collect_laser(m, &w))
+            if (cool_lasers && next_level && !cockpit && (link->format & 4) && !link->prev && !link->next && collect_laser(m, &w))
                 continue;
 
             const bool engine = m == exhaust[0] || m == exhaust[1];
@@ -974,7 +974,7 @@ bool hal_SetFog(uchar r,uchar g,uchar b,float start,float density)
     fog_color[2]=b/255.f;
     fog_color[3]=1;
     fog_end=density>0 ? start+32.f/density : 36;
-    float option=video_options(&filter, &bloom);
+    float option=video_options(&filter, &bloom, &cool_lasers);
     fog_start=option<0 ? -1 : option>0 ? option*fog_end : start;
     return true;
 }
@@ -994,7 +994,7 @@ bool hal_DrawView(hal_view *v)
 {
     profile_stage(Geometry);
     bound=-1;
-    video_options(&filter, &bloom);
+    video_options(&filter, &bloom, &cool_lasers);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_ALPHA_TEST);
