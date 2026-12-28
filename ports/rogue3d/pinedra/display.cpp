@@ -3,6 +3,7 @@
 #include "flight_bindings.h"
 #include "video.h"
 #include "campaign.h"
+#include <sched.h>
 #include <unistd.h>
 
 SDL_Window *mister_window;
@@ -631,6 +632,7 @@ extern "C" void mix_audio(short *, int);
 extern "C" void load_effects();
 extern "C" unsigned sndFXStart(unsigned short, unsigned char, unsigned char);
 extern "C" void sound_stats();
+extern "C" void sndQuit();
 static SDL_AudioDeviceID output;
 
 extern "C" void lock_mix() {
@@ -644,12 +646,25 @@ extern "C" void unlock_mix() {
 }
 
 static void start_audio() {
+    static int core;
+    const char *setting = SDL_getenv("PND_AUDIO_CORE");
+    core = setting && !strcmp(setting, "0") ? 0 : 1;
+
     SDL_AudioSpec spec{};
     spec.freq = 48000;
     spec.channels = 2;
     spec.format = AUDIO_S16SYS;
     spec.samples = 512;
     spec.callback = [](void *, Uint8 *data, int bytes) {
+        static thread_local bool configured;
+        if (!configured) {
+            configured = true;
+            cpu_set_t mask;
+            CPU_ZERO(&mask);
+            CPU_SET(core, &mask);
+            if (sched_setaffinity(0, sizeof(mask), &mask))
+                std::perror("audio thread affinity");
+        }
         mix_audio(reinterpret_cast<short *>(data),bytes/4);
     };
 
@@ -661,6 +676,7 @@ static void start_audio() {
         SDL_PauseAudioDevice(output,0);
     } else {
         printf("audio unavailable %s\n",SDL_GetError());
+        sndQuit();
     }
 }
 extern "C" void register_asset(const char *, const uint8_t *, size_t);
@@ -912,6 +928,7 @@ bool run(bool offline, const char *script, int &next_level) {
         output = 0;
     }
     sound_stats();
+    sndQuit();
     if (pad)
         SDL_GameControllerClose(pad);
 

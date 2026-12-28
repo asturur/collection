@@ -14,10 +14,6 @@ LSTATUS __stdcall RegQueryValueExA(HKEY hKey, LPCSTR lpValueName, LPDWORD lpRese
 int __mb_cur_max=2;
 int __cdecl _isctype(int c, int mask) { return (c>=48 && c<=57) || ((mask&128) && ((c|32)>=97 && (c|32)<=102)); }
 ushort *_pctype;
-void __cdecl audio_InitListener(void) {  }
-void __cdecl audio_LoadSndFiles(void) {  }
-void __cdecl audio_ResetListener(void) {  }
-void __cdecl audio_UpdateListener(float dt) {  }
 float __cdecl controller_GetDemoFrameTime(float dt) { return dt; }
 
 void __cdecl controller_InitLevel(void) {  }
@@ -99,13 +95,5 @@ bool __cdecl sm_SetBoxInfo(songmgr_box_request *request) { return 0; }
 void __cdecl sm_SetMusic(char *box_name, int which) {  }
 void __cdecl sm_SetMusicNow(char *box_name, int which) {  }
 void __cdecl sm_Update(float dt) {  }
-
-void __fastcall sndFXAssignVolGroup2FXId(ushort fid, byte vGroup) {  }
-
-void __fastcall sndMasterVolume(uchar volume, uint time, byte music, byte sfx) {  }
-void __fastcall sndMono(byte mono) {  }
-void __fastcall sndPauseVolume(uchar volume, uint time, uchar vGroup) {  }
-
-void __fastcall sndVolume(uchar volume, ushort time, uchar volgroup) {  }
 
 DWORD __stdcall timeGetTime(void) { return 0; }

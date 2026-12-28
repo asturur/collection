@@ -2,7 +2,7 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(cd "$1" && pwd)
-PIN=0b0dfa3669037df38005cf9f070e62be37348c13
+PIN=9ccb66c6fd02b7fc3206066d768c87c89298b6e4
 test -f "$W/runtime/lib/libGL.so.1" || { echo "Run the top-level build.sh WORKDIR rogue3d first"; exit 1; }
 
 src=${SCOUNDREL_DIR:-$W/scoundrel}

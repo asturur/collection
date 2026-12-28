@@ -67,18 +67,25 @@ Aspect ratio jumps to the nearest height in 4:3, 16:9 or 16:10. The 4:3 sizes ar
 640×480, 720×540, 800×600, 960×720, 1024×768, 1280×960 and 1440×1080.
 The cockpit view widens while menus stay at 4:3.
 F3 cycles profiling and F4 changes fog. F6 and F7 at the title run 600 frames of straight
-flight or turning and firing, respectively, and exit. The mixer outputs 48 kHz stereo on
-CPU 1 by default. Set `PND_AUDIO_CORE=0` to move it to CPU 0.
+flight or turning and firing, respectively, and exit.
+
+Scoundrel's MusyX mixer plays positional effects, timed laser bursts and radio speech
+directly at 48 kHz in stereo. The audio thread uses CPU 1 by default.
+Set `PND_AUDIO_CORE=0` to move it to CPU 0.
 
 ## Sources
 
-The build uses [Scoundrel](https://github.com/joankaradimov/scoundrel/tree/0b0dfa3669037df38005cf9f070e62be37348c13),
+The build uses [Scoundrel](https://github.com/joankaradimov/scoundrel/tree/9ccb66c6fd02b7fc3206066d768c87c89298b6e4),
 which reconstructs code and data from the PC executable. Its README asks that the source
 stay private and lists no redistribution licence.
 
 To rebuild from the Collection root, run `PND_NO_COLLECTION=1 ./build.sh work rogue3d`
 with Docker and GitHub CLI. Set `SCOUNDREL_DIR` to use an existing checkout of the pinned
 revision. The executable and launcher go into `work/rogue3d-mister/`.
+
+In the patched build tree, `make -f pinedra/Makefile build/sound-test` builds an optional
+ARM test. Run it from the directory containing the GOG archives to check all 147 effects,
+546 speech clips, stereo positioning and the timing of linked and quad fire.
 
 The Pinedra adapter uses the GPLv3 menu and graphics code from the earlier GOG preview
 and [Pinedra's HUD font](https://github.com/catallo/pinedra-gpu/blob/10e9016c9f4733a7824020805cfa285644b13b1f/driver/src/hud_font.h).

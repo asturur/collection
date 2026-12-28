@@ -5,346 +5,302 @@ extern uint asset_size(const char *name);
 extern void lock_mix(void);
 extern void unlock_mix(void);
 
-enum { RATE=48000, VOICES=24, LINES=2, PHASE=65536 };
-typedef struct {
-    const short *pcm;
-    uint samples,rate,loop;
-} Sample;
+enum { RATE = 48000, BLOCK = RATE / 100, VOICES = 32, LINES = 8, RING = 8 * 160 };
+#define INVALID_ID 0xffffffffu
 
-typedef struct {
-    Sample sample;
-    uint handle,index,phase,step;
-    int left,right;
-    SND_EMITTER *source;
-} Voice;
+byte outputActive, outputPaused;
+SAL_MIX0_VOICE salMix0Voice[64];
 
-static Voice voices[VOICES+LINES];
-static Sample effects[256];
-static uint serial,started,spoken,peak,periods;
-static int installed;
+static _Thread_local uint depth;
+uint pinedra_effect_starts;
+static uint periods, peak, spoken;
+static short block[BLOCK * 2];
+static int cursor = BLOCK;
+static byte *speech;
+static uint speech_size, serial;
+static short pcm[LINES][RING + 4];
+static uint length[LINES];
 
-static uint read32(const byte *p)
+void hwDisableIrq(void)
 {
-    return p[0]|(p[1]<<8)|(p[2]<<16)|((uint)p[3]<<24);
+    if (depth++ == 0)
+        lock_mix();
+}
+
+void hwEnableIrq(void)
+{
+    if (--depth == 0)
+        unlock_mix();
+}
+
+uint hwInit(HWND hwnd, uint *rate, ushort voices, uchar studios, uint delay, uint flags)
+{
+    outputBlockFrames = BLOCK;
+    uint result = salSetupMixer(salMix0Voice, voices, *rate, 0x11, studios, BLOCK, delay, flags);
+    if (result)
+        return result;
+
+    sndPlayBackInfo.frq = *rate;
+    sndPlayBackInfo.bits = 16;
+    sndPlayBackInfo.stereo = 1;
+    outputActive = 1;
+    return 0;
+}
+
+void hwExit(void)
+{
+    outputActive = 0;
+    salExitMixer();
 }
 
 void load_effects(void)
 {
-    const byte *dir=asset_data("sound/sdir_snd");
-    const byte *bank=asset_data("sound/samp_snd");
-    const byte *proj=asset_data("sound/proj_snd");
-    const byte *pool=asset_data("sound/pool_snd");
-    uint size=asset_size("sound/samp_snd");
-    Sample samples[512]={0};
-    ushort macros[512]={0};
+    SDIR_DATA *dir = (SDIR_DATA *)asset_data("sound/sdir_snd");
+    void *bank = (void *)asset_data("sound/samp_snd");
+    GROUP_DATA *proj = (GROUP_DATA *)asset_data("sound/proj_snd");
+    POOL_DATA *pool = (POOL_DATA *)asset_data("sound/pool_snd");
 
-    if (!dir || !bank || !proj || !pool || asset_size("sound/sdir_snd")!=4300 ||
-        asset_size("sound/proj_snd")!=47956 || asset_size("sound/pool_snd")!=37392)
+    if (!dir || !bank || !proj || !pool || asset_size("sound/sdir_snd") != 4300 ||
+        asset_size("sound/samp_snd") != 9783626 || asset_size("sound/proj_snd") != 47956 ||
+        asset_size("sound/pool_snd") != 37392)
         return;
 
-    for (int i=0;i<4296;i+=24) {
-        uint id=read32(dir+i), off=read32(dir+i+4);
-        uint n=read32(dir+i+12),loop=read32(dir+i+20);
-        uint rate=read32(dir+i+8)&65535;
-        if (id<512 && off<size && n && n<=(size-off)/2 && rate>0 && rate<=RATE)
-            samples[id]=(Sample){(const short*)(bank+off),n,rate,loop<n ? loop : 0};
-    }
-
-    // Group 36 uses the first sample-start instruction in each effect macro.
-    uint end=read32(pool+4);
-    for (uint i=16;end<=37392 && i+8<=end;) {
-        uint len=read32(pool+i),id=read32(pool+i+4);
-        if (len<8 || len>end-i)
-            break;
-
-        for (uint j=i+8;j+8<=i+len;j+=8) {
-            if (pool[j]==16 && id<512) {
-                macros[id]=read32(pool+j)>>8;
-                break;
-            }
-        }
-        i+=len;
-    }
-
-    uint count=0;
-    if (read32(proj+28)!=0x1fc || read32(proj)!=0x8ec)
+    if (sndInit(RATE, VOICES, 0, VOICES, 1, 0, 1, NULL))
         return;
 
-    for (uint i=0x208;i+12<=0x8ec;i+=12) {
-        uint id=read32(proj+i)&65535,macro=read32(proj+i)>>16;
-        if (id<256 && macro<512 && macros[macro]<512) {
-            effects[id]=samples[macros[macro]];
-            count+=effects[id].pcm!=NULL;
-        }
+    if (!sndPushGroup(proj, 36, bank, dir, pool)) {
+        sndQuit();
+        return;
     }
 
-    installed=count>0;
-    printf("audio bank %u effects\n",count);
+    sndVolume(127, 0, 0xfe);
 }
 
-static void gain(Voice *v,int vol,int pan)
+static uint big32(const byte *p)
 {
-    if (vol>127)
-        vol=127;
-    if (pan>127)
-        pan=127;
-    v->left=vol*(pan>64 ? 128-pan : 64);
-    v->right=vol*(pan<64 ? pan : 64);
+    return (uint)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];
 }
 
-static uint play(Voice *v,Sample s,int vol,int pan,SND_EMITTER *source)
+static void release_line(stream_slot *s)
 {
-    *v=(Voice){.sample=s,.handle=++serial,.step=s.rate*PHASE/RATE,.source=source};
-    gain(v,vol,pan);
-    return v->handle;
+    if (s->state && s->stid != INVALID_ID)
+        sndStreamFree(s->stid);
+    s->state = 0;
 }
 
-static Voice *lookup(uint id)
+void stream_exit(void)
 {
-    if (id && id!=~0u)
-        for (int i=0;i<VOICES+LINES;i++)
-            if (voices[i].handle==id)
-                return voices+i;
+    hwDisableIrq();
+    for (int i = 0; i < LINES; ++i)
+        release_line(&stream_slots[i]);
+    speech = NULL;
+    hwEnableIrq();
+}
+
+void stream_init(void)
+{
+    stream_exit();
+}
+
+bool stream_set_package(void *package, int thread_id)
+{
+    speech_size = asset_size("speech");
+    if (!package || speech_size != 3265508 || big32(package) != 546)
+        return false;
+
+    speech = package;
+    return true;
+}
+
+uint stream_start(uint sample, uint frq, byte prio, byte vol, byte pan, byte span, byte fxvol)
+{
+    if (!sndActive || !speech || sample >= big32(speech))
+        return INVALID_ID;
+
+    uint off = big32(speech + 4 + sample * 4) & 0xffffff;
+    if (off > speech_size - 1024)
+        return INVALID_ID;
+
+    byte *src = speech + off;
+    uint blocks = big32(src + 4) >> 16;
+    uint rate = frq ? frq : big32(src + 4) & 65535;
+    uint words = big32(src + 8) & 0xffffff;
+    if (!blocks || blocks >= 1400 || (rate != 8000 && rate != 16000) ||
+        !words || words > (speech_size - off) / 4)
+        return INVALID_ID;
+
+    hwDisableIrq();
+    uint handle = INVALID_ID;
+    for (int i = 0; i < LINES; ++i) {
+        stream_slot *s = &stream_slots[i];
+        if (s->state)
+            continue;
+
+        if (++serial == INVALID_ID)
+            serial = 1;
+
+        s->handle = handle = serial;
+        s->state = 1;
+        s->stid = INVALID_ID;
+        s->prio = prio;
+        s->frq = rate;
+        s->vol = vol;
+        s->pan = pan;
+        s->span = span;
+        s->fxvol = fxvol;
+        s->played_samples = 0;
+        length[i] = blocks * 160;
+        s->duration = (float)length[i] / rate;
+        stream_decoder_init(&s->decoder, src, pcm[i], RING);
+        break;
+    }
+    hwEnableIrq();
+    return handle;
+}
+
+static stream_slot *find_line(uint handle)
+{
+    for (int i = 0; i < LINES; ++i)
+        if (stream_slots[i].state && stream_slots[i].handle == handle)
+            return &stream_slots[i];
     return NULL;
 }
 
-static int limit_sample(int x)
+bool stream_stop(uint handle)
 {
-    int mag=x<0 ? -x : x;
-    if (mag<24576)
-        return x;
-
-    int out=32767-67100672/(mag-16384);
-    return x<0 ? -out : out;
+    hwDisableIrq();
+    stream_slot *s = find_line(handle);
+    if (s)
+        release_line(s);
+    hwEnableIrq();
+    return s != NULL;
 }
 
-void mix_audio(short *out,int frames)
+bool stream_is_busy(uint handle)
 {
-    int sums[512*2];
-    periods++;
-    while (frames>0) {
-        int n=frames>512 ? 512 : frames;
-        memset(sums,0,2*n*sizeof(int));
+    hwDisableIrq();
+    bool busy = find_line(handle) != NULL;
+    hwEnableIrq();
+    return busy;
+}
 
-        for (int i=0;i<VOICES+LINES;i++) {
-            Voice *v=voices+i;
-            if (!v->handle)
-                continue;
-            const short *data=v->sample.pcm;
-            for (int k=0;k<n;k++) {
-                uint p=v->index;
-                int a=data[p];
-                int b=p+1<v->sample.samples ? data[p+1] : a;
-                int x=a+(((b-a)*(int)(v->phase>>1))>>15);
-                sums[2*k]+=x*v->left>>14;
-                sums[2*k+1]+=x*v->right>>14;
-                v->phase+=v->step;
-                v->index+=v->phase>>16;
-                v->phase&=65535;
-                if (v->index>=v->sample.samples) {
-                    if (!v->sample.loop) {
-                        v->handle=0;
-                        break;
-                    }
-                    v->index-=v->sample.loop;
-                }
-            }
-        }
-
-        for (int i=0;i<n*2;i++) {
-            int value=limit_sample(sums[i]);
-            *out++=value;
-            uint level=value<0 ? -value : value;
-            if (level>peak)
-                peak=level;
-        }
-        frames-=n;
+bool stream_set_mix(uint handle, byte vol, byte pan, byte span, byte fx)
+{
+    hwDisableIrq();
+    stream_slot *s = find_line(handle);
+    if (s) {
+        s->vol = vol;
+        s->pan = pan;
+        s->span = span;
+        s->fxvol = fx;
+        if (s->stid != INVALID_ID)
+            sndStreamMixParameter(s->stid, vol, pan, span, fx);
     }
+    hwEnableIrq();
+    return s != NULL;
+}
+
+float stream_get_time(uint handle, float *duration)
+{
+    hwDisableIrq();
+    stream_slot *s = find_line(handle);
+    float elapsed = s ? (float)s->played_samples / s->frq : 0;
+    *duration = s ? s->duration : 0;
+    hwEnableIrq();
+    return elapsed;
+}
+
+bool stream_buffer_callback(short *a, uint n, short *b, uint m, uint i)
+{
+    stream_slot *s = &stream_slots[i];
+    stream_decoder_consume(&s->decoder, n + m);
+    s->played_samples += n + m;
+    return false;
+}
+
+static void update_lines(void)
+{
+    for (int i = 0; i < LINES; ++i) {
+        stream_slot *s = &stream_slots[i];
+        if (!s->state)
+            continue;
+
+        if (s->played_samples >= length[i]) {
+            release_line(s);
+            continue;
+        }
+
+        stream_decoder *d = &s->decoder;
+        // The original decoder can read past short clips while priming the ring.
+        uint remaining = length[i] - d->decode_pos;
+        d->blocks_per_pass = remaining < 320 ? remaining / 160 : 2;
+        if (remaining) {
+            stream_decoder_update(d);
+            if (d->decode_pos == length[i])
+                memset(pcm[i] + length[i] % RING, 0, 160 * sizeof(short));
+        }
+
+        if (s->stid == INVALID_ID && (d->state == 2 || d->decode_pos == length[i])) {
+            d->state = 2;
+            stream_decoder_play(d);
+            s->stid = sndStreamAlloc(s->prio, pcm[i], RING, s->frq, s->vol, s->pan,
+                                     s->span, s->fxvol, stream_buffer_callback, i);
+            if (s->stid == INVALID_ID)
+                release_line(s);
+            else
+                ++spoken;
+        }
+    }
+}
+
+static void render_block(void)
+{
+    static unsigned tick;
+    if (!outputActive || !sndActive || outputPaused) {
+        memset(block, 0, sizeof(block));
+        return;
+    }
+
+    update_lines();
+    if (tick++ % 4 == 0)
+        s3dHandle();
+
+    streamCorrectLoops();
+    synthHandle();
+    salMixOutput(salMix0Voice, BLOCK, block);
+    streamHandle();
+
+    for (int i = 0; i < BLOCK * 2; ++i) {
+        uint level = block[i] < 0 ? -block[i] : block[i];
+        if (level > peak)
+            peak = level;
+    }
+}
+
+void mix_audio(short *out, int frames)
+{
+    // SDL already holds the audio device lock on this thread.
+    ++depth;
+    ++periods;
+    while (frames > 0) {
+        if (cursor == BLOCK) {
+            render_block();
+            cursor = 0;
+        }
+        int count = frames < BLOCK - cursor ? frames : BLOCK - cursor;
+        memcpy(out, block + cursor * 2, count * 2 * sizeof(short));
+        out += count * 2;
+        cursor += count;
+        frames -= count;
+    }
+    --depth;
 }
 
 void sound_stats(void)
 {
-    lock_mix();
-    uint high=peak, calls=periods;
-    peak=0;
-    unlock_mix();
-    printf("audio callbacks %u peak %u effects %u radio %u\n",calls,high,started,spoken);
-}
-
-static int spatial(float *pos,float range,int hi,int lo,int *pan)
-{
-    float *p=players[0].craft.matrix.pos;
-    float *rot=players[0].craft.matrix.rot;
-    float x=pos[0]-p[0],y=pos[1]-p[1],z=pos[2]-p[2];
-    float d=sqrt(x*x+y*y+z*z);
-    *pan=64+(int)(48*(x*rot[0]+y*rot[3]+z*rot[6])/(1+d));
-    return range>0 && d<range ? hi+(lo-hi)*d/range : lo;
-}
-
-static uint effect(ushort id,int vol,int pan,SND_EMITTER *em)
-{
-    if (id>=256 || !effects[id].pcm || (!vol && !em))
-        return ~0u;
-
-    lock_mix();
-    Voice *v=NULL;
-    for (int i=0;i<VOICES;i++) {
-        Voice *q=voices+i;
-        if (!q->handle || (em && q->source==em)) {
-            v=q;
-            break;
-        }
-        if (!q->source && (!v || q->handle<v->handle))
-            v=q;
-    }
-    uint result=~0u;
-    if (v) {
-        Sample sample=effects[id];
-        if (!em)
-            sample.loop=0;
-        result=play(v,sample,vol*2/3,pan,em);
-        started++;
-    }
-    unlock_mix();
-    return result;
-}
-
-uint sndFXStart(ushort id,byte vol,byte pan) { return effect(id,vol,pan,NULL); }
-bool sndIsInstalled(void) { return installed; }
-
-uint sndAddEmitter(SND_EMITTER *em,float *pos,float *dir,float range,float dist,uint flags,ushort id,uchar hi,uchar lo)
-{
-    int pan=64;
-    int vol=spatial(pos,range,hi,lo,&pan);
-    uint vid=effect(id,vol,pan,em);
-    if (em) {
-        em->vid=vid;
-        em->max_dis=range;
-        em->minvol=lo;
-        em->fxid=id;
-    }
-    return vid;
-}
-
-uint sndAddEmitterEx(SND_EMITTER *em,float *pos,float *dir,float range,float dist,uint flags,ushort id,ushort group,uchar hi,uchar lo)
-{
-    return sndAddEmitter(em,pos,dir,range,dist,flags,id,hi,lo);
-}
-
-uchar sndUpdateEmitter(SND_EMITTER *em,float *pos,float *dir,uchar hi)
-{
-    int pan=64;
-    int vol=spatial(pos,em->max_dis,hi,em->minvol,&pan);
-    lock_mix();
-    Voice *v=lookup(em->vid);
-    if (v)
-        gain(v,vol*2/3,pan);
-    unlock_mix();
-    return v!=NULL;
-}
-
-int sndFXPitchBend(uint vid,ushort pb)
-{
-    lock_mix();
-    Voice *v=lookup(vid);
-    if (v)
-        v->step=v->sample.rate*(PHASE/48000.f)*(.75f+pb/32768.f);
-    unlock_mix();
-    return v!=NULL;
-}
-
-int sndFXVolume(uint vid,byte vol)
-{
-    return stream_set_mix(vid,vol,64,0,0);
-}
-
-bool sndCheckEmitter(SND_EMITTER *em) { return em && stream_is_busy(em->vid); }
-bool sndRemoveEmitter(SND_EMITTER *em) { return em && stream_stop(em->vid); }
-uint sndEmitterVoiceID(SND_EMITTER *em) { return sndCheckEmitter(em) ? em->vid : ~0u; }
-
-static byte *speech;
-static uint speech_size;
-void stream_init(void) {}
-void stream_exit(void) { speech=NULL; }
-bool stream_set_package(void *package,int thread_id)
-{
-    speech=package;
-    speech_size=asset_size("speech");
-    return speech && speech_size==3265508;
-}
-
-uint stream_start(uint sample,uint frq,byte prio,byte vol,byte pan,byte span,byte fxvol)
-{
-    static short pcm[LINES][1400*160];
-    static stream_decoder dec;
-    if (!speech || sample>=546)
-        return ~0u;
-
-    uint off=__builtin_bswap32(read32(speech+4+4*sample))&0xffffff;
-    if (off>speech_size-1024)
-        return ~0u;
-
-    byte *src=speech+off;
-    uint blocks=src[4]*256+src[5], rate=src[6]*256+src[7];
-    uint words=__builtin_bswap32(read32(src+8))&0xffffff;
-    if (!blocks || blocks>=1400 || !rate || words>(speech_size-off)/4)
-        return ~0u;
-
-    lock_mix();
-    int slot=voices[VOICES].handle ? 1 : 0;
-    Voice *v=voices+VOICES+slot;
-    v->handle=0;
-    unlock_mix();
-
-    stream_decoder_init(&dec,src,pcm[slot],(blocks+1)*160);
-    for (uint i=0;i<blocks+32 && dec.decode_pos<blocks*160;i++)
-        stream_decoder_update(&dec);
-
-    if (dec.decode_pos<blocks*160)
-        return ~0u;
-
-    lock_mix();
-    uint handle=play(v,(Sample){pcm[slot],blocks*160,rate,0},vol,pan,NULL);
-    spoken++;
-    unlock_mix();
-    return handle;
-}
-
-bool stream_stop(uint id)
-{
-    lock_mix();
-    Voice *v=lookup(id);
-    if (v)
-        v->handle=0;
-    unlock_mix();
-    return v!=NULL;
-}
-
-bool stream_is_busy(uint id)
-{
-    lock_mix();
-    int busy=lookup(id)!=NULL;
-    unlock_mix();
-    return busy;
-}
-
-bool stream_set_mix(uint id,byte vol,byte pan,byte span,byte fx)
-{
-    lock_mix();
-    Voice *v=lookup(id);
-    if (v)
-        gain(v,vol,pan);
-    unlock_mix();
-    return v!=NULL;
-}
-
-float stream_get_time(uint id,float *duration)
-{
-    lock_mix();
-    Voice *v=lookup(id);
-    float elapsed=v ? (float)v->index/v->sample.rate : 0;
-    if (duration)
-        *duration=v ? (float)v->sample.samples/v->sample.rate : 0;
-    unlock_mix();
-    return elapsed;
+    hwDisableIrq();
+    uint high = peak, calls = periods, active = pinedra_effect_starts, lines = spoken;
+    peak = 0;
+    hwEnableIrq();
+    printf("audio callbacks %u peak %u effects %u radio %u\n", calls, high, active, lines);
 }
