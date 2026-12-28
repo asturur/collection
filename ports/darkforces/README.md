@@ -30,6 +30,11 @@ scale, crosshair, MSAA, bilinear filtering, mipmaps and bloom. Bloom can cost
 frames at higher resolutions. Lighting, sky and transparency can differ between
 the GPU and software renderers.
 
+With Pinedra 3D selected, open **Graphics → Lasers**. **Normal** (the default)
+uses the original red and green blaster bolts. **Cool** gives them a white core,
+a coloured glow and a tapered tail. It works with bloom and dynamic lighting
+on or off. The game saves the selection on normal exit.
+
 The Graphics panel also offers dynamic lighting, sprite and weapon lighting,
 smooth distance lighting, texture-aware lighting and shadows. These options
 default to off. When dynamic lighting is enabled, shooting out a lamp stops

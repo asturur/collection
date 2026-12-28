@@ -50,6 +50,7 @@ static unsigned be16(const uint8_t *p) { return (unsigned)p[0] << 8 | p[1]; }
 static unsigned be32(const uint8_t *p) { return (unsigned)p[0] << 24 | (unsigned)p[1] << 16 | (unsigned)p[2] << 8 | p[3]; }
 #include "dfgob.h"
 #include "organya.h"
+#include "godotpck.h"
 
 static uint8_t *read_at(FILE *f, unsigned long off, size_t n)
 {
@@ -689,6 +690,31 @@ static const adx_name ADX_CVS2[] = {
     { "ADX_DM01", "Story 1" }, { "ADX_DM02", "Story 2" }, { "ADX_NEWS", "News" }, { "ADX_NOIS", "Win screen noise" },
     { NULL, NULL },
 };
+/* Capcom vs. SNK Pro's (its Japanese disc, T-1247M): the names its own options menu shows for them (Sound test), in its
+ * order, the older games' versions of the stages' pieces after the new ones; the last three, which it doesn't list, by
+ * where the game plays them */
+static const adx_name ADX_CVSPRO[] = {
+    { "ADX_0000", "Ryu's stage: fist explosion" }, { "ADX_0100", "Sagat's stage: naked blow" },
+    { "ADX_0200", "Final Fight stage: needle" }, { "ADX_0300", "Capcom stage: keep my fire" },
+    { "ADX_0A00", "Osaka stage: o-s-a-k-a" }, { "ADX_0500", "Terry's stage: higher and higher" },
+    { "ADX_0600", "Pao Pao Cafe: sonic party" }, { "ADX_0700", "Sakazaki's stage: scrap beats" },
+    { "ADX_0800", "SNK stage: B.B" }, { "ADX_0400", "Vega's stage: sign" },
+    { "ADX_0900", "Geese's stage: vigor force" }, { "ADX_0C00", "Morrigan's stage: deserted chateau remix" },
+    { "ADX_0B00", "Nakoruru's stage: silent hill" }, { "ADX_0D00", "Gouki's stage: worth of my fist" },
+    { "ADX_1F00", "Ayutthaya ruins: S.F.2 Ryu's stage remix" }, { "ADX_0E00", "Final round: to the limit" },
+    { "ADX_0F00", "Hurry up!" }, { "ADX_1000", "Opening: future legend" }, { "ADX_1100", "Player select 1" },
+    { "ADX_1200", "Player select 2" }, { "ADX_1300", "Win" }, { "ADX_1400", "Ending 1" }, { "ADX_1500", "Ending 2" },
+    { "ADX_1700", "Staff roll" }, { "ADX_1800", "Ranking" }, { "ADX_1900", "Continue" }, { "ADX_1A00", "Game over" },
+    { "ADX_1B00", "Capcom logo" }, { "ADX_1C00", "Name entry" }, { "ADX_1D00", "Menu 1" }, { "ADX_1E00", "Menu 2" },
+    { "ADX_0001", "Ryu's stage, from S.F.2" }, { "ADX_0101", "Sagat's stage, from S.F.2" },
+    { "ADX_0201", "Final Fight stage, from Final Fight" }, { "ADX_0301", "Capcom stage, S.F.2's opening" },
+    { "ADX_0501", "Terry's stage, from Garou Densetsu Special" }, { "ADX_0601", "Pao Pao Cafe, from Garou Densetsu" },
+    { "ADX_0701", "Sakazaki's stage, from Ryuuko no Ken" }, { "ADX_0801", "SNK stage, from K.O.F. '94" },
+    { "ADX_0401", "Vega's stage, from S.F.2" }, { "ADX_0901", "Geese's stage, from Garou Densetsu" },
+    { "ADX_0C01", "Morrigan's stage, from Vampire" }, { "ADX_0B01", "Nakoruru's stage, from Samurai Spirits" },
+    { "ADX_0D01", "Gouki's stage, from S.S.F.2X" }, { "ADX_0302", "Capcom stage's demo" },
+    { "ADX_2100", "Network: rank up" }, { "ADX_2200", "Network: rank down" }, { NULL, NULL },
+};
 
 typedef struct {
     gd *g;
@@ -704,9 +730,6 @@ static void adx_found(const char *name, const gd_file *f, void *ctx)
     if (gd_read(s->g, f, 0, h, sizeof h) != sizeof h || h[0] != 0x80 || h[1] != 0 || h[4] != 3 || h[5] != 18 ||
         h[6] != 4 || (h[7] != 1 && h[7] != 2))
         return;
-    item *it = push(s->L);
-    if (!it)
-        return;
     char base[64];
     snprintf(base, sizeof base, "%s", name);
     char *dot = strrchr(base, '.');
@@ -717,6 +740,11 @@ static void adx_found(const char *name, const gd_file *f, void *ctx)
         nn++;
     for (k = 0; k < nn && strcasecmp(base, s->names[k].file); k++)
         ;
+    if (k == nn && s->names == ADX_CVSPRO)
+        return;                         /* the announcer's lines (ADX_VO00 and on), two pieces the game never plays */
+    item *it = push(s->L);
+    if (!it)
+        return;
     snprintf(it->t.label, sizeof it->t.label, "%s", k < nn ? s->names[k].label : base);
     snprintf(it->key, sizeof it->key, "%03d %s", k, base);
     snprintf(it->nm, sizeof it->nm, "%s", base);
@@ -740,7 +768,7 @@ static void scan_adx(const char *disc, const char *id, ilist *L)
     if (!g)
         return;
     int first = L->n;
-    adxscan s = { g, disc, L, !strcmp(id, "cvs2") ? ADX_CVS2 : ADX_MVC2 };
+    adxscan s = { g, disc, L, !strcmp(id, "cvs2") ? ADX_CVS2 : !strcmp(id, "cvspro") ? ADX_CVSPRO : ADX_MVC2 };
     gd_each(g, "", "ADX_*.BIN", adx_found, &s);
     gd_each(g, "", "*.ADX", adx_found, &s);
     gd_close(g);
@@ -947,11 +975,12 @@ static void scan_afs(const char *path, ilist *L)
     fclose(f);
 }
 
-/* ---- a GameMaker game's music (Maldita Castilla) -----------------------------------------------
+/* ---- a GameMaker game's music (Maldita Castilla, Bar Hop) --------------------------------------
  * The game's data file (game.droid) is an IFF: "FORM", then chunks of a name, a length and that many bytes.
  * SOND lists the sounds: a count and that many offsets, at each the offset of its name (a string, its length in
  * the four bytes before it) and, in the ninth word, the number of its audio. AUDO holds the audio the same way:
- * a count, the offsets, at each a length and the bytes. The music: the sounds named msc_..., Ogg Vorbis */
+ * a count, the offsets, at each a length and the bytes. The music: the sounds named msc_... (Maldita Castilla) or
+ * game_... (Bar Hop, whose effects are snd_...), Ogg Vorbis */
 static void scan_gm(const char *path, ilist *L)
 {
     FILE *f = fopen(path, "rb");
@@ -983,7 +1012,8 @@ static void scan_gm(const char *path, ilist *L)
             continue;
         name[nl] = 0;
         ao = rd32(ap + 4 * id);
-        if (strncmp(name, "msc_", 4) || fseek(f, (long)ao, SEEK_SET) != 0 || fread(h, 1, 8, f) != 8 ||
+        int pre = !strncmp(name, "msc_", 4) ? 4 : !strncmp(name, "game_", 5) ? 5 : 0;
+        if (!pre || fseek(f, (long)ao, SEEK_SET) != 0 || fread(h, 1, 8, f) != 8 ||
             (len = rd32(h)) < MIN_AUDIO || len > (64u << 20) || memcmp(h + 4, "OggS", 4) ||
             (unsigned long long)ao + 4 + len > (unsigned long long)st.st_size)
             continue;
@@ -993,7 +1023,7 @@ static void scan_gm(const char *path, ilist *L)
         /* msc_town_of_tolomera_1: Town of Tolomera 1 */
         char up[64];
         size_t k = 0;
-        for (const char *c = name + 4; *c; c++)
+        for (const char *c = name + pre; *c; c++)
             up[k++] = *c == '_' ? ' ' : (char)toupper((unsigned char)*c);
         up[k] = 0;
         title_case(up, it->t.label, sizeof it->t.label);
@@ -1141,6 +1171,49 @@ static void scan_org(const char *path, ilist *L)
     qsort(L->v + first, (size_t)(L->n - first), sizeof *L->v, by_key);
 }
 
+/* ---- a Godot game's music (Donut Dodo, Cash Cow DX): the Ogg Vorbis pieces of its .pck -----------
+ * godotpck.h finds them. Godot 3's is the .ogg file itself, a range of the .pck. Godot 4's is the import's
+ * resource, which open_track turns back into an Ogg file. The label: the piece's own name as a title, a level's
+ * music without the "loop" its file is called by */
+typedef struct {
+    ilist *L;
+    const char *path;
+} pck_ctx;
+
+static void pck_found(const gdp_piece *p, void *ctx)
+{
+    pck_ctx *c = ctx;
+    item *it = push(c->L);
+    if (!it)
+        return;
+    char up[64];
+    size_t k = 0;
+    for (const char *q = p->name; *q && k + 1 < sizeof up; q++)
+        up[k++] = *q == '_' ? ' ' : (char)toupper((unsigned char)*q);
+    up[k] = 0;
+    if (k > 5 && !strcmp(up + k - 5, " LOOP"))
+        up[k - 5] = 0;
+    title_case(up, it->t.label, sizeof it->t.label);
+    snprintf(it->nm, sizeof it->nm, "%s", p->name);
+    snprintf(it->key, sizeof it->key, "%s", p->name);
+    snprintf(it->t.path, sizeof it->t.path, "%s", c->path);
+    it->t.kind = MT_RANGE;
+    it->t.fmt = MF_OGG;
+    it->t.off = p->off, it->t.len = p->len;
+}
+
+static void scan_pck(const char *path, ilist *L)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return;
+    int first = L->n;
+    gdp_scan(f, pck_found, &(pck_ctx){ L, path });
+    fclose(f);
+    if (L->n - first > 1)
+        qsort(L->v + first, (size_t)(L->n - first), sizeof *L->v, by_key);
+}
+
 /* where each game's music lies, in its data folder: sources between ';', each a kind and a place
  * (alternatives between '|', the first found counts):
  *   d  a folder of files          z  a folder's zip archives, their music/
@@ -1153,10 +1226,11 @@ static void scan_org(const char *path, ilist *L)
  *   afs a CRI AFS archive of ADX pieces     gm  a GameMaker game's data file
  *   th7 Touhou 7's thbgm.dat (+ its archive, whose thbgm.fmt says where the pieces lie)
  *   org Cave Story's folder of Organya songs
+ *   pck a Godot game's .pck (godotpck.h)
  * A place that is there but holds no music gives way to the next alternative.
  * Not here: games whose music is no file but notes for a console's or an arcade board's sound chip with no
  * player of their own (Pilotwings 64, Animal Crossing, Giga Wing 2, Zero Gunner 2, Crazy Taxi's arcade
- * version), and Donut Dodo and Cash Cow DX, whose music is inside their .pck in Godot's own form */
+ * version) */
 static const struct { const char *id, *src; } SRC[] = {
     { "quake", "d id1/music" },
     { "armagon", "d hipnotic/music" },
@@ -1178,6 +1252,7 @@ static const struct { const char *id, *src; } SRC[] = {
     /* gibletto's ports (0.21.0): the Dreamcast disc's ADX files, in games/mvc2/disc */
     { "mvc2", "a disc" },
     { "cvs2", "a disc" },
+    { "cvspro", "a disc" },
     /* GLExcess (0.25.0): its original soundtrack, the MP3s of glexcess.com's full tracks in the data
      * folder's music/, where the demo plays them (ports/glexcess) */
     { "glexcess", "d music" },
@@ -1198,6 +1273,8 @@ static const struct { const char *id, *src; } SRC[] = {
     { "cavestory", "org data/org" },
     /* Super Geometry Dust: its songs lie beside its sounds, which the titles' table leaves out (MN_ONLY) */
     { "super-geometry-dust", "d ." },
+    /* Gunroar: its four pieces, Ogg Vorbis, in a folder without the sound effects */
+    { "gunroar", "d sounds/musics" },
     /* Crazy Taxi's Dreamcast version and Chaos Field: the songs of the disc's AFS archive */
     { "crazytaxi", "afs dc/SONG01.AFS" },
     { "chaosfield", "afs data/romfs/CHAOSSONG.AFS" },
@@ -1205,11 +1282,17 @@ static const struct { const char *id, *src; } SRC[] = {
      * three short ones are sounds, which the titles' table leaves out (MN_ONLY) */
     { "borderdown", "a data/romfs" },
     { "maldita", "gm game.droid" },
+    { "cursedcastilla", "gm game.droid" },
+    { "barhop", "gm game.droid" },
     /* Homeworld: the streams of its music file, in the engine's own format, through its port's homeworld-music */
     { "homeworld", "hw HW_Music.wxd" },
     /* Power Stone 2 (kimchiman52's port): the disc's ADX files, at the top of the files prepare.sh takes out of it.
      * Most are voices and sounds, which the titles' table leaves out (MN_ONLY) */
     { "powerstone2", "a data" },
+    /* Donut Dodo and Cash Cow DX: the pieces inside the game's own file, as Godot's import left them. Most of them
+     * are jingles and sounds, which the titles' tables leave out (MN_ONLY) */
+    { "donutdodo", "pck DonutDodo.pck" },
+    { "cashcowdx", "pck CashCowDX.pck" },
 #ifdef PND_OVERLAY
 #include "overlay/music_src.inc"
 #endif
@@ -1275,6 +1358,11 @@ static const mname N_TEAMARENA[] = {
 static const mname N_GLEXCESS[] = {
     { "intro", "Intro" }, { "ingame", "Ingame" }, { "trpintsp", "Trip into space" }, { "fall", "Fall" },
     { "lasersho", "Lasershow" }, { "endcred", "End credits" }, { "outro", "Outro" },
+    { NULL, NULL } };
+/* Bar Hop: a tune for each day of the game's week, by the days, in their order (the game's own list of them) */
+static const mname N_BARHOP[] = {
+    { "game_04", "Monday" }, { "game_02", "Tuesday" }, { "game_03", "Wednesday" }, { "game_01", "Thursday" },
+    { "game_06", "Friday" }, { "game_05", "Saturday" }, { "game_07", "Sunday" },
     { NULL, NULL } };
 /* Doom (Bobby Prince), by lump: the maps' pieces by the titles of his own lists (doomwiki.org's Doom music has them
  * with their sources). E2M9 and E3M1 share a piece without a title */
@@ -1567,6 +1655,63 @@ static const mname N_HOMEWORLD[] = {
     { "Track 45", "Before mission 14" }, { "Track 46", "Before mission 15" }, { "Track 47", "Before mission 16" },
     { "Track 48", "Ending" }, { "Track 29", "Credits" },
     { NULL, NULL } };
+/* Donut Dodo: the levels' music by the titles of Sean Bialo's soundtrack (Donut Dodo Original Soundtrack, 2021), in
+ * its order. Each level's music is two files, a few seconds that lead in and the piece that the game then repeats:
+ * the piece is listed, the lead-in is not. "Game Won" is not on the soundtrack */
+static const mname N_DONUTDODO[] = {
+    { "fun_house_fiasco_loop", "Fun House Fiasco" }, { "construction_site_loop", "Construction Site Chaos" },
+    { "ferris_wheel_frenzy_loop", "Ferris Wheel Frenzy" }, { "candy_store_crush_loop", "Candy Store Crush" },
+    { "dodos_lair_loop", "Dodo's Lair" }, { "bonus_pumpkin_bounce_loop", "Bonus Pumpkin Bounce" },
+    { "game_won", "Game Won" },
+    { NULL, NULL } };
+/* Cash Cow DX: the titles of the soundtrack (Cash Cow DX Soundtrack, 2025, by Tui, who is Vincent Verger), in its
+ * order. It names three levels otherwise than the game's files and screens do: Loony Loops, Bounce Blast (the
+ * game's Barrel Blast) and Minecart Mania (Minecart Mayhem). Extra Bonus is the bonus level's music and Initials
+ * Please the high scores'. The boss's music and the ending's are named by what the game shows there: the
+ * soundtrack's "Let's Party" may be either, which no source says */
+static const mname N_CASHCOWDX[] = {
+    { "looney_loops_loop", "Loony Loops" }, { "barrel_blast_loop", "Bounce Blast" },
+    { "wacky_waves_loop", "Wacky Waves" }, { "minecart_mayhem_loop", "Minecart Mania" },
+    { "zipwire_zany_loop", "Zipwire Zany" }, { "boss_loop", "Payback Time" }, { "bonus_level", "Extra Bonus" },
+    { "score_loop", "Initials Please" }, { "game_won", "Game Won" },
+    { NULL, NULL } };
+/* Cursed Castilla: the titles of Gryzor87's soundtrack (Cursed Castilla (Maldita Castilla EX) Original Soundtrack,
+ * 2023, 56 pieces), spelled as it has them, in its order, which is the game's. The game's data names its pieces by
+ * the place alone (msc_forest_1, msc_hell_2), so each was matched to its title: the jingles and the last stages'
+ * pieces by their length, which is the soundtrack's to the second; the older stages' by the game's own numbering
+ * and by their repeats (the game's file is a long take of several repeats or a single one, the soundtrack has one
+ * repeat with the lead-in or the file twice, and a fade of some eight seconds), the rest by what the name says
+ * (Battle 2 the skirmish, Town 2 the cellars, Four Continues the devil's offer, Troubadour the feast). Five pieces
+ * keep the game's names, at the list's end: Torch, Pentacle, Hell 3 and Rumbling, of which three should be the
+ * soundtrack's The Bu, Witchcraft and Death warns but which their lengths do not tell apart, and Defeated, which
+ * is not on it */
+static const mname N_CURSEDCASTILLA[] = {
+    { "msc_prologue", "Prologue" }, { "msc_main_title", "Headboard" }, { "msc_codex", "Codex Daemonia" },
+    { "msc_trailer", "Trailer's music" }, { "msc_the_king", "The King commands" }, { "msc_map", "Map" },
+    { "msc_town_1", "Tolomera del Rey" }, { "msc_battle_2", "Una escaramuza" },
+    { "msc_town_2", "The wine cellars" }, { "msc_battle_1", "Fight to the death" },
+    { "msc_fanfare", "For Castilla" }, { "msc_road_1", "Asedio en el carro" },
+    { "msc_road_2", "Pasodoble molinero" }, { "msc_bonus", "A por puntos" }, { "msc_alcazar_1", "El Alcazar" },
+    { "msc_alcazar_2", "Fire" }, { "msc_swamp_1", "Pantano de Malaventura" }, { "msc_swamp_2", "The cave" },
+    { "msc_dame_of_the_cave", "The Great Dame" }, { "msc_catacombs_1", "Catacombs I" },
+    { "msc_catacombs_2", "Catacombs II" }, { "msc_catacombs_3", "Entrance hall" },
+    { "msc_decrepit_king", "The shadow of a King" }, { "msc_aqueduct_1", "Aqueduct I" },
+    { "msc_aqueduct_3", "Ascent" }, { "msc_aqueduct_2", "Aqueduct II" },
+    { "msc_forest_1", "The Enchanted Forest" }, { "msc_sepulture", "In Memoriam" },
+    { "msc_forest_2", "Where the Witch resides" }, { "msc_hell_1", "The Kingdom of Suffering" },
+    { "msc_hell_2", "The Kingdom of Suffering II" }, { "msc_luzfarel", "Luzfarel" },
+    { "msc_game_over_1", "Game Over A" }, { "msc_game_over_2", "Game Over B" },
+    { "msc_game_over_3", "Game Over C" }, { "msc_game_over_4", "Game Over D" },
+    { "msc_game_over_5", "Game Over E" }, { "msc_continue", "Continue" }, { "msc_new_high_score", "New Record" },
+    { "msc_four_continues", "Diabolus Continue" }, { "msc_lost_soul", "Wandering Spirit" },
+    { "msc_fanfare_final", "For Castilla and to the end" }, { "msc_mouras_love", "Endless Love" },
+    { "msc_ending_credits", "Final Credits" }, { "msc_the_king_welcome", "The King gifts" },
+    { "msc_troubadour", "Celebration" }, { "msc_lucha_a_morir_demo", "Fight to death (demo)" },
+    { "msc_continue_b", "Continue B" }, { "msc_por_castilla_b", "For Castilla B" },
+    { "msc_por_castilla_c", "For Castilla C" }, { "msc_tolomera_aprox_a", "Tolomera (Aprox. A)" },
+    { "msc_tolomera_aprox_b", "Tolomera (Aprox. B)" },
+    { "msc_tolomera_original_px_tone", "Tolomera Original (PX tone)" },
+    { NULL, NULL } };
 #ifdef PND_OVERLAY
 #include "overlay/music_names_defs.inc"
 #endif
@@ -1578,6 +1723,7 @@ static const struct { const char *id; const mname *names; int flags; } NAMES[] =
     { "q3", N_Q3, 0 },
     { "teamarena", N_TEAMARENA, 0 },
     { "glexcess", N_GLEXCESS, MN_ORDER },
+    { "barhop", N_BARHOP, MN_ORDER },
     { "doom", N_DOOM, 0 },
     { "doom2", N_DOOM2, 0 },
     { "tnt", N_TNT, 0 },
@@ -1598,6 +1744,9 @@ static const struct { const char *id; const mname *names; int flags; } NAMES[] =
     { "powerstone2", N_POWERSTONE2, MN_ORDER | MN_ONLY },
     { "crazytaxi", N_CRAZYTAXI, 0 },
     { "homeworld", N_HOMEWORLD, MN_ORDER },
+    { "donutdodo", N_DONUTDODO, MN_ORDER | MN_ONLY },
+    { "cashcowdx", N_CASHCOWDX, MN_ORDER | MN_ONLY },
+    { "cursedcastilla", N_CURSEDCASTILLA, MN_ORDER },
 #ifdef PND_OVERLAY
 #include "overlay/music_names_rows.inc"
 #endif
@@ -1673,6 +1822,8 @@ static void scan_source(const char *kind, const char *p, const char *base, const
         scan_th7(p, base, L);
     else if (!strcmp(kind, "org"))
         scan_org(p, L);
+    else if (!strcmp(kind, "pck"))
+        scan_pck(p, L);
     /* Heretic's and Hexen's music as their engine plays it: its OPL player (0.20.0) */
     if ((!strcmp(kind, "wh") || !strcmp(kind, "wx")) && opl_exe[0])
         for (int i = first; i < L->n; i++)
@@ -2616,6 +2767,11 @@ static Mix_Music *open_track(const mtrack *t, void **mem, char *err, size_t en)
             uint8_t *mid = mus2mid(d, n, &n);
             free(d);
             d = mid;
+        }
+        if (d && n >= 4 && !memcmp(d, "RSRC", 4)) {     /* Godot 4's Ogg Vorbis: an Ogg file again (godotpck.h) */
+            uint8_t *ogg = gdp_ogg(d, n, &n);
+            free(d);
+            d = ogg;
         }
     } else {
         uint8_t lh[30];

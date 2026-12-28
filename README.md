@@ -49,7 +49,8 @@ Not in this repository:
   Each Pinedra Collection release ships them. For building, the runtime dev bundle (`runtime.lock`) brings
   the headers, the open libraries and a link stub of the driver.
 - **The engines' source trees.** Each recipe clones its upstream at a pinned commit and applies our
-  patches. Independently maintained ports (gibletto's Marvel vs. Capcom 2 and Capcom vs. SNK 2,
+  patches. Independently maintained ports (gibletto's Marvel vs. Capcom 2, Capcom vs. SNK 2 and
+  Capcom vs. SNK Pro,
   Turbochop's Super Geometry Dust) stay in their own repositories: the catalogue names their tested
   release by its SHA-256, and Pinedra Collection downloads it from there when a player installs it.
 - **Game data.** Commercial game files (PAKs, WADs, GRPs, disc images, ROM sets) come from the player's

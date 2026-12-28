@@ -5,11 +5,11 @@
 #     ports/sunstreak/build.sh WORKDIR
 #
 # The program is sukoshi1507's native port of their own browser game (github.com/sukoshi1507/sunstreak-pinedra)
-# at its release v1.0.1: the game's rules in JavaScript, run by quickjs-ng (MIT), and C for the road, the
+# (MIT) at its release v1.0.1: the game's rules in JavaScript, run by quickjs-ng (MIT), and C for the road, the
 # sprites, the synthesizer and SDL2. The resolution is fixed when it is compiled, so there are two programs of
 # the same source: sunstreak (320 x 200) and sunstreak-hd (640 x 360).
 #
-# Out: WORKDIR/sunstreak-mister/ with both programs, run.sh, VERSION and quickjs-ng's licence. The game's
+# Out: WORKDIR/sunstreak-mister/ with both programs, run.sh, VERSION and both licences. The game's
 # files (game.js and three data files an edition) come from the same release: Pinedra Collection downloads
 # them into the game's data folder (install.c's DEMOS).
 set -euo pipefail
@@ -17,7 +17,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 [ -f "$W/runtime/lib/libSDL2.so" ] || { echo "no runtime in $W: the top-level build.sh puts it there (./build.sh WORKDIR TITLE)"; exit 1; }
-PORT=c38d44a82f4d0c973fd52ddf2a47f903f5c7c2c8       # sunstreak-pinedra, v1.0.1
+PORT=80bbc0170de97884ce05afe203cd526eed293fe5       # sunstreak-pinedra, v1.0.1 with its licence
 QUICKJS=f7a7f0748a4a9fa05e6efc3a2c9e5c6eaefaba7a    # quickjs-ng
 
 # checkout FOLDER URL COMMIT
@@ -55,6 +55,7 @@ link sunstreak-hd 1
 O=$W/sunstreak-mister
 rm -rf "$O" && mkdir -p "$O"
 cp "$W/sunstreak-obj/sunstreak" "$W/sunstreak-obj/sunstreak-hd" "$HERE/run.sh" "$HERE/VERSION" "$O/"
+cp "$W/sunstreak/LICENSE" "$O/LICENSE-Sunstreak.txt"
 cp "$W/sunstreak-quickjs/LICENSE" "$O/LICENSE-quickjs-ng.txt"
 chmod +x "$O/run.sh" "$O/sunstreak" "$O/sunstreak-hd"
 echo "$O: $(du -sh "$O" | cut -f1)"

@@ -8,10 +8,10 @@ SDL2's OpenGL renderer draws with the Pinedra driver.
 
 ## Upstream
 
-- The port: <https://github.com/sukoshi1507/sunstreak-pinedra>, commit `c38d44a8` (release v1.0.1). No licence is
-  stated yet.
-- quickjs-ng: <https://github.com/quickjs-ng/quickjs>, commit `f7a7f074`, MIT. `build.sh` puts its licence beside
-  the programs.
+- The port: <https://github.com/sukoshi1507/sunstreak-pinedra>, commit `80bbc017`, MIT. It is
+  release v1.0.1 with the licence added, the source is the same.
+- quickjs-ng: <https://github.com/quickjs-ng/quickjs>, commit `f7a7f074`, MIT. `build.sh` puts both licences
+  beside the programs.
 
 No patches: the port's source is built as it is.
 

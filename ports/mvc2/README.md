@@ -17,7 +17,7 @@ releases it, with his permission. Nothing of his is built, changed or carried he
 |---|---|
 | `VERSION` | The tag of his release that the catalogue names |
 | `build.sh` | The SHA-256 pinned for his MiSTer package of that release |
-| `fetch.sh` | Shared with `ports/cvs2`: checks the pin against his release and writes `source.txt` |
+| `fetch.sh` | Shared with `ports/cvs2` and `ports/cvspro`: checks the pin against his release and writes `source.txt` |
 
 ## Building
 
