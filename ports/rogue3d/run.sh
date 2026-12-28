@@ -9,7 +9,7 @@ if [ "$(stat -c %s DATA.HDR 2>/dev/null)" != 96 ] || [ "$(stat -c %s DATA.DAT 2>
     exit 1
 fi
 if [ ! -x "$program" ]; then
-    echo "Copy your locally built rogue3d executable to $program. See ports/rogue3d/README.md." >&2
+    echo "Missing or non-executable $program. Reinstall Rogue Squadron 3D from Pinedra Collection." >&2
     exit 1
 fi
 if [ "${1:-}" = --check-installation ]; then

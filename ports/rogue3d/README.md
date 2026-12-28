@@ -1,32 +1,16 @@
 # Rogue Squadron 3D
 
-The campaign includes 16 story missions and three unlockable bonus missions. You need a local build and your GOG files.
+The campaign includes 16 story missions and three unlockable bonus missions.
 The briefing and hangar are simplified. Multiple pilot profiles, movies and music are unavailable.
 Some lighting, transparency and sound effects are approximate.
 
-## Build for local use
-
-Scoundrel reconstructs code and data from the PC executable. Its [README](https://github.com/joankaradimov/scoundrel/tree/0b0dfa3669037df38005cf9f070e62be37348c13)
-asks that it stay private. No redistribution licence is listed. Keep the built program private.
-Only the launcher, instructions and notices go in the Collection package.
-
-Use the Collection build environment with Docker and authenticated GitHub CLI, or set
-`SCOUNDREL_DIR` to an existing checkout containing the pinned commit. From the Collection root run
-
-```sh
-PND_NO_COLLECTION=1 ./build.sh work rogue3d
-```
-
-On an SD card with Collection and this launcher entry installed, put the contents of
-`work/rogue3d-mister/` in `pinedra/rogue3d/`. Copy `work/rogue3d-local/rogue3d` beside `run.sh`.
-Use a fresh work directory when updating from an earlier build. Keep `campaign.sav`,
-`mister-controls.cfg` and `mister-video.cfg` in the game data folder to retain your progress and settings.
-
 ## Install and fly
 
-Use the GOG offline installer `setup_sw_rogue_squadron3d_2.0.0.3.exe` in Collection's install
-folder, or supply `DATA.DAT` and `DATA.HDR` from `ROGUE/DATA/OUT` together. The game reads these
-archives from `games/pinedra/rogue3d/` by default. No N64 ROM or Windows game executable is needed.
+Collection includes the MiSTer executable and launcher. Copy the GOG offline installer
+`setup_sw_rogue_squadron3d_2.0.0.3.exe` into `pinedra/install/`, or copy both `DATA.DAT`
+and `DATA.HDR` from `ROGUE/DATA/OUT` there. Select **Rogue Squadron 3D → Install game files**.
+The game reads these archives from `games/pinedra/rogue3d/` by default.
+Keep `campaign.sav`, `mister-controls.cfg` and `mister-video.cfg` there when updating.
 
 Choose **Start** to resume at the next mission. Use Left and Right on the mission and craft
 screens to cycle unlocked choices. Press Enter or A to select, then again to launch.
@@ -87,6 +71,14 @@ flight or turning and firing, respectively, and exit. The mixer outputs 48 kHz s
 CPU 1 by default. Set `PND_AUDIO_CORE=0` to move it to CPU 0.
 
 ## Sources
+
+The build uses [Scoundrel](https://github.com/joankaradimov/scoundrel/tree/0b0dfa3669037df38005cf9f070e62be37348c13),
+which reconstructs code and data from the PC executable. Its README asks that the source
+stay private and lists no redistribution licence.
+
+To rebuild from the Collection root, run `PND_NO_COLLECTION=1 ./build.sh work rogue3d`
+with Docker and GitHub CLI. Set `SCOUNDREL_DIR` to use an existing checkout of the pinned
+revision. The executable and launcher go into `work/rogue3d-mister/`.
 
 The Pinedra adapter uses the GPLv3 menu and graphics code from the earlier GOG preview
 and [Pinedra's HUD font](https://github.com/catallo/pinedra-gpu/blob/10e9016c9f4733a7824020805cfa285644b13b1f/driver/src/hud_font.h).

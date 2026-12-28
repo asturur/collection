@@ -22,11 +22,7 @@ docker run --rm --network none -u "$(id -u):$(id -g)" -e JOBS="${JOBS:-4}" \
         arm-linux-gnueabihf-readelf -d rogue3d | grep NEEDED
     '
 
-# Only the launcher goes into Collection artifacts pending engine redistribution review.
 O="$W/rogue3d-mister"
-mkdir -p "$O" "$W/rogue3d-local"
-test ! -e "$O/rogue3d" || { echo "Use a clean work directory without a previous engine" >&2; exit 1; }
-install -m 755 "$HERE/run.sh" "$O/"
+mkdir -p "$O"
+install -m 755 "$D/rogue3d" "$HERE/run.sh" "$O/"
 install -m 644 "$HERE"/{VERSION,README.md,buttons.txt} "$HERE"/pinedra/LICENSE_* "$O/"
-install -m 755 "$D/rogue3d" "$W/rogue3d-local/"
-echo "For local testing copy $W/rogue3d-local/rogue3d beside run.sh on the card."

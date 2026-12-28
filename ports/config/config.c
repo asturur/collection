@@ -238,7 +238,7 @@ static const game GAMES[] = {
     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
     { "rogue3d", "Rogue Squadron 3D", "rogue3d", "run", "rogue3d", "Scoundrel",
-      { "DATA.DAT" }, { "Campaign" }, "", "Local build and DATA.HDR and DATA.DAT from GOG 2.0.0.3", NULL, NULL },
+      { "DATA.DAT" }, { "Campaign" }, "", "GOG 2.0.0.3 installer or DATA.HDR and DATA.DAT", NULL, NULL },
     /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
      * and built for the ARM, drawn through the driver. The folders hold the start script and the pin of the ports' release
      * (source.txt), unpacked into port/; the player's disc image goes into the data folder (install.c's LUMINES).
@@ -9375,7 +9375,7 @@ static const struct { const char *id, *text; } DESCS[] = {
                        "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
                        "https://github.com/Turbochop/pilotwings64-pinedra" },
     { "rogue3d", "Star Wars: Rogue Squadron 3D (1998). Fly 16 campaign missions and unlock three bonus missions. "
-                 "Requires a local build and GOG 2.0.0.3. A selects and fires, B launches a secondary weapon, "
+                 "Requires game data from GOG 2.0.0.3. A selects and fires, B launches a secondary weapon, "
                  "Start pauses and R3 opens Graphics. Scoundrel port by Andrea Bogazzi. "
                  "https://github.com/pinedra-collection/collection/tree/main/ports/rogue3d" },
     { "lumines", "Q Entertainment's 2004 puzzle game for the PSP: two-coloured blocks fall to the music, and a line that "
