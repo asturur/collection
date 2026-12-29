@@ -22,6 +22,11 @@ https://github.com/asturur/opentie-mister
 size-mb = 850
 cores = [{ name = "p_TIE Fighter" }]
 
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Star_Wars:_TIE_Fighter"
+note = "The first release, for DOS"
+
 [game.data]
 missing-msg = "TIE Fighter files in 1995 and/or 1998 folders"
 side-by-side = true
