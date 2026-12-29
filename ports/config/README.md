@@ -13,10 +13,11 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   On (`art_thumb`). For MDK and Dark Forces that title screen goes first (0.49.1, `art_thumb_first`):
   their own files give a credits screen and a loading screen, which show until the title screen is
   there, and on a MiSTer that cannot download it. A game that cannot start yet
-  shows its state (NO DATA, DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
+  shows its state (NO DATA, FREE for a game that is free as a whole, FREE DEMO for one with a free demo,
+  DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
   game files, Get the demo, Get the game), its settings, a description, its data, size and drive.
-- **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` in any
-  layout: a folder copied from a GOG or Steam installation, the game's folders alone, a CD's files, a
+- **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` or at the
+  top of a USB drive (copied from there, `usb_collect`), in any layout: a folder copied from a GOG or Steam installation, the game's folders alone, a CD's files, a
   GOG setup file (listed and unpacked with innoextract), a `.7z` archive (7-Zip's `7zr`), a CD image
   (its audio tracks encoded to Ogg Vorbis by `cdrip`). Rules per game find the files by name and place;
   they are moved (a rename on the same drive), never written over a file that is there.
@@ -200,7 +201,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   game installed with it, and the next one found none: Chaos Field or Border Down first, and Crazy Taxi's arcade
   version had nothing to install. A rule can now say that its file is shared (`RC` in `install.c`, `inst_file`'s
   `keep`): the file is copied and the install folder's stays. Crazy Taxi's, Chaos Field's and Border Down's
-  `naomi.zip` rules say so (`tests/crazytaxi_install.sh`).
+  `naomi.zip` rules say so (`ports/crazytaxi/install_test.sh`).
 - **Homeworld's music** (0.51.0). The game's `HW_Music.wxd` holds its music in a format of the engine's own, so
   its port's `homeworld-music` plays it (`ports/homeworld/homeworld-music.c`: the engine's decoder, built with the
   engine's sources, Homeworld 0.1.2), as Tyrian's `tyrian-music` plays Tyrian's: its list by `-l`, a piece as
@@ -231,8 +232,13 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   while the page shows), and saves a bug report (`bugreport.sh`).
 
 Controls: the arrows or the d-pad move, Enter or A chooses, Escape or B goes back, Page Up/Down, Q/E or
-the shoulder buttons change the page, P or Start plays the chosen game, F or Y switches the grid between
-all games and the installed ones.
+the shoulder buttons change the page, P or Start plays the chosen game, F or Y opens the grid's menu (Sort by,
+Category, System, Show), X makes the chosen game a favorite.
+
+The grid's list: the order and Show are kept in `settings/view.cfg`, Category and System in `/tmp/pinedra_view`, so they
+end when the MiSTer is switched off. System comes from `platform` in the titles' `port.toml` (`SYSTEMS` in
+`tools/titles.py`). The first-person shooters are a list in `config.c` (`fps_game`). The playing time is counted by the
+daemon (`ports/launcher/pinedrad.sh`, `played_go`), from a game's core load to the next one.
 
 ## Source files
 
@@ -251,20 +257,24 @@ all games and the installed ones.
 | `storage.c`, `storage.h` | The MiSTer's drives: the SD card, USB drives `/media/usb0` to `usb7`, the network share; names and free space |
 | `gdrom.c`, `gdrom.h` | A Dreamcast GD-ROM's files from a `.cue`, `.gdi` or `.iso` image or a copied disc, read-only (for gibletto's ports) |
 | `clock.c`, `clock.h` | The processor clock's test: two workers whose results must match the board's own clock's |
+| `gamelist.c`, `gamelist.h` | The grid's list: its orders, the favorites, the playing time read, when a game was added |
 | `padnames.c`, `padnames.h` | A title's own button names: its `buttons.txt`, the menu entry made from it, and the lines for `MiSTer.ini` that keep its section `[arcade]` from such a title |
 | `cdrip.c` | `cdrip [-j JOBS] CUE OUTDIR [QUALITY]`: a CD image's audio tracks as Ogg Vorbis files |
 | `res.h`, `hz.h` | The Resolution menu's places and which Frame rate options a TV is offered |
 | `ghrel.h` | GitHub's answer for a latest release: its tag, its notes, and of one file the SHA-256, size and address |
 | `build.sh`, `run.sh`, `VERSION` | The build, the start on the MiSTer, Collection's own version (SemVer) |
+| `ports/` | The schema and the guide for the titles' `port.toml` |
+| `gen/` | The tables' rows made by `tools/titles.py` (not in Git) |
 | `tests/` | The host tests |
 
 ## The per-title tables
 
 Each title has entries in tables across the sources: `config.c` (`GAMES`: id, name, folders, start
-script, engine, data files; the core names, descriptions and settings defaults), `install.c` (the
-install rules, the downloads, the CD music, the sizes), `art.c` (the picture recipes), `gamecfg.c`
-(the configuration file and its size lines) and `music.c` (where the music lies). `CONTRIBUTING.md`
-lists what a new title needs.
+script, engine, data files; the core names, descriptions and settings), `install.c` (the install rules, the
+downloads, the CD music, the sizes), `art.c` (the picture recipes), `gamecfg.c` (the configuration file and its size
+lines) and `music.c` (where the music lies). The rows are not in the sources: `tools/titles.py` makes them
+out of each title's `ports/NAME/port.toml` into `gen/`, which the tables include (`ports/README.md` here).
+`build.sh` and `tests/run.sh` run it; for a compiler by hand, run it first.
 
 Each table ends with a hook:
 
@@ -286,6 +296,7 @@ without changing the public tables. A public build never defines `PND_OVERLAY`.
 | `/media/fat/pinedra/settings/config.cfg` | Collection's own (its screen size) |
 | `/media/fat/pinedra/settings/paths.cfg` | `menu=` the menu folder's place, `games=` the default games folder, `data.DIR=` each game's data folder |
 | `/media/fat/pinedra/settings/last`, `news`, `view.cfg`, `input.cfg`, `art/` | The game that ran last, the changelog seen, the grid's view, the input hints, the pictures kept |
+| `/media/fat/pinedra/settings/played`, `favorites`, `added` | The playing time (`DIR SCRIPT SECONDS`, written by the daemon), the favorites (an id a line), the order the games were added in (`NUMBER ID`) |
 | `/media/fat/games/pinedra/<dir>/` | A game's data folder by default (a USB drive's or the share's `games/pinedra/<dir>` comes first) |
 | `/media/fat/pinedra/install/` | The install folder |
 | `/media/fat/pinedra/meta/pnd_titles.json`, `meta/tiles/ID.png` | The games ready to play and their pictures, for other programs (below) |
@@ -378,8 +389,11 @@ The host tests build with a plain C compiler and include the source they test:
 |---|---|
 | `padtest.c` | A title's `buttons.txt` and the menu entry made from it, the folder main takes the entry's core from, and the lines for `MiSTer.ini` on files laid out as players' are |
 | `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there |
-| `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it |
-| `hh_install.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
+| `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it. The titles' `install_test.sh` use it |
+| `titles.sh` | What `tools/titles.py` makes out of the titles' files, the mistakes in them that it refuses, and the files against `port.schema.json` |
+| `../hexen/install_test.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
+| `usb_install.sh` | Game files at the top of a USB drive: they are copied and stay, the consoles' folders are not read, an archive there is unpacked on the card, one drive mounted twice counts once |
+| `proxy.sh` | The proxy the daemon finds for the downloads (`proxy_env`), and that no password reaches the log |
 | `gog_language.sh` | The languages of a GOG setup file that holds a file once per language: both of innoextract's calls name the language, the plan lists the languages and takes English, the one asked for, or the first there is (a stand-in innoextract) |
 | `addontest.c`, `addons_test.sh` | Which `addons/` entries each Doom-engine game is offered, and the arguments the Doom and Hexen ports' `run.sh` give their engines (`doom-gog-setup.list`; `ADDON_WADS=DIR` adds real add-ons) |
 | `artfmt.c` | The picture containers and formats on files made by the test |
