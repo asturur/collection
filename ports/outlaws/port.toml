@@ -26,6 +26,11 @@ settings. Some puzzles and enemy behaviour differ. https://github.com/asturur/ou
 """
 size-mb = 55
 
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Outlaws_(1997_video_game)"
+note = "The original, not the remaster"
+
 [game.data]
 missing-msg = "Prepare game-data from both original Outlaws CDs"
 editions = [{ edition = "Campaign preview", file = "story/OUTLAWS.RCS" }]

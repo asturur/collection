@@ -514,8 +514,7 @@ static int data_free(int g)
 #ifdef PND_OVERLAY
 #include "overlay/config_data_free.inc"
 #endif
-    (void)g;
-    return 0;
+    return !strcmp(GAMES[g].id, "neverball");
 }
 
 /* a mission pack's game, -1 none: the pack plays only with that game's full data (its first
@@ -9465,6 +9464,8 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     else if (gs[g].data < 0 && can_inst[g])
         snprintf(line, sizeof line, "Data: %s", !found_inst[g] ? "missing" : found_usb[g] ? "on a USB drive, ready to install"
                  : "in the install folder, ready to install");
+    else if (gs[g].data < 0 && data_free(g))
+        snprintf(line, sizeof line, "Data: none needed, the game comes whole with its package");
     else if (gs[g].data < 0)
         snprintf(line, sizeof line, "Data missing: put %s into %s", GAMES[g].needs, gdata[g]);
     else if (!base_ok(g))
