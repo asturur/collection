@@ -21,8 +21,8 @@ tracks. It does not unpack disc images or the 1994 floppy edition.
 Pilots and configuration live under the game's `user/` directory.
 With both editions a fresh install uses 1998 rooms and flight with 1995
 iMUSE. A 1998-only installation has no adaptive music. External MIDI
-is unsupported. There is no separate Collection music player or cover
-extractor for these formats.
+is unsupported. There is no separate Collection music player for these
+formats. The tile shows the title screen from libretro-thumbnails.
 
 ## Controls
 

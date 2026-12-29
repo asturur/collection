@@ -47,6 +47,9 @@ differ. A distributor is not a publisher.
 | Abuse (`abuse`) | `year` | 1996 | [wikipedia.org](https://en.wikipedia.org/wiki/Abuse_(video_game)) |  |
 | Tyrian (`tyrian`) | `publishers` | Epic MegaGames | [wikipedia.org](https://en.wikipedia.org/wiki/Tyrian_(video_game)) |  |
 | Homeworld (`homeworld`) | `publishers` | Sierra Studios | [wikipedia.org](https://en.wikipedia.org/wiki/Homeworld) |  |
+| Star Wars - TIE Fighter (`opentie`) | `developers` | Totally Games | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_TIE_Fighter) | The first release, for DOS |
+| Star Wars - TIE Fighter (`opentie`) | `publishers` | LucasArts | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_TIE_Fighter) | The first release, for DOS |
+| Star Wars - TIE Fighter (`opentie`) | `year` | 1994 | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_TIE_Fighter) | The first release, for DOS |
 | MDK (`mdk`) | `publishers` | Playmates Interactive Entertainment | [wikipedia.org](https://en.wikipedia.org/wiki/MDK_(video_game)) | North America. For Europe the pages disagree: Shiny Entertainment or Interplay |
 | Pilotwings 64 (`pilotwings64`) | `publishers` | Nintendo | [wikipedia.org](https://en.wikipedia.org/wiki/Pilotwings_64) |  |
 | Lumines (`lumines`) | `publishers` | Bandai, Ubisoft | [wikipedia.org](https://en.wikipedia.org/wiki/Lumines:_Puzzle_Fusion) | PSP: Japan, elsewhere |
