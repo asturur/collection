@@ -8,13 +8,27 @@ trap 'rm -f "$conf"' EXIT
 check() {
     pw64_settings "$conf"
     actual="$PW64_ASPECT/$PW64_4X3_HEIGHT/$PW64_RENDER_HZ/$PW64_LOD/$PW64_MIPMAPS/$PW64_MSAA/$PW64_ANALOG_CAMERA"
+    if [ "${PND_THREE_POINT-unset}" != "${2-unset}" ]; then
+        echo "Expected PND_THREE_POINT=${2-unset}, saw ${PND_THREE_POINT-unset}" >&2
+        exit 1
+    fi
     if [ "$actual" != "$1" ] || [ "$PND_MSAA" != "$PW64_MSAA" ] || [ "$PND_VSYNC" != 1 ]; then
         cat "$conf" >&2
         echo "Expected $1, saw $actual" >&2
         exit 1
     fi
 }
+# An inherited override, an absent setting and an invalid choice must all give bilinear.
+export PND_THREE_POINT=1
 check 4:3/480/60/100/1/1/1
+printf 'pw_filter=threeish\n' >"$conf"
+check 4:3/480/60/100/1/1/1
+printf 'pw_filter=bilinear\r\npw_filter=three' >"$conf"
+check 4:3/480/60/100/1/1/1 1
+sh -c 'test "${PND_THREE_POINT-unset}" = 1'
+printf 'pw_filter=three\r\npw_filter=bilinear\r\n' >"$conf"
+check 4:3/480/60/100/1/1/1
+sh -c 'test "${PND_THREE_POINT-unset}" = unset'
 printf 'pw_rate=25\npw_rate=60$(exit 2)\npw_msaa=2\npw_lod=99\npw_camera=Y\npw_mips=00\npw_aspect=bad\n' >"$conf"
 check 4:3/480/60/100/1/1/1
 printf 'pw_rate=30\r\npw_preset=normal\r\npw_preset=enhanced\r\npw_lod=100' >"$conf"
@@ -43,7 +57,9 @@ for look in 0 1; do
         enhanced/*/auto) expected="$shape/768/$hz/$detail/$mip/$aa/$look" ;;
     esac
     check "$expected"
-    count=$((count+1))
+    echo pw_filter=three >>"$conf"
+    check "$expected" 1
+    count=$((count+2))
 done
 done
 done

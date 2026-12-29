@@ -9,62 +9,86 @@ installs it. A title whose program is the game's own code has only its pin too, 
 program is released in a repository of its own, and Pinedra Collection unpacks that release into its own
 folder for the game (`crazytaxi/README.md` describes the pattern).
 
+<!-- titles: catalogue -->
 | Title (Collection's id) | Folder | Engine, pinned | Game data |
 |---|---|---|---|
+| [Abuse](abuse/) (`abuse`) | `abuse` | metinc/abuse 1.0.9 (`fc0aa17`) on the ES2 profile's core | Get the game downloads the data from the upstream release |
+| Animal Crossing (`animalcrossing`) | `animalcrossing` | kimchiman52's port, its release | your copy: the USA GameCube disc's image |
+| [Bar Hop](barhop/) (`barhop`) | `barhop` | gmloader-next ([`gmloader`](gmloader/), shared) with the game's own GameMaker runner; on the ES2 profile's core | free: Get the game takes the game and GameMaker's runner from PortMaster's port |
+| [Border Down](borderdown/) (`borderdown`) | `borderdown` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `bdrdown` set) |
+| [Cash Cow DX](cashcowdx/) (`cashcowdx`) | `cashcowdx` | Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes | your copy of the GOG release or of Steam's: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`) |
+| Cave Story (`cavestory`) | `cavestory` | NXEngine-evo (commit `decfe24`) | freeware: Get the game downloads it |
+| [Chaos Field](chaosfield/) (`chaosfield`) | `chaosfield` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cfield` set) |
+| [Crazy Taxi](crazytaxi/) (`crazytaxi`) | `crazytaxi` | Pinedra's ports of the arcade game and the Dreamcast game for the SPEC VR2 core, their releases (SHA-256 in `build.sh`) | your copy: the arcade's ROM set and the NAOMI BIOS set (MAME's `crzytaxi.zip` and `naomi.zip`), or your European Dreamcast disc's image |
+| [Cursed Castilla](cursedcastilla/) (`cursedcastilla`) | `cursedcastilla` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | your Steam copy: `data.win` of one build (depot 534291, manifest 8142126060031850682) |
+| Capcom vs. SNK 2 (`cvs2`) | `cvs2` | gibletto's port, its release | your copy: the arcade's GD-ROM or the Japanese Dreamcast disc |
+| [Capcom vs. SNK Pro](cvspro/) (`cvspro`) | `cvspro` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cvsgd` set) or the Japanese Dreamcast disc (T-1247M); or the first game's: MAME's `capsnk` set, or its Japanese, USA or European disc |
+| [Dark Forces](darkforces/) (`darkforces`) | `darkforces` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fae9aa2a`) | your installed PC game |
+| [Donut Dodo](donutdodo/) (`donutdodo`) | `donutdodo` | Godot 3.5.2 with FRT 2.1.0, [gmcnaught's port](https://github.com/gmcnaught/donut.dodo-mister); on the ES2 profile's core | your copy of the RetroPie Edition (itch.io): `DonutDodo.pck`, one version (SHA-256 in `config/install.c`) |
+| Doom (`doom`) | `doom` | PrBoom+ 2.6.66 (`v2.6.66`) | your copy, or the shareware episode: Get the demo downloads it |
+| Doom II (`doom2`) | `doom` | the same | your copy |
+| Doom Plutonia (`plutonia`) | `doom` | the same | your copy (Final Doom) |
+| Doom TNT (`tnt`) | `doom` | the same | your copy (Final Doom) |
+| Duke Nukem 3D (`duke3d`) | `duke3d` | EDuke32 (commit `d4bf1af2`) | your copy, or the shareware episode: Get the demo downloads it |
+| [Giga Wing 2](gigawing2/) (`gigawing2`) | `gigawing2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`) | your copy: the arcade's ROM set (MAME's `gwing2.zip`) |
+| GLExcess (`glexcess`) | `glexcess` | GLExcess 1.0 (its source release) | free: Get the game downloads its textures and soundtrack |
+| [Gunroar](gunroar/) (`gunroar`) | `gunroar` | [M-HT/gunroar](https://github.com/M-HT/gunroar) (commit `e9637628`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/gunroar-pinedra) | free: Get the game downloads its files from the port's release |
+| Hexen (`hexen`) | `hexen` | dsda-doom 0.25.6 (`v0.25.6`) | your copy (Heretic + Hexen: the DOS version's HEXEN.WAD) |
+| Hexen Deathkings (`deathkings`) | `hexen` | the same | your copy (comes with Hexen) |
+| Heretic (`heretic`) | `hexen` | the same | your copy, or the shareware episode: Get the demo downloads it |
+| [Homeworld](homeworld/) (`homeworld`) | `homeworld` | Gardens of Kadesh (commit `0b843e9a`) | your copy (the Homeworld Remastered Collection's classic game, or a CD version at 1.05) |
+| Ikaruga (`ikaruga`) | `ikaruga` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `ikaruga` set) |
+| [KOF Neowave](kofneowave/) (`kofneowave`) | `kofneowave` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`) | your copy: the arcade's ROM set (MAME's `kofnw.zip`) |
+| [Lumines](lumines/) (`lumines`) | `lumines` | Tourniquet's port of the PSP game, its release (`VERSION`, SHA-256 in `build.sh`) | your PSP disc's image, US release (ULUS10002), .iso or .cso |
+| [Lumines II](lumines2/) (`lumines2`) | `lumines2` | Tourniquet's port of the PSP game, its release | your PSP disc's image, US release (ULUS10183), .iso or .cso |
+| [Maldita Castilla](maldita/) (`maldita`) | `maldita` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | freeware: Get the game downloads it from the game's MiSTer release (v0.4.2) |
+| [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) from [asturur's fork](https://github.com/asturur/mdk-sdl) with MiSTer patches | your copy (GOG setup or installed game folder) |
+| Marvel vs. Capcom 2 (`mvc2`) | `mvc2` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's ROM set or the USA Dreamcast disc |
+| [MechWarrior 2](mw2/) (`mw2`) | `mw2` | [MW2-Port](https://github.com/BatMahn/MW2-Port) (commit `d5483b1f`) with a renderer of ours for the SPEC VR2 core | your copy: the DOS CD's image, and the PowerVR edition's `MW2.PRJ` and `skygnd.par` |
+| [Noiz2sa](noiz2sa/) (`noiz2sa`) | `noiz2sa` | [ledyba/noiz2sa](https://github.com/ledyba/noiz2sa) (commit `15a73922`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/noiz2sa-pinedra) | free: Get the game downloads its files from the port's release |
+| Tomb Raider (`openlara`) | `openlara` | OpenLara (commit `3b268ca4`) | your copy (GOG, Steam, or the CD) |
+| [PARSEC47](parsec47/) (`parsec47`) | `parsec47` | [M-HT/parsec47](https://github.com/M-HT/parsec47) (commit `5ed5ed3b`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/parsec47-pinedra) | free: Get the game downloads its files from the port's release |
 | Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.2 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
-| Quake (`quake`) | `quake` | QuakeSpasm 0.97.0 (tag `quakespasm-0.97.0`) | your copy (GOG, Steam), or the shareware episode: Get the demo downloads it |
-| Quake Armagon (`armagon`) | `quake` | the same | your copy (comes with Quake on GOG and Steam) |
-| Quake Dissolution (`dissolution`) | `quake` | the same | your copy (comes with Quake) |
+| [Power Stone 2](powerstone2/) (`powerstone2`) | `powerstone2` | kimchiman52's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the USA Dreamcast disc's image (T-1211N, version 1.000) |
+| [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
 | Quake II (`q2`) | `quake2` | Yamagi Quake II 8.60 (`QUAKE2_8_60`) | your copy, or the demo that comes with Pinedra GPU |
 | Q2 Reckoning (`reckoning`) | `quake2` | the same, xatrix `XATRIX_2_17` | your copy (comes with Quake II) |
 | Q2 Ground Zero (`groundzero`) | `quake2` | the same, rogue `ROGUE_2_16` | your copy (comes with Quake II) |
 | Quake III Arena (`q3`) | `quake3` | ioquake3 (commit `3ef30e75`) | your copy, or the demo: Get the demo downloads it |
 | Q3 Team Arena (`teamarena`) | `quake3` | the same | your copy |
-| Doom (`doom`) | `doom` | PrBoom+ 2.6.66 (`v2.6.66`) | your copy, or the shareware episode: Get the demo downloads it |
-| Doom II (`doom2`) | `doom` | the same | your copy |
-| Doom Plutonia (`plutonia`) | `doom` | the same | your copy (Final Doom) |
-| Doom TNT (`tnt`) | `doom` | the same | your copy (Final Doom) |
-| Hexen (`hexen`) | `hexen` | dsda-doom 0.25.6 (`v0.25.6`) | your copy (Heretic + Hexen: the DOS version's HEXEN.WAD) |
-| Hexen Deathkings (`deathkings`) | `hexen` | the same | your copy (comes with Hexen) |
-| Heretic (`heretic`) | `hexen` | the same | your copy, or the shareware episode: Get the demo downloads it |
-| Duke Nukem 3D (`duke3d`) | `duke3d` | EDuke32 (commit `d4bf1af2`) | your copy, or the shareware episode: Get the demo downloads it |
-| Tomb Raider (`openlara`) | `openlara` | OpenLara (commit `3b268ca4`) | your copy (GOG, Steam, or the CD) |
-| Cave Story (`cavestory`) | `cavestory` | NXEngine-evo (commit `decfe24`) | freeware: Get the game downloads it |
-| GLExcess (`glexcess`) | `glexcess` | GLExcess 1.0 (its source release) | free: Get the game downloads its textures and soundtrack |
-| Marvel vs. Capcom 2 (`mvc2`) | `mvc2` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's ROM set or the USA Dreamcast disc |
-| Capcom vs. SNK 2 (`cvs2`) | `cvs2` | gibletto's port, its release | your copy: the arcade's GD-ROM or the Japanese Dreamcast disc |
-| Ikaruga (`ikaruga`) | `ikaruga` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `ikaruga` set) |
-| Under Defeat (`underdefeat`) | `underdefeat` | hust's port for the SPEC VR2 core, its release | your copy: the arcade's GD-ROM (MAME's `undefeat` set) |
+| Quake (`quake`) | `quake` | QuakeSpasm 0.97.0 (tag `quakespasm-0.97.0`) | your copy (GOG, Steam), or the shareware episode: Get the demo downloads it |
+| Quake Armagon (`armagon`) | `quake` | the same | your copy (comes with Quake on GOG and Steam) |
+| Quake Dissolution (`dissolution`) | `quake` | the same | your copy (comes with Quake) |
+| [rRootage](rrootage/) (`rrootage`) | `rrootage` | [abagames/rrootage](https://github.com/abagames/rrootage) (commit `1a4e316f`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/rrootage-pinedra) | free: Get the game downloads its files from the port's release |
+| [Sunstreak](sunstreak/) (`sunstreak`) | `sunstreak` | [sukoshi1507's port](https://github.com/sukoshi1507/sunstreak-pinedra) 1.0.1 (commit `80bbc017`), with quickjs-ng (commit `f7a7f074`): two programs, drawn at 320 x 200 and at 640 x 360 | free: Get the game downloads both editions' files from the port's release |
+| Super Geometry Dust (`super-geometry-dust`) | `super-geometry-dust` | Turbochop's port, its release | free: comes with the port |
 | Touhou 6 (`th06`) | `th06` | kimchiman52's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the Windows game, version 1.02h |
 | Touhou 7 (`th07`) | `th07` | kimchiman52's port, its release | your copy: the Windows game, version 1.00b |
-| Animal Crossing (`animalcrossing`) | `animalcrossing` | kimchiman52's port, its release | your copy: the USA GameCube disc's image |
-| [Power Stone 2](powerstone2/) (`powerstone2`) | `powerstone2` | kimchiman52's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the USA Dreamcast disc's image (T-1211N, version 1.000) |
-| Super Geometry Dust (`super-geometry-dust`) | `super-geometry-dust` | Turbochop's port, its release | free: comes with the port |
-| [Abuse](abuse/) (`abuse`) | `abuse` | metinc/abuse 1.0.9 (`fc0aa17`) | Get the game downloads the data from the upstream release |
+| [Torus Trooper](torustrooper/) (`torustrooper`) | `torustrooper` | [M-HT/torus_trooper](https://github.com/M-HT/torus_trooper) (commit `39269318`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/torustrooper-pinedra) | free: Get the game downloads its files from the port's release |
+| [TUMIKI Fighters](tumiki/) (`tumiki`) | `tumiki` | [M-HT/tumiki_fighters](https://github.com/M-HT/tumiki_fighters) (commit `e05fc53f`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/tumiki-pinedra) | free: Get the game downloads its files from the port's release |
 | Tyrian (`tyrian`) | `tyrian` | OpenTyrian (commit `26e40a2`) | freeware: Get the game downloads Tyrian 2.1, or your copy of Tyrian 2000 (GOG) |
-| Voodoo Lights (`voodoo-lights`) | `voodoo-lights` | Voodoo Lights 1997 (its sources as released), a Glide shim of ours. | the author's textures: Get the game downloads them from the CD's archive |
-| [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) from [asturur's fork](https://github.com/asturur/mdk-sdl) with MiSTer patches | your copy (GOG setup or installed game folder) |
-| [Dark Forces](darkforces/) (`darkforces`) | `darkforces` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`3b63814d`) | your installed PC game |
-| [Outlaws](outlaws/) (`outlaws`) | `outlaws` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-outlaws) (`8b02863d`) | both original English PC CDs, [prepared on a computer](https://github.com/asturur/outlaws-mister) |
-| [Maldita Castilla](maldita/) (`maldita`) | `maldita` | gmloader-next (commit `c1ea1c1`), the game's Android build; on the ES2 profile's core | freeware: Get the game downloads it from the game's MiSTer release (v0.4.2) |
-| [Homeworld](homeworld/) (`homeworld`) | `homeworld` | Gardens of Kadesh (commit `0b843e9a`) | your copy (the Homeworld Remastered Collection's classic game, or a CD version at 1.05) |
-| [Crazy Taxi](crazytaxi/) (`crazytaxi`) | `crazytaxi` | Pinedra's ports of the arcade game and the Dreamcast game for the SPEC VR2 core, their releases (SHA-256 in `build.sh`) | your copy: the arcade's ROM set and the NAOMI BIOS set (MAME's `crzytaxi.zip` and `naomi.zip`), or your European Dreamcast disc's image |
-| [Giga Wing 2](gigawing2/) (`gigawing2`) | `gigawing2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`) | your copy: the arcade's ROM set (MAME's `gwing2.zip`) |
-| [Chaos Field](chaosfield/) (`chaosfield`) | `chaosfield` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cfield` set) |
+| Under Defeat (`underdefeat`) | `underdefeat` | hust's port for the SPEC VR2 core, its release | your copy: the arcade's GD-ROM (MAME's `undefeat` set) |
+| [Undertale](undertale/) (`undertale`) | `undertale` | gmloader-next ([`gmloader`](gmloader/), shared) with the GameMaker runner of PortMaster's port of the game; on the ES2 profile's core | your copy (Steam or GOG, Windows or Linux): `data.win` or `game.unx` and the `*.ogg` files beside it |
+| [Virtua Fighter 4 - Final Tuned (Pinedra Edition)](virtuafighter4/) (`virtuafighter4`) | `virtuafighter4` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `vf4tuned` set) |
 | [Virtua Tennis 2](virtuatennis2/) (`virtuatennis2`) | `virtuatennis2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `vtennis2` set) |
-| [Border Down](borderdown/) (`borderdown`) | `borderdown` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `bdrdown` set) |
+| Voodoo Lights (`voodoo-lights`) | `voodoo-lights` | Voodoo Lights 1997 (its sources as released), a Glide shim of ours. | the author's textures: Get the game downloads them from the CD's archive |
 | [Zero Gunner 2](zerogunner2/) (`zerogunner2`) | `zerogunner2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`) | your copy: the arcade's ROM set (MAME's `zerogu2.zip`) |
-| [KOF Neowave](kofneowave/) (`kofneowave`) | `kofneowave` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`) | your copy: the arcade's ROM set (MAME's `kofnw.zip`) |
+<!-- /titles -->
 
-The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). The core that Crazy Taxi's two versions,
-Giga Wing 2, Chaos Field, Border Down, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Power Stone 2, Ikaruga and Under Defeat run on is in [`vr2core`](vr2core/) (the Pinedra SPEC VR2 core, its release pinned by SHA-256).
-Maldita Castilla's is in [`es2core`](es2core/) (Pinedra GPU with the OpenGL ES 2 profile and its driver, pinned the same way).
+The table's rows are the titles' own (`catalogue` in `ports/NAME/port.toml`), put in here for a release by
+`tools/titles.py docs`: a new title brings its row, and this file stays as it is.
+
+The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). Three folders hold what several titles
+share: [`vr2core`](vr2core/), the Pinedra SPEC VR2 core, its release pinned by SHA-256; [`es2core`](es2core/), Pinedra
+GPU with the OpenGL ES 2 profile and its driver, pinned the same way; and [`gmloader`](gmloader/), gmloader-next
+(commit `c1ea1c1`) with GameMaker's Android runner from PortMaster's port of Cursed Castilla. Which titles use one is
+in their `port.toml`.
 
 A title on a core other than the shared one: [`CORES.md`](CORES.md) says how Pinedra Collection handles the
 cores, which settings reach which of them, and what such a title needs.
 
 "Your copy" means the game's own files from a copy you own: Pinedra Collection installs them from its
-install folder (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in
+install folder or from the top of a USB drive (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in
 this repository or in Pinedra GPU's package.
 
 ## A folder
@@ -78,6 +102,8 @@ this repository or in Pinedra GPU's package.
 | `osd.txt` | Optional: the game's own lines in MiSTer's OSD (below) |
 | `VERSION` | The port's own version, which Pinedra Collection shows and compares for its updates |
 | `README.md` | What the port changes and why |
+| `port.toml` | What Pinedra Collection and the documents say about the title ([`config/ports/GUIDE.md`](config/ports/GUIDE.md)) |
+| `*.inc`, `*_test.sh` | Optional: C code and tests for its `port.toml` ([`config/ports/README.md`](config/ports/README.md)) |
 
 ## The buttons' names
 
@@ -149,6 +175,8 @@ reverb = Reverb: Off, Room, Hall, Cave
 
 - `name = Label: Choice, Choice` is an option. The first choice is the one a new player has.
 - `name = Label` without a colon is an action. Choosing it closes the OSD and tells the game once.
+- `name = Label: *.iso, *.zip` is a file: MiSTer's file browser opens, and the player picks one with these
+  extensions (up to three letters or digits each). For engines that play many games. Up to four in a title.
 - `[Name]` starts a page. The lines after it are on that page, and the OSD shows the page as an entry.
   Up to eight pages.
 - `-` is an empty line between entries, and a line that starts with `#` is a comment.
@@ -172,6 +200,11 @@ How the game gets the choices:
   for one. They are in the Pinedra SDK's `pinedra.h`, from driver 0.5.86 on. A program without the driver
   can run `python3 /media/fat/pinedra/pinedra_osd.py wait osd.txt`, which waits for the next change and
   prints it.
+
+A picked file is a path: `PND_OSD_GAME=/media/fat/games/p_My Engine/a.iso` for a line named `game`, and
+nothing behind the `=` when none was picked or the file is gone. MiSTer's browser starts in `games/` and the
+title's name in the OSD (`p_My Engine`), on the card or a USB drive. While the game runs, `pinedra_osd.py wait`
+prints a new pick, and the driver has no call for it. MiSTer keeps the last pick without Save settings.
 
 The choices are kept the way MiSTer keeps a core's options: the player picks Save settings in the OSD, and
 MiSTer has them back at the game's next start. They are saved under the title's name, so each title has

@@ -7,7 +7,8 @@ time and fetches it on installation, following the pinned program convention.
 
 ## Installation
 
-1. Put an uncompressed dump of your own US cartridge in `/media/fat/pinedra/install/`.
+1. Put an uncompressed dump of your own US cartridge in `/media/fat/pinedra/install/`
+   or at the top of a USB drive.
    The 8 MiB dump may have any filename ending in `.z64`, `.v64` or `.n64`.
 2. Select **Pilotwings 64** in Pinedra Collection and install it. An internet connection is needed
    to fetch the program. Collection checks the cartridge locally before moving it.
@@ -32,6 +33,13 @@ distances. Enhanced defaults to 1024 x 768 at 4:3 or 1280 x 720 at 16:9, 25 perc
 model transitions and MSAA off. Set 30 or 60 fps on either preset. The simulation stays at 60 Hz.
 
 Both presets default to 60 fps with mipmaps and analogue camera enabled.
+
+**Texture filter** is available on both presets, just below **Frame rate**.
+Bilinear is the default. Choose **Three-point** to use the Nintendo 64-style
+filter on the next launch. Both choices use the standard shortcut and GPU
+at 100 or 125 MHz. Three-point requires core 1.7.0 and driver 0.5.86 or newer.
+The start script sets `PND_THREE_POINT=1` only for Three-point. Older cores
+ignore the switch. Nearest sampling and mipmap settings stay unchanged.
 
 **Show advanced** opens the Enhanced tab. Set the size, detail, mipmaps, MSAA and analogue
 camera here. Selecting 640 x 480 with 16:9 requests anamorphic HDMI fill for this core.

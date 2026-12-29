@@ -12,31 +12,15 @@
 enum {
     CVAR,                       /* [set |seta ]name "value" (the Quakes) */
     INI,                        /* name=value */
+    YAML,                       /* name: value, and as block.name the one below "block:" */
     PERSIST,                    /* persistent extern INDEX name=(INDEX)value; */
 };
 
-/* r_mode's sizes: Yamagi Quake II's (src/client/vid/vid.c), and ioquake3's and its kin's
- * (renderergl1/tr_init.c; one of its kin has the 12th) */
-static const short Q2MODES[][2] = {
-    { 320, 240 }, { 400, 300 }, { 512, 384 }, { 640, 400 }, { 640, 480 }, { 800, 500 }, { 800, 600 },
-    { 960, 720 }, { 1024, 480 }, { 1024, 640 }, { 1024, 768 }, { 1152, 768 }, { 1152, 864 }, { 1280, 800 },
-    { 1280, 720 }, { 1280, 960 }, { 1280, 1024 }, { 1366, 768 }, { 1440, 900 }, { 1600, 1200 }, { 1680, 1050 },
-    { 1920, 1080 }, { 1920, 1200 }, { 2048, 1536 }, { 2560, 1080 }, { 2560, 1440 }, { 2560, 1600 },
-    { 3440, 1440 }, { 3840, 1600 }, { 3840, 2160 }, { 4096, 2160 }, { 5120, 2880 }, { 1600, 900 },
-};
-static const short Q3MODES[][2] = {
-    { 320, 240 }, { 400, 300 }, { 512, 384 }, { 640, 480 }, { 800, 600 }, { 960, 720 }, { 1024, 768 },
-    { 1152, 864 }, { 1280, 1024 }, { 1600, 1200 }, { 2048, 1536 }, { 856, 480 }, { 2400, 600 },
-};
+#include "gen/gamecfg_defs.inc"
 #ifdef PND_OVERLAY
 #include "overlay/gamecfg_defs.inc"
 #endif
 #define N(a) ((int)(sizeof a / sizeof a[0]))
-
-/* The order of hdmiMode in the Pinedra port of The Force Engine. */
-static const short DF_MODES[][2] = {
-    { 640, 480 }, { 720, 540 }, { 800, 600 }, { 960, 720 }, { 640, 360 }, { 960, 540 }, { 1280, 720 },
-};
 
 typedef struct {
     const char *id;
@@ -47,27 +31,15 @@ typedef struct {
     const short (*modes)[2];
     int nmodes;
     int aspect;                 /* AspectX and AspectY too (AspectY:AspectX is width:height) */
+    const char *group;          /* the modes are numbered anew in each group: the key of the group's number */
+    const short *first;         /* each group's first mode, and the end */
+    int ngroups;
 } gcfg;
 
-#define Q2(id, d) { id, { d "/config.cfg" }, CVAR, "set ", "r_customwidth", "r_customheight", "r_mode", Q2MODES, N(Q2MODES), 0 }
-#define Q3(id, f) { id, { f }, CVAR, "seta ", "r_customwidth", "r_customheight", "r_mode", Q3MODES, N(Q3MODES), 0 }
 /* Abuse has a fixed output size. Leave its separate gameplay framebuffer and
  * player settings in saves/settings.toml to the engine. */
 static const gcfg CFGS[] = {
-    { "quake", { "id1/config.cfg" }, CVAR, "", "vid_width", "vid_height", NULL, NULL, 0, 0 },
-    { "armagon", { "hipnotic/config.cfg" }, CVAR, "", "vid_width", "vid_height", NULL, NULL, 0, 0 },
-    { "dissolution", { "rogue/config.cfg" }, CVAR, "", "vid_width", "vid_height", NULL, NULL, 0, 0 },
-    /* the demo's own (q2demo/: run.sh plays it with +set game q2demo when baseq2 has no data) */
-    { "q2", { "baseq2/config.cfg", "q2demo/config.cfg" }, CVAR, "set ", "r_customwidth", "r_customheight",
-      "r_mode", Q2MODES, N(Q2MODES), 0 },
-    Q2("reckoning", "xatrix"),
-    Q2("groundzero", "rogue"),
-    { "q3", { "home/baseq3/q3config.cfg", "home/demoq3/q3config.cfg" }, CVAR, "seta ", "r_customwidth",
-      "r_customheight", "r_mode", Q3MODES, N(Q3MODES), 0 },
-    Q3("teamarena", "home/missionpack/q3config.cfg"),
-    { "mdk", { "user/settings.cfg" }, INI, "", "exclusive_size", NULL, NULL, NULL, 0, 0 },
-    { "darkforces", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
-    { "outlaws", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
+#include "gen/gamecfg.inc"
 #ifdef PND_OVERLAY
 #include "overlay/gamecfg_rows.inc"
 #endif
@@ -117,12 +89,29 @@ static char *load(const char *path, size_t *len)
 /* the value of key in buf's lines: its span [*s, *e), 0 not there */
 static int find(const char *buf, const gcfg *c, const char *key, size_t *s, size_t *e)
 {
+    const char *dot = c->fmt == YAML ? strchr(key, '.') : NULL, *block = key;
+    long bl = dot ? dot - key : 0, indent = -1;     /* the block's lines are as far in as its first */
+    int in = !dot;
+    if (dot)
+        key = dot + 1;
     size_t kl = strlen(key);
     for (const char *l = buf; *l;) {
         const char *end = l + strcspn(l, "\r\n"), *p = l, *v = NULL, *ve = NULL;
         while (p < end && (*p == ' ' || *p == '\t'))
             p++;
-        if (c->fmt == CVAR) {
+        if (c->fmt == YAML) {
+            if (p < end && *p != '#') {
+                if (p == l && dot)
+                    in = end - p > bl && !strncmp(p, block, bl) && p[bl] == ':', indent = -1;
+                else if (in && indent < 0)
+                    indent = p - l;
+                if (in && p - l == (dot ? indent : 0) && end - p > (long)kl && !strncmp(p, key, kl) && p[kl] == ':') {
+                    for (v = p + kl + 1; v < end && (*v == ' ' || *v == '\t'); v++)
+                        ;
+                    ve = v + strcspn(v, " \t#\r\n");
+                }
+            }
+        } else if (c->fmt == CVAR) {
             if (!strncmp(p, "set", 3) && (p[3] == ' ' || (p[3] && strchr("asu", p[3]) && p[4] == ' ')))
                 for (p += 3; p < end && *p != ' '; p++)
                     ;
@@ -188,10 +177,32 @@ static int size_in(const char *buf, const gcfg *c, int *w, int *h)
             return 0;
         return sscanf(buf + s, "%5dx%5d%n", w, h, &n) == 2 && s + n == e && *w > 0 && *h > 0 ? 1 : -1;
     }
+    /* the height alone: the width is its mode's */
+    if (c->h && !c->w) {
+        size_t s, e;
+        int n = 0;
+        if (!find(buf, c, c->h, &s, &e))
+            return 0;
+        if (sscanf(buf + s, "%5d%n", h, &n) != 1 || s + n != e)
+            return -1;
+        for (int i = 0; i < c->nmodes; i++)
+            if (c->modes[i][1] == *h) {
+                *w = c->modes[i][0];
+                return 1;
+            }
+        return -1;
+    }
     int m = -1;
     if (c->mode) {
         if (!num(buf, c, c->mode, &m))
             return 0;
+        if (c->group && m >= 0) {
+            int k = 0;
+            num(buf, c, c->group, &k);
+            if (k < 0 || k >= c->ngroups || m >= c->first[k + 1] - c->first[k])
+                return -1;
+            m += c->first[k];
+        }
         if (m >= 0) {
             if (m >= c->nmodes)
                 return -1;
@@ -236,6 +247,10 @@ static char *put(char *buf, size_t *len, const gcfg *c, const char *key, int v, 
         snprintf(value, sizeof value, "%d", v);
     if (!find(buf, c, key, &s, &e)) {
         const char *sep = *len && buf[*len - 1] != '\n' ? nl : "";
+        if (c->fmt == YAML) {           /* (its block may be anywhere: only what is there is changed) */
+            free(buf);
+            return NULL;
+        }
         if (c->fmt == CVAR)
             snprintf(line, sizeof line, "%s%s%s \"%s\"%s", sep, c->prefix, key, value, nl);
         else if (c->fmt == INI)
@@ -274,7 +289,7 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
         return 0;
     }
     const char *nl = strstr(buf, "\r\n") ? "\r\n" : "\n";
-    if (c->mode) {
+    if (c->mode || !c->w) {
         int mode = -1;
         if (!c->w) {
             for (int i = 0; i < c->nmodes; i++)
@@ -285,7 +300,15 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
                 return -1;
             }
         }
-        buf = put(buf, &len, c, c->mode, mode, 0, nl);
+        if (c->group) {
+            int k = 0;
+            while (mode >= c->first[k + 1])
+                k++;
+            mode -= c->first[k];
+            buf = put(buf, &len, c, c->group, k, 0, nl);
+        }
+        if (buf && c->mode)
+            buf = put(buf, &len, c, c->mode, mode, 0, nl);
     }
     if (buf && c->w)
         buf = put(buf, &len, c, c->w, w, c->h ? 0 : h, nl);

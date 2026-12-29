@@ -50,6 +50,7 @@ static unsigned be16(const uint8_t *p) { return (unsigned)p[0] << 8 | p[1]; }
 static unsigned be32(const uint8_t *p) { return (unsigned)p[0] << 24 | (unsigned)p[1] << 16 | (unsigned)p[2] << 8 | p[3]; }
 #include "dfgob.h"
 #include "organya.h"
+#include "godotpck.h"
 
 static uint8_t *read_at(FILE *f, unsigned long off, size_t n)
 {
@@ -689,6 +690,31 @@ static const adx_name ADX_CVS2[] = {
     { "ADX_DM01", "Story 1" }, { "ADX_DM02", "Story 2" }, { "ADX_NEWS", "News" }, { "ADX_NOIS", "Win screen noise" },
     { NULL, NULL },
 };
+/* Capcom vs. SNK Pro's (its Japanese disc, T-1247M): the names its own options menu shows for them (Sound test), in its
+ * order, the older games' versions of the stages' pieces after the new ones; the last three, which it doesn't list, by
+ * where the game plays them */
+static const adx_name ADX_CVSPRO[] = {
+    { "ADX_0000", "Ryu's stage: fist explosion" }, { "ADX_0100", "Sagat's stage: naked blow" },
+    { "ADX_0200", "Final Fight stage: needle" }, { "ADX_0300", "Capcom stage: keep my fire" },
+    { "ADX_0A00", "Osaka stage: o-s-a-k-a" }, { "ADX_0500", "Terry's stage: higher and higher" },
+    { "ADX_0600", "Pao Pao Cafe: sonic party" }, { "ADX_0700", "Sakazaki's stage: scrap beats" },
+    { "ADX_0800", "SNK stage: B.B" }, { "ADX_0400", "Vega's stage: sign" },
+    { "ADX_0900", "Geese's stage: vigor force" }, { "ADX_0C00", "Morrigan's stage: deserted chateau remix" },
+    { "ADX_0B00", "Nakoruru's stage: silent hill" }, { "ADX_0D00", "Gouki's stage: worth of my fist" },
+    { "ADX_1F00", "Ayutthaya ruins: S.F.2 Ryu's stage remix" }, { "ADX_0E00", "Final round: to the limit" },
+    { "ADX_0F00", "Hurry up!" }, { "ADX_1000", "Opening: future legend" }, { "ADX_1100", "Player select 1" },
+    { "ADX_1200", "Player select 2" }, { "ADX_1300", "Win" }, { "ADX_1400", "Ending 1" }, { "ADX_1500", "Ending 2" },
+    { "ADX_1700", "Staff roll" }, { "ADX_1800", "Ranking" }, { "ADX_1900", "Continue" }, { "ADX_1A00", "Game over" },
+    { "ADX_1B00", "Capcom logo" }, { "ADX_1C00", "Name entry" }, { "ADX_1D00", "Menu 1" }, { "ADX_1E00", "Menu 2" },
+    { "ADX_0001", "Ryu's stage, from S.F.2" }, { "ADX_0101", "Sagat's stage, from S.F.2" },
+    { "ADX_0201", "Final Fight stage, from Final Fight" }, { "ADX_0301", "Capcom stage, S.F.2's opening" },
+    { "ADX_0501", "Terry's stage, from Garou Densetsu Special" }, { "ADX_0601", "Pao Pao Cafe, from Garou Densetsu" },
+    { "ADX_0701", "Sakazaki's stage, from Ryuuko no Ken" }, { "ADX_0801", "SNK stage, from K.O.F. '94" },
+    { "ADX_0401", "Vega's stage, from S.F.2" }, { "ADX_0901", "Geese's stage, from Garou Densetsu" },
+    { "ADX_0C01", "Morrigan's stage, from Vampire" }, { "ADX_0B01", "Nakoruru's stage, from Samurai Spirits" },
+    { "ADX_0D01", "Gouki's stage, from S.S.F.2X" }, { "ADX_0302", "Capcom stage's demo" },
+    { "ADX_2100", "Network: rank up" }, { "ADX_2200", "Network: rank down" }, { NULL, NULL },
+};
 
 typedef struct {
     gd *g;
@@ -704,9 +730,6 @@ static void adx_found(const char *name, const gd_file *f, void *ctx)
     if (gd_read(s->g, f, 0, h, sizeof h) != sizeof h || h[0] != 0x80 || h[1] != 0 || h[4] != 3 || h[5] != 18 ||
         h[6] != 4 || (h[7] != 1 && h[7] != 2))
         return;
-    item *it = push(s->L);
-    if (!it)
-        return;
     char base[64];
     snprintf(base, sizeof base, "%s", name);
     char *dot = strrchr(base, '.');
@@ -717,6 +740,11 @@ static void adx_found(const char *name, const gd_file *f, void *ctx)
         nn++;
     for (k = 0; k < nn && strcasecmp(base, s->names[k].file); k++)
         ;
+    if (k == nn && s->names == ADX_CVSPRO)
+        return;                         /* the announcer's lines (ADX_VO00 and on), two pieces the game never plays */
+    item *it = push(s->L);
+    if (!it)
+        return;
     snprintf(it->t.label, sizeof it->t.label, "%s", k < nn ? s->names[k].label : base);
     snprintf(it->key, sizeof it->key, "%03d %s", k, base);
     snprintf(it->nm, sizeof it->nm, "%s", base);
@@ -740,7 +768,7 @@ static void scan_adx(const char *disc, const char *id, ilist *L)
     if (!g)
         return;
     int first = L->n;
-    adxscan s = { g, disc, L, !strcmp(id, "cvs2") ? ADX_CVS2 : ADX_MVC2 };
+    adxscan s = { g, disc, L, !strcmp(id, "cvs2") ? ADX_CVS2 : !strcmp(id, "cvspro") ? ADX_CVSPRO : ADX_MVC2 };
     gd_each(g, "", "ADX_*.BIN", adx_found, &s);
     gd_each(g, "", "*.ADX", adx_found, &s);
     gd_close(g);
@@ -947,11 +975,12 @@ static void scan_afs(const char *path, ilist *L)
     fclose(f);
 }
 
-/* ---- a GameMaker game's music (Maldita Castilla) -----------------------------------------------
+/* ---- a GameMaker game's music (Maldita Castilla, Bar Hop) --------------------------------------
  * The game's data file (game.droid) is an IFF: "FORM", then chunks of a name, a length and that many bytes.
  * SOND lists the sounds: a count and that many offsets, at each the offset of its name (a string, its length in
  * the four bytes before it) and, in the ninth word, the number of its audio. AUDO holds the audio the same way:
- * a count, the offsets, at each a length and the bytes. The music: the sounds named msc_..., Ogg Vorbis */
+ * a count, the offsets, at each a length and the bytes. The music: the sounds named msc_... (Maldita Castilla) or
+ * game_... (Bar Hop, whose effects are snd_...), Ogg Vorbis */
 static void scan_gm(const char *path, ilist *L)
 {
     FILE *f = fopen(path, "rb");
@@ -983,7 +1012,8 @@ static void scan_gm(const char *path, ilist *L)
             continue;
         name[nl] = 0;
         ao = rd32(ap + 4 * id);
-        if (strncmp(name, "msc_", 4) || fseek(f, (long)ao, SEEK_SET) != 0 || fread(h, 1, 8, f) != 8 ||
+        int pre = !strncmp(name, "msc_", 4) ? 4 : !strncmp(name, "game_", 5) ? 5 : 0;
+        if (!pre || fseek(f, (long)ao, SEEK_SET) != 0 || fread(h, 1, 8, f) != 8 ||
             (len = rd32(h)) < MIN_AUDIO || len > (64u << 20) || memcmp(h + 4, "OggS", 4) ||
             (unsigned long long)ao + 4 + len > (unsigned long long)st.st_size)
             continue;
@@ -993,7 +1023,7 @@ static void scan_gm(const char *path, ilist *L)
         /* msc_town_of_tolomera_1: Town of Tolomera 1 */
         char up[64];
         size_t k = 0;
-        for (const char *c = name + 4; *c; c++)
+        for (const char *c = name + pre; *c; c++)
             up[k++] = *c == '_' ? ' ' : (char)toupper((unsigned char)*c);
         up[k] = 0;
         title_case(up, it->t.label, sizeof it->t.label);
@@ -1050,30 +1080,6 @@ static uint8_t *th_unlz(const uint8_t *src, size_t n, size_t usz)
         return NULL;
     }
     return out;
-}
-
-/* Only the CD tracks, never the film dialogue alongside them. The converter
- * writes 48 kHz stereo samples without a header. Keep the two discs in order. */
-static void scan_outlaws(const char *dir, ilist *L)
-{
-    for (int disc = 1; disc <= 2; disc++)
-        for (int track = 2; track <= (disc == 1 ? 8 : 9); track++) {
-            char name[32], path[1024];
-            struct stat sb;
-            snprintf(name, sizeof name, "OUTLAWS_%d_%d.pcm", disc, track);
-            if (!ci_path(dir, name, path, sizeof path) || stat(path, &sb) || !S_ISREG(sb.st_mode) ||
-                sb.st_size < 48000 * 4 || sb.st_size > 48000 * 4 * 3600 || (sb.st_size & 3))
-                continue;
-            item *it = push(L);
-            if (!it)
-                return;
-            snprintf(it->t.path, sizeof it->t.path, "%s", path);
-            snprintf(it->t.label, sizeof it->t.label, "Disc %d, track %d", disc, track);
-            it->t.kind = MT_RANGE;
-            it->t.pcm = 48000;
-            it->t.fmt = MF_WAV;
-            it->t.len = it->t.ulen = (unsigned)sb.st_size;
-        }
 }
 
 static void scan_th7(const char *bgm, const char *dat, ilist *L)
@@ -1165,6 +1171,80 @@ static void scan_org(const char *path, ilist *L)
     qsort(L->v + first, (size_t)(L->n - first), sizeof *L->v, by_key);
 }
 
+/* ---- a Godot game's music (Donut Dodo, Cash Cow DX): the Ogg Vorbis pieces of its .pck -----------
+ * godotpck.h finds them. Godot 3's is the .ogg file itself, a range of the .pck. Godot 4's is the import's
+ * resource, which open_track turns back into an Ogg file. The label: the piece's own name as a title, a level's
+ * music without the "loop" its file is called by */
+typedef struct {
+    ilist *L;
+    const char *path;
+} pck_ctx;
+
+static void pck_found(const gdp_piece *p, void *ctx)
+{
+    pck_ctx *c = ctx;
+    item *it = push(c->L);
+    if (!it)
+        return;
+    char up[64];
+    size_t k = 0;
+    for (const char *q = p->name; *q && k + 1 < sizeof up; q++)
+        up[k++] = *q == '_' ? ' ' : (char)toupper((unsigned char)*q);
+    up[k] = 0;
+    if (k > 5 && !strcmp(up + k - 5, " LOOP"))
+        up[k - 5] = 0;
+    title_case(up, it->t.label, sizeof it->t.label);
+    snprintf(it->nm, sizeof it->nm, "%s", p->name);
+    snprintf(it->key, sizeof it->key, "%s", p->name);
+    snprintf(it->t.path, sizeof it->t.path, "%s", c->path);
+    it->t.kind = MT_RANGE;
+    it->t.fmt = MF_OGG;
+    it->t.off = p->off, it->t.len = p->len;
+}
+
+static void scan_pcm(const char *path, unsigned rate, ilist *L)
+{
+    DIR *d = rate ? opendir(path) : NULL;
+    if (!d)
+        return;
+    int first = L->n;
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        const char *dot = strrchr(e->d_name, '.');
+        char p[1024];
+        struct stat sb;
+        snprintf(p, sizeof p, "%s/%s", path, e->d_name);
+        if (e->d_name[0] == '.' || !dot || strcasecmp(dot, ".pcm") || stat(p, &sb) != 0 || !S_ISREG(sb.st_mode) ||
+            sb.st_size < rate * 4LL || sb.st_size > rate * 4LL * 3600 || (sb.st_size & 3))
+            continue;
+        item *it = push(L);
+        if (!it)
+            break;
+        snprintf(it->t.path, sizeof it->t.path, "%s", p);
+        snprintf(it->key, sizeof it->key, "%s", e->d_name);
+        own_name(e->d_name, it->nm, sizeof it->nm);
+        file_label(e->d_name, it->t.label, sizeof it->t.label);
+        it->t.kind = MT_RANGE;
+        it->t.pcm = (unsigned short)rate;
+        it->t.fmt = MF_WAV;
+        it->t.len = it->t.ulen = (unsigned)sb.st_size;
+    }
+    closedir(d);
+    qsort(L->v + first, (size_t)(L->n - first), sizeof *L->v, by_key);
+}
+
+static void scan_pck(const char *path, ilist *L)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return;
+    int first = L->n;
+    gdp_scan(f, pck_found, &(pck_ctx){ L, path });
+    fclose(f);
+    if (L->n - first > 1)
+        qsort(L->v + first, (size_t)(L->n - first), sizeof *L->v, by_key);
+}
+
 /* where each game's music lies, in its data folder: sources between ';', each a kind and a place
  * (alternatives between '|', the first found counts):
  *   d  a folder of files          z  a folder's zip archives, their music/
@@ -1176,66 +1256,15 @@ static void scan_org(const char *path, ilist *L)
  *   hw Homeworld's HW_Music.wxd, played by its port's homeworld-music (music_set_homeworld)
  *   afs a CRI AFS archive of ADX pieces     gm  a GameMaker game's data file
  *   th7 Touhou 7's thbgm.dat (+ its archive, whose thbgm.fmt says where the pieces lie)
- *   ol  Outlaws' converted CD audio tracks
  *   org Cave Story's folder of Organya songs
+ *   pcm:RATE a folder's .pcm files, sound without a header: 16-bit stereo at RATE Hz
+ *   pck a Godot game's .pck (godotpck.h)
  * A place that is there but holds no music gives way to the next alternative.
  * Not here: games whose music is no file but notes for a console's or an arcade board's sound chip with no
  * player of their own (Pilotwings 64, Animal Crossing, Giga Wing 2, Zero Gunner 2, Crazy Taxi's arcade
  * version) */
 static const struct { const char *id, *src; } SRC[] = {
-    { "quake", "d id1/music" },
-    { "armagon", "d hipnotic/music" },
-    { "dissolution", "d rogue/music" },
-    { "q2", "d music;d baseq2/music" },
-    { "reckoning", "d xatrix/music" },
-    { "groundzero", "d rogue/music" },
-    { "q3", "z baseq3|demoq3" },
-    { "teamarena", "z missionpack" },
-    { "doom", "wd doom.wad|shareware/doom1.wad" },
-    { "doom2", "wd doom2/doom2.wad" },
-    { "plutonia", "wd plutonia/plutonia.wad" },
-    { "tnt", "wd tnt/tnt.wad" },
-    { "heretic", "wh heretic/heretic.wad|heretic/shareware/heretic1.wad" },
-    { "hexen", "wx hexen.wad" },
-    { "deathkings", "wx deathkings/hexdd.wad+hexen.wad" },
-    { "duke3d", "g duke3d.grp|shareware/duke3d.grp" },
-    { "openlara", "d audio/1" },
-    /* gibletto's ports (0.21.0): the Dreamcast disc's ADX files, in games/mvc2/disc */
-    { "mvc2", "a disc" },
-    { "cvs2", "a disc" },
-    /* GLExcess (0.25.0): its original soundtrack, the MP3s of glexcess.com's full tracks in the data
-     * folder's music/, where the demo plays them (ports/glexcess) */
-    { "glexcess", "d music" },
-    /* Ikaruga (hust's port): the arcade disc's files, unpacked by the game at its first start */
-    { "ikaruga", "i data/romfs" },
-    { "abuse", "d music/fluidr3|data/music/fluidr3|music|data/music" },
-    /* Tyrian: the freeware's or Tyrian 2000's songs, its folder tyrian21 too where a player copied it whole */
-    { "tyrian", "t music.mus|tyrian21/music.mus" },
-    { "mdk", "sni TRAVERSE" },
-    { "darkforces", "gob SOUNDS.GOB" },
-    { "outlaws", "ol media" },
-    /* Under Defeat (hust's port, as his Ikaruga): the arcade disc's ADX files through its underdefeat-music */
-    { "underdefeat", "i data/romfs" },
-    /* kimchiman52's ports: Touhou 6's music as the WAV files its setup puts in bgm/, Touhou 7's in the game's own
-     * thbgm.dat */
-    { "th06", "d bgm" },
-    { "th07", "th7 thbgm.dat+th07.dat" },
-    /* Cave Story: the songs nxextract takes out of the game at its first start */
-    { "cavestory", "org data/org" },
-    /* Super Geometry Dust: its songs lie beside its sounds, which the titles' table leaves out (MN_ONLY) */
-    { "super-geometry-dust", "d ." },
-    /* Crazy Taxi's Dreamcast version and Chaos Field: the songs of the disc's AFS archive */
-    { "crazytaxi", "afs dc/SONG01.AFS" },
-    { "chaosfield", "afs data/romfs/CHAOSSONG.AFS" },
-    /* Border Down (hust's port): the arcade disc's ADX files, among the files its prepare.sh takes out of it. The
-     * three short ones are sounds, which the titles' table leaves out (MN_ONLY) */
-    { "borderdown", "a data/romfs" },
-    { "maldita", "gm game.droid" },
-    /* Homeworld: the streams of its music file, in the engine's own format, through its port's homeworld-music */
-    { "homeworld", "hw HW_Music.wxd" },
-    /* Power Stone 2 (kimchiman52's port): the disc's ADX files, at the top of the files prepare.sh takes out of it.
-     * Most are voices and sounds, which the titles' table leaves out (MN_ONLY) */
-    { "powerstone2", "a data" },
+#include "gen/music_sources.inc"
 #ifdef PND_OVERLAY
 #include "overlay/music_src.inc"
 #endif
@@ -1249,381 +1278,13 @@ static const struct { const char *id, *src; } SRC[] = {
  * order. MN_ONLY: the named ones alone (a folder that holds sounds too). */
 typedef struct { const char *nm, *label; } mname;
 enum { MN_ORDER = 1, MN_ONLY = 2 };
-/* Quake: the CD's tracks by the titles of the soundtrack's 2020 release (Trent Reznor and Nine Inch Nails) */
-static const mname N_QUAKE[] = {
-    { "track02", "Quake Theme" }, { "track03", "Aftermath" }, { "track04", "The Hall of Souls" },
-    { "track05", "It Is Raped" }, { "track06", "Parallel Dimensions" }, { "track07", "Life" },
-    { "track08", "Damnation" }, { "track09", "Focus" }, { "track10", "Falling" }, { "track11", "The Reaction" },
-    { NULL, NULL } };
-/* Quake II (Sonic Mayhem; Climb is Jer Sypult's): the CD's tracks 2 to 11, and GOG's 12 to 21, which are Ground
- * Zero's CD in its order, by the titles of the soundtrack's 2024 release */
-static const mname N_Q2[] = {
-    { "track02", "Operation Overlord" }, { "track03", "Rage" }, { "track04", "Kill Ratio" },
-    { "track05", "March of the Stroggs" }, { "track06", "The Underworld" }, { "track07", "Quad Machine" },
-    { "track08", "Big Gun" }, { "track09", "Descent Into Cerberon" }, { "track10", "Climb" },
-    { "track11", "Showdown" }, { "track12", "ETF" }, { "track13", "Gravity Well" }, { "track14", "Counter Attack" },
-    { "track15", "Crashed Up Again" }, { "track16", "Stealth Frag" }, { "track17", "Complex 13" },
-    { "track18", "Adrenaline Junkie" }, { "track19", "Pressure Point I" }, { "track20", "Pressure Point II" },
-    { "track21", "Ground Zero" },
-    { NULL, NULL } };
-/* The Reckoning's CD: pieces of the game's and of Ground Zero's, in an order of its own (Yamagi Quake II's ogg.c
- * has it track for track) */
-static const mname N_RECKONING[] = {
-    { "track02", "Descent Into Cerberon" }, { "track03", "Gravity Well" }, { "track04", "Counter Attack" },
-    { "track05", "Quad Machine" }, { "track06", "Stealth Frag" }, { "track07", "Operation Overlord" },
-    { "track08", "Crashed Up Again" }, { "track09", "Rage" }, { "track10", "Kill Ratio" },
-    { "track11", "Adrenaline Junkie" },
-    { NULL, NULL } };
-/* Ground Zero's CD */
-static const mname N_GROUNDZERO[] = {
-    { "track02", "ETF" }, { "track03", "Gravity Well" }, { "track04", "Counter Attack" },
-    { "track05", "Crashed Up Again" }, { "track06", "Stealth Frag" }, { "track07", "Complex 13" },
-    { "track08", "Adrenaline Junkie" }, { "track09", "Pressure Point I" }, { "track10", "Pressure Point II" },
-    { "track11", "Ground Zero" },
-    { NULL, NULL } };
-/* Quake III Arena: Sonic Mayhem's pieces by the titles of his album Quake III Arena Noise (sonic3 by the title of
- * its 2018 release); the others have none, so they go by who made them */
-static const mname N_Q3[] = {
-    { "fla22k_01_intro", "Front Line Assembly 1 (intro)" }, { "fla22k_01_loop", "Front Line Assembly 1" },
-    { "fla22k_02", "Front Line Assembly 2" }, { "fla22k_03", "Front Line Assembly 3" },
-    { "fla22k_04_intro", "Front Line Assembly 4 (intro)" }, { "fla22k_04_loop", "Front Line Assembly 4" },
-    { "fla22k_05", "Front Line Assembly 5" }, { "fla22k_06", "Front Line Assembly 6" },
-    { "sonic1", "Sonic Mayhem 1" }, { "sonic2", "Noise Purge" }, { "sonic3", "Fyu!" }, { "sonic4", "Fuel My Game" },
-    { "sonic5", "Digital Distress" }, { "sonic6", "Bass Attack" }, { "win", "Win" }, { "loss", "Loss" },
-    { NULL, NULL } };
-/* Team Arena: Front Line Assembly's six pieces, without titles */
-static const mname N_TEAMARENA[] = {
-    { "fla_mp01", "Front Line Assembly 1" }, { "fla_mp02", "Front Line Assembly 2" },
-    { "fla_mp03", "Front Line Assembly 3" }, { "fla_mp04", "Front Line Assembly 4" },
-    { "fla_mp05", "Front Line Assembly 5" }, { "fla_mp06", "Front Line Assembly 6" },
-    { NULL, NULL } };
-/* GLExcess's tracks by the titles glexcess.com gives them, in the demo's order */
-static const mname N_GLEXCESS[] = {
-    { "intro", "Intro" }, { "ingame", "Ingame" }, { "trpintsp", "Trip into space" }, { "fall", "Fall" },
-    { "lasersho", "Lasershow" }, { "endcred", "End credits" }, { "outro", "Outro" },
-    { NULL, NULL } };
-/* Doom (Bobby Prince), by lump: the maps' pieces by the titles of his own lists (doomwiki.org's Doom music has them
- * with their sources). E2M9 and E3M1 share a piece without a title */
-static const mname N_DOOM[] = {
-    { "D_E1M1", "E1M1: At Doom's Gate" }, { "D_E1M2", "E1M2: The Imp's Song" }, { "D_E1M3", "E1M3: Dark Halls" },
-    { "D_E1M4", "E1M4: Kitchen Ace (And Taking Names)" }, { "D_E1M5", "E1M5: Suspense" },
-    { "D_E1M6", "E1M6: On the Hunt" }, { "D_E1M7", "E1M7: Demons on the Prey" }, { "D_E1M8", "E1M8: Sign of Evil" },
-    { "D_E1M9", "E1M9: Hiding the Secrets" }, { "D_E2M1", "E2M1: I Sawed the Demons" },
-    { "D_E2M2", "E2M2: The Demons from Adrian's Pen" }, { "D_E2M3", "E2M3: Intermission from DOOM" },
-    { "D_E2M4", "E2M4: They're Going to Get You" }, { "D_E2M5", "E2M5: Demons on the Prey" },
-    { "D_E2M6", "E2M6: Sinister" }, { "D_E2M7", "E2M7: Waltz of the Demons" },
-    { "D_E2M8", "E2M8: Nobody Told Me About id" }, { "D_E3M2", "E3M2: Donna to the Rescue" },
-    { "D_E3M3", "E3M3: Deep into the Code" }, { "D_E3M4", "E3M4: Sign of Evil" },
-    { "D_E3M5", "E3M5: Demons on the Prey" }, { "D_E3M6", "E3M6: On the Hunt" },
-    { "D_E3M7", "E3M7: Waltz of the Demons" }, { "D_E3M8", "E3M8: Facing the Spider" },
-    { "D_E3M9", "E3M9: Hiding the Secrets" }, { "D_VICTOR", "Victory: The End of DOOM" },
-    { "D_BUNNY", "Bunny: Sweet Little Dead Bunny" },
-    { NULL, NULL } };
-/* Doom II (Bobby Prince): a piece under each of the maps that play it */
-static const mname N_DOOM2[] = {
-    { "D_RUNNIN", "MAP01: Running from Evil" }, { "D_STALKS", "MAP02: The Healer Stalks" },
-    { "D_COUNTD", "MAP03: Countdown to Death" }, { "D_BETWEE", "MAP04: Between Levels" }, { "D_DOOM", "MAP05: DOOM" },
-    { "D_THE_DA", "MAP06: In the Dark" }, { "D_SHAWN", "MAP07: Shawn's Got the Shotgun" },
-    { "D_DDTBLU", "MAP08: The Dave D. Taylor Blues" }, { "D_IN_CIT", "MAP09: Into Sandy's City" },
-    { "D_DEAD", "MAP10: The Demon's Dead" }, { "D_STLKS2", "MAP11: The Healer Stalks" },
-    { "D_THEDA2", "MAP12: In the Dark" }, { "D_DOOM2", "MAP13: DOOM" },
-    { "D_DDTBL2", "MAP14: The Dave D. Taylor Blues" }, { "D_RUNNI2", "MAP15: Running from Evil" },
-    { "D_DEAD2", "MAP16: The Demon's Dead" }, { "D_STLKS3", "MAP17: The Healer Stalks" },
-    { "D_ROMERO", "MAP18: Waiting for Romero to Play" }, { "D_SHAWN2", "MAP19: Shawn's Got the Shotgun" },
-    { "D_MESSAG", "MAP20: Message for the Archvile" }, { "D_COUNT2", "MAP21: Countdown to Death" },
-    { "D_DDTBL3", "MAP22: The Dave D. Taylor Blues" }, { "D_AMPIE", "MAP23: Bye Bye American Pie" },
-    { "D_THEDA3", "MAP24: In the Dark" }, { "D_ADRIAN", "MAP25: Adrian's Asleep" },
-    { "D_MESSG2", "MAP26: Message for the Archvile" }, { "D_ROMER2", "MAP27: Waiting for Romero to Play" },
-    { "D_TENSE", "MAP28: Getting Too Tense" }, { "D_SHAWN3", "MAP29: Shawn's Got the Shotgun" },
-    { "D_OPENIN", "MAP30: Opening to Hell" }, { "D_EVIL", "MAP31: Evil Incarnate" },
-    { "D_ULTIMA", "MAP32: The Ultimate Challenge" }, { "D_READ_M", "Story text: Read Me While Listening to This" },
-    { NULL, NULL } };
-/* TNT: Evilution has Doom II's lump names with music of its own (L.A. Sieben, Tom Mustaine, Jonathan El-Bizri) and
- * some of Bobby Prince's: Mustaine's titles are his, the others' the community's, which Sieben has taken up */
-static const mname N_TNT[] = {
-    { "D_RUNNIN", "MAP01: Sadistic" }, { "D_STALKS", "MAP02: Smells like Burning Corpse" },
-    { "D_COUNTD", "MAP03: Message for the Archvile" }, { "D_BETWEE", "MAP04: Death's Bells" },
-    { "D_DOOM", "MAP05: More" }, { "D_THE_DA", "MAP06: Agony Rhapsody" }, { "D_SHAWN", "MAP07: Soldier of Chaos" },
-    { "D_DDTBLU", "MAP08: Into the Beast's Belly" }, { "D_IN_CIT", "MAP09: Sadistic" },
-    { "D_DEAD", "MAP10: Infinite" }, { "D_STLKS2", "MAP11: Let's Kill at Will" },
-    { "D_THEDA2", "MAP12: The Dave D. Taylor Blues" }, { "D_DOOM2", "MAP13: Death's Bells" },
-    { "D_DDTBL2", "MAP14: Cold Subtleness" }, { "D_RUNNI2", "MAP15: Smells like Burning Corpse" },
-    { "D_DEAD2", "MAP16: Blood Jungle" }, { "D_STLKS3", "MAP17: More" }, { "D_ROMERO", "MAP18: Infinite" },
-    { "D_SHAWN2", "MAP19: Countdown to Death" }, { "D_MESSAG", "MAP20: Horizon" },
-    { "D_COUNT2", "MAP21: Into Sandy's City" }, { "D_DDTBL3", "MAP22: AimShootKill" },
-    { "D_AMPIE", "MAP23: Bye Bye American Pie" }, { "D_THEDA3", "MAP24: Between Levels" },
-    { "D_ADRIAN", "MAP25: DOOM" }, { "D_MESSG2", "MAP26: Blood Jungle" },
-    { "D_ROMER2", "MAP27: Into the Beast's Belly" }, { "D_TENSE", "MAP28: AimShootKill" },
-    { "D_SHAWN3", "MAP29: Death's Bells" }, { "D_OPENIN", "MAP30: Into the Beast's Belly" },
-    { "D_EVIL", "MAP31: Legion of the Lost" }, { "D_ULTIMA", "MAP32: Into Sandy's City" },
-    { "D_DM2INT", "Intermission: Legion of the Lost" },
-    { NULL, NULL } };
-/* The Plutonia Experiment: Doom II's lump names again, each with a piece of Doom's or Doom II's (MAP16's is the
- * one without a title) */
-static const mname N_PLUTONIA[] = {
-    { "D_RUNNIN", "MAP01: The Imp's Song" }, { "D_STALKS", "MAP02: Dark Halls" },
-    { "D_COUNTD", "MAP03: On the Hunt" }, { "D_BETWEE", "MAP04: Kitchen Ace (And Taking Names)" },
-    { "D_DOOM", "MAP05: Hiding the Secrets" }, { "D_THE_DA", "MAP06: Sign of Evil" },
-    { "D_SHAWN", "MAP07: I Sawed the Demons" }, { "D_DDTBLU", "MAP08: The Demons from Adrian's Pen" },
-    { "D_IN_CIT", "MAP09: Deep into the Code" }, { "D_DEAD", "MAP10: Demons on the Prey" },
-    { "D_STLKS2", "MAP11: Sweet Little Dead Bunny" }, { "D_THEDA2", "MAP12: Facing the Spider" },
-    { "D_DOOM2", "MAP13: Donna to the Rescue" }, { "D_DDTBL2", "MAP14: Nobody Told Me About id" },
-    { "D_RUNNI2", "MAP15: Waltz of the Demons" }, { "D_STLKS3", "MAP17: At Doom's Gate" },
-    { "D_ROMERO", "MAP18: Demons on the Prey" }, { "D_SHAWN2", "MAP19: Suspense" },
-    { "D_MESSAG", "MAP20: Message for the Archvile" }, { "D_COUNT2", "MAP21: Read Me While Listening to This" },
-    { "D_DDTBL3", "MAP22: The Dave D. Taylor Blues" }, { "D_AMPIE", "MAP23: Bye Bye American Pie" },
-    { "D_THEDA3", "MAP24: In the Dark" }, { "D_ADRIAN", "MAP25: Adrian's Asleep" },
-    { "D_MESSG2", "MAP26: Message for the Archvile" }, { "D_ROMER2", "MAP27: I Sawed the Demons" },
-    { "D_TENSE", "MAP28: The Demons from Adrian's Pen" }, { "D_SHAWN3", "MAP29: At Doom's Gate" },
-    { "D_OPENIN", "MAP30: The End of DOOM" }, { "D_EVIL", "MAP31: Sign of Evil" },
-    { "D_ULTIMA", "MAP32: Nobody Told Me About id" }, { "D_READ_M", "Story text: Read Me While Listening to This" },
-    { NULL, NULL } };
-/* Heretic (Kevin Schilder): the names he worked under, which the game's 2025 release shows too */
-static const mname N_HERETIC[] = {
-    { "MUS_E1M1", "E1M1: Dark" }, { "MUS_E1M2", "E1M2: Fred" }, { "MUS_E1M3", "E1M3: Ded" },
-    { "MUS_E1M4", "E1M4: Elf" }, { "MUS_E1M5", "E1M5: Marek" }, { "MUS_E1M6", "E1M6: Mist" },
-    { "MUS_E1M7", "E1M7: Mole" }, { "MUS_E1M8", "E1M8: John" }, { "MUS_E1M9", "E1M9: Atcoty" },
-    { "MUS_E2M1", "E2M1: Acacia" }, { "MUS_E2M2", "E2M2: Atlas" }, { "MUS_E2M3", "E2M3: Bluroc" },
-    { "MUS_E2M4", "E2M4: Build" }, { "MUS_E2M6", "E2M6: Onyx" }, { "MUS_E2M7", "E2M7: Wait" },
-    { "MUS_E2M8", "E2M8: Arpo" }, { "MUS_E2M9", "E2M9: Olkin" }, { "MUS_E3M2", "E3M2: Drive" },
-    { "MUS_E3M3", "E3M3: Watch" },
-    { NULL, NULL } };
-/* Duke Nukem 3D (Lee Jackson and Bobby Prince): the MIDI files by the titles of the game's own song list */
-static const mname N_DUKE3D[] = {
-    { "233C", "233.778 Celsius" }, { "AHGEEZ", "Ah, Geez!" }, { "ALFREDH", "Alfred H. (My Family's Plot)" },
-    { "ALIENZ", "Aliens, Say Your Prayers!" }, { "BAKEDGDS", "Baked Goods" }, { "BRIEFING", "Briefing Room" },
-    { "CF", "Calypso Facto" }, { "DEPART", "Departure" }, { "DETHTOLL", "Taking the Death Toll" },
-    { "FATCMDR", "Going After the Fat Commander" }, { "FLOGHORN", "Floghorn" },
-    { "FUTURMIL", "Future Military Conquests" }, { "GLOOMY", "Gloomy" }, { "GOTHAM", "Gotham" },
-    { "GRABBAG", "Grabbag" }, { "GUTWRNCH", "Gut Wrencher" }, { "INHIDING", "In Hiding" }, { "INTENTS", "In Tents" },
-    { "INVADER", "Invader" }, { "LAYERS", "Layers of Dust" }, { "LEMCHILL", "Lemon Chilllllllllllllllll" },
-    { "LORDOFLA", "Lord of L.A." }, { "MISSIMP", "Missing? Impossible!" }, { "NAMES", "Taking Names" },
-    { "PIZZED", "Pissed!" }, { "POB", "Pissed Office Box" }, { "PREPD", "Preparation D" },
-    { "RESTRICT", "Restricted Area" }, { "ROBOCREP", "RoboCreeping" }, { "SNAKE1", "Sneaky Snake" },
-    { "SPOOK", "Spook" }, { "STALAG", "Stalag 3-D" }, { "STALKER", "Stalker" }, { "STORM", "Space Storm" },
-    { "STREETS", "The City Streets" }, { "SUBWAY", "Subway" }, { "THECALL", "The Call of Death" },
-    { "URBAN", "Urban Jungle" }, { "WAREHAUS", "Warehaus" }, { "WATRWLD1", "Water World" }, { "WHOMP", "Whomp" },
-    { "XPLASMA", "Plasma" },
-    { NULL, NULL } };
-/* Touhou 6, the Embodiment of Scarlet Devil (ZUN): the music room's titles in the English of the Touhou Wiki */
-static const mname N_TH06[] = {
-    { "th06_01", "A Dream More Scarlet than Red" }, { "th06_02", "A Soul as Scarlet as a Ground Cherry" },
-    { "th06_03", "Apparitions Stalk the Night" }, { "th06_04", "Lunate Elf" },
-    { "th06_05", "Tomboyish Girl in Love" }, { "th06_06", "Shanghai Scarlet Teahouse ~ Chinese Tea" },
-    { "th06_07", "Shanghai Alice of Meiji 17" }, { "th06_08", "Voile, the Magic Library" },
-    { "th06_09", "Locked Girl ~ The Girl's Sealed Room" }, { "th06_10", "The Maid and the Pocket Watch of Blood" },
-    { "th06_11", "Lunar Clock ~ Luna Dial" }, { "th06_12", "The Young Descendant of Tepes" },
-    { "th06_13", "Septette for a Dead Princess" }, { "th06_14", "The Centennial Festival for Magical Girls" },
-    { "th06_15", "U.N. Owen Was Her?" }, { "th06_16", "An Eternity More Transient than Scarlet" },
-    { "th06_17", "Scarlet Chamber ~ Eastern Dream..." },
-    { NULL, NULL } };
-/* Touhou 7, Perfect Cherry Blossom (ZUN): the same, in the music room's order, which is not the files' (th07.dat's
- * musiccmt.txt has it: the ending's two pieces are files 14 and 15) */
-static const mname N_TH07[] = {
-    { "th07_01", "Ghostly Dream ~ Snow or Cherry Petal" }, { "th07_02", "Paradise ~ Deep Mountain" },
-    { "th07_03", "Crystallized Silver" }, { "th07_04", "The Fantastic Tales from Tono" },
-    { "th07_05", "Diao Ye Zong (withered leaf)" }, { "th07_06", "The Doll Maker of Bucuresti" },
-    { "th07_07", "Doll Judgement ~ The Girl Who Played with People's Shapes" },
-    { "th07_08", "The Capital City of Flowers in the Sky" }, { "th07_09", "Phantom Band ~ Phantom Ensemble" },
-    { "th07_10", "Eastern Ghostly Dream ~ Ancient Temple" },
-    { "th07_11", "Hiroari Shoots a Strange Bird ~ Till When?" }, { "th07_12", "Ultimate Truth" },
-    { "th07_13", "Bloom Nobly, Ink-Black Cherry Blossom ~ Border of Life" }, { "th07_13b", "Border of Life" },
-    { "th07_16", "Spiritual Domination" }, { "th07_17", "A Maiden's Illusionary Funeral ~ Necro-Fantasy" },
-    { "th07_18", "Spiritual Domination ~ Who done it!" }, { "th07_19", "Necrofantasia" },
-    { "th07_14", "Dream of a Spring Breeze" }, { "th07_15", "Sakura, Sakura ~ Japanize Dream..." },
-    { NULL, NULL } };
-/* Cave Story (Daisuke "Pixel" Amaya): the songs' titles in the English of the soundtrack's listings, in its order */
-static const mname N_CAVESTORY[] = {
-    { "access", "Access" }, { "vivi", "Gestation" }, { "mura", "Mimiga Town" }, { "plant", "Plant" },
-    { "ginsuke", "Balrog's Theme" }, { "gravity", "Gravity" }, { "cemetery", "Cemetery" }, { "anzen", "Safety" },
-    { "wanpaku", "Mischievous Robot" }, { "kodou", "Pulse" }, { "weed", "On to Grasstown" },
-    { "fireeye", "Eyes of Flame" }, { "mdown2", "Meltdown 2" }, { "dr", "Tyrant" }, { "escape", "Run!" },
-    { "jenka", "Jenka 1" }, { "jenka2", "Jenka 2" }, { "maze", "Labyrinth Fight" }, { "grand", "Geothermal" },
-    { "ironh", "Oppression" }, { "marine", "Living Waterway" }, { "quiet", "Quiet" }, { "wanpak2", "Scorching Back" },
-    { "oside", "Moonsong" }, { "requiem", "Hero's End" }, { "curly", "Cave Story" }, { "lastcave", "Last Cave" },
-    { "balcony", "Balcony" }, { "lastbtl", "Charge" }, { "zonbie", "Zombie" }, { "lastbt3", "Last Battle" },
-    { "bdown", "Break Down" }, { "hell", "Running Hell" }, { "ballos", "Seal Chamber" },
-    { "ending", "The Way Back Home" }, { "fanfale1", "Got Item!" }, { "fanfale2", "Get Heart Tank!" },
-    { "fanfale3", "Victory!" }, { "gameover", "Game Over" }, { "toroko", "Toroko's Theme" }, { "white", "White" },
-    { NULL, NULL } };
-/* Tomb Raider's PC CD: one piece of music, four loops of a place's sound and the four cutscenes' sound (which
- * cutscene by OpenLara's and TR1X's track tables) */
-static const mname N_OPENLARA[] = {
-    { "002", "Tomb Raider Theme" }, { "003", "Ambience: Caves" }, { "004", "Ambience: The Cistern" },
-    { "005", "Ambience: Wind" }, { "006", "Ambience: Atlantis" }, { "007", "Cutscene: After Atlantis" },
-    { "008", "Cutscene: After the Tomb of Qualopec" }, { "009", "Cutscene: After Natla's Mines" },
-    { "010", "Cutscene: After the Tomb of Tihocan" },
-    { NULL, NULL } };
-/* Dark Forces (Clint Bajakian): the pieces have no titles, so each goes by the mission it plays in (JEDI.LVL's
- * names; missions 7 to 12 play the first six's again) or the cutscene (CUTMUSE.TXT's sequences) */
-static const mname N_DARKFORCES[] = {
-    { "STAR-THM", "Opening" }, { "STALK-01", "Mission 1: Secret Base" },
-    { "FIGHT-01", "Mission 1: Secret Base (fight)" }, { "STALK-02", "Mission 2: Talay: Tak Base" },
-    { "FIGHT-02", "Mission 2: Talay: Tak Base (fight)" }, { "STALK-03", "Mission 3: Anoat City" },
-    { "FIGHT-03", "Mission 3: Anoat City (fight)" }, { "STALK-04", "Mission 4: Research Facility" },
-    { "FIGHT-04", "Mission 4: Research Facility (fight)" }, { "STALK-05", "Mission 5: Gromas Mines" },
-    { "FIGHT-05", "Mission 5: Gromas Mines (fight)" }, { "BOSS-05", "Mission 5: Gromas Mines (boss)" },
-    { "STALK-06", "Mission 6: Detention Center" }, { "FIGHT-06", "Mission 6: Detention Center (fight)" },
-    { "STALK-07", "Mission 7: Ramsees Hed" }, { "FIGHT-07", "Mission 7: Ramsees Hed (fight)" },
-    { "STALK-08", "Mission 8: Robotics Facility" }, { "FIGHT-08", "Mission 8: Robotics Facility (fight)" },
-    { "BOSS-08", "Mission 8: Robotics Facility (boss)" }, { "STALK-09", "Mission 9: Nar Shaddaa" },
-    { "FIGHT-09", "Mission 9: Nar Shaddaa (fight)" }, { "STALK-10", "Mission 10: Jabba's Ship" },
-    { "FIGHT-10", "Mission 10: Jabba's Ship (fight)" }, { "BOSS-10", "Mission 10: Jabba's Ship (boss)" },
-    { "STALK-11", "Mission 11: Imperial City" }, { "FIGHT-11", "Mission 11: Imperial City (fight)" },
-    { "BOSS-11", "Mission 11: Imperial City (boss)" }, { "STALK-12", "Mission 12: Fuel Station" },
-    { "FIGHT-12", "Mission 12: Fuel Station (fight)" }, { "STALK-13", "Mission 13: The Executor" },
-    { "FIGHT-13", "Mission 13: The Executor (fight)" }, { "STALK-14", "Mission 14: The Arc Hammer" },
-    { "FIGHT-14", "Mission 14: The Arc Hammer (fight)" }, { "BOSS-14", "Mission 14: The Arc Hammer (boss)" },
-    { "EXECMUS", "Cutscene after mission 1" }, { "FRIGMUS", "Cutscene after mission 1 (briefing)" },
-    { "GROMAS1", "Cutscene before mission 5" }, { "GROMAS2", "Cutscene after mission 5" },
-    { "CRIXMUS", "Cutscene before mission 6" }, { "ROBOT1", "Cutscene before mission 8" },
-    { "ROBOT2", "Cutscene after mission 8" }, { "JABBAMUS", "Cutscene before mission 10" },
-    { "CARGO", "Cutscene before mission 14" }, { "VICTORY", "Ending" }, { "CLOSCRED", "End credits" },
-    { NULL, NULL } };
-/* Tyrian: the seven pieces its jukebox shows by a file's name, by the titles of Alexander Brandon's soundtrack album */
-static const mname N_TYRIAN[] = {
-    { "CAMANIS", "Camanis" }, { "CAMANISE", "Camanis Boss" }, { "START5", "Secret Level" },
-    { "TRANSON", "Transon Lohk" }, { "ZANAC3", "Power Up" }, { "ZANACS", "Secret Level 2" }, { "BEER", "Beer" },
-    { NULL, NULL } };
-/* Super Geometry Dust: the songs its credits name, by mode (the folder holds the sounds too, and the MP3 files
- * a second time as WAV) */
-static const mname N_SGD[] = {
-    { "menuLoop", "Menu" }, { "musicLoop", "Arcade Mode: Deenbee (Mojave Storm)" },
-    { "Sawtooth_Carcinogens", "Survival Mode: Carcinogens (Sawtooth)" },
-    { "George_Ellinas_-_Pulse_(George_Ellinas_remix)", "Scavenger Mode: Pulse (George Ellinas Remix)" },
-    { "morgantj_pROgraM_vs_Us3R", "Meteor Shower Mode: pROgraM vs. Us3R (morgantj)" },
-    { NULL, NULL } };
-/* Ikaruga (Hiroshi Iuchi): the port's list says where a piece plays, the soundtrack album what it is called */
-static const mname N_IKARUGA[] = {
-    { "Music 1", "Cirrus" }, { "Chapter 1", "Chapter 1: Ideal" }, { "Boss", "Chapter 1 boss: Butsutekkai" },
-    { "Chapter 2", "Chapter 2: Trial" }, { "Chapter 2 boss", "Chapter 2 boss: Recapture" },
-    { "Chapter 3", "Chapter 3: Faith" }, { "Chapter 4", "Chapter 4: Reality" },
-    { "Chapter 5", "Chapter 5: Metempsychosis" }, { "Last boss", "Last boss: The Stone-Like" },
-    { "Ending", "Ending: Spirit Being" },
-    { NULL, NULL } };
-/* Under Defeat (Shinji Hosoe): the same, with the titles of its soundtrack album (SRIN-1026) */
-static const mname N_UNDERDEFEAT[] = {
-    { "Mode select", "Mode select: Dispatch preparations" }, { "Stage 1: Bridgehead", "Stage 1: Can't come back?" },
-    { "Stage 1 boss", "Stage 1 boss: Death valley" }, { "Stage clear", "Stage clear: Rest of the shade" },
-    { "Stage 2: Battleship", "Stage 2: Toward a mistake" }, { "Stage 2 boss", "Stage 2 boss: Blue wall" },
-    { "Stage 3: Front Line", "Stage 3: Way back that was shut" },
-    { "Stage 3 boss", "Stage 3 boss: Farthest wasteland" }, { "Stage 4: Fortress", "Stage 4: Storm of fine weather" },
-    { "Stage 4 boss", "Stage 4 boss: Distance of jet black" }, { "Stage 5: Graveyard", "Stage 5: Tears which died" },
-    { "Stage 5: Graveyard (second part)", "Stage 5: Tears which died (second part)" },
-    { "Stage 5 boss", "Stage 5 boss: Huge dead end" }, { "Game over", "Game over: Disappears" },
-    { "Ending", "Ending: To the far-off sky" },
-    { NULL, NULL } };
-/* Chaos Field: CHAOSSONG.AFS's songs by their place in the archive, which is the order of the GameCube version's
- * file names (they say where each plays), with the titles of the soundtrack album (STRV-001), in the game's order */
-static const mname N_CHAOSFIELD[] = {
-    { "2", "Opening: in to the machine" }, { "9", "Select: 25mg" }, { "19", "Tutorial: change the phase" },
-    { "10", "Phase 1: not back to time" }, { "11", "Phase 2: coccus" }, { "13", "Phase 3: human's figure" },
-    { "1", "Boss: spray" }, { "15", "Phase 4: spinout" }, { "17", "Phase 5: back in to the machine" },
-    { "5", "Last boss: despair" }, { "3", "Ending" },
-    { NULL, NULL } };
-/* Crazy Taxi's Dreamcast disc: SONG01.AFS's songs by their place in the archive */
-static const mname N_CRAZYTAXI[] = {
-    { "1", "The Offspring: Change the World (menu)" }, { "2", "Bad Religion: Hear It (driver select)" },
-    { "3", "Bad Religion: Inner Logic (credits)" }, { "4", "Bad Religion: Ten in 2010" },
-    { "5", "Bad Religion: Them and Us" }, { "6", "The Offspring: Way Down the Line" },
-    { "7", "The Offspring: All I Want" }, { "8", "Bad Religion: Hear It (driver select, again)" },
-    { NULL, NULL } };
-/* Border Down: the disc's ADX files by their names, which say where each plays, with the titles of the soundtrack
- * album (SRIN-1009), whose notes name the same places ("stage3G", "boss C1", "ending B"), in the game's order. The
- * album has the red and the yellow stage 3 as one piece and the two parts of the stage 6 boss as one; its second
- * stage 3 boss piece ("boss C2") is the file BOSS_C. No title is known for STAGE4V2 and BOSS_E2. Left out: TAKEOFF,
- * DASH1 and DASH2, sounds of a few seconds */
-static const mname N_BORDERDOWN[] = {
-    { "ATRACT", "Attract: Last News" }, { "SELECT", "Select: S.D.F." },
-    { "STAGE1", "Stage 1: Upon the new raid" }, { "BOSS_A", "Stage 1 boss: Prot #1 'Eyes'" },
-    { "STAGE2", "Stage 2: Girl of Power" }, { "BOSS_B", "Stage 2 boss: Prot #5 'Blade Action'" },
-    { "STAGE3G", "Stage 3 (green): Bye-bye Mars -take.II-" }, { "STAGE3Y", "Stage 3 (yellow): Fleet Game" },
-    { "STAGE3R", "Stage 3 (red): Fleet Game" }, { "BOSS_C1", "Stage 3 boss: Prot #7 'Illusion'" },
-    { "BOSS_C", "Stage 3 boss: Prot #2 'Defensive Style'" }, { "STAGE4A", "Stage 4A: Lost Temple" },
-    { "STAGE4B", "Stage 4B: Border Line" }, { "STAGE4V2", "Stage 4 (second version)" },
-    { "BOSS_D", "Stage 4 boss: Prot #11 'Cage'" }, { "STAGE5", "Stage 5: Snow Fox" },
-    { "BOSS_E", "Stage 5 boss: Prot #9 'Dragons Lair'" }, { "BOSS_E2", "Stage 5 boss (short piece)" },
-    { "STAGE6AB", "Stage 6A and 6B: Crushing Blow" }, { "BOSS_F1", "Stage 6 boss: Last Prot 'Bloom' (part 1)" },
-    { "BOSS_F2", "Stage 6 boss: Last Prot 'Bloom' (part 2)" }, { "STAGE6CD", "Stage 6C and 6D: Rain" },
-    { "LASTBOSS", "Last boss: Morning Kisses" }, { "ENDING", "Ending A: Why do you come back?" },
-    { "END_B", "Ending B: Shower the Dreams" }, { "STAFF", "Staff roll: Upon the new raid -reprise-" },
-    { "NAME", "Name entry: Walk in the park" },
-    { NULL, NULL } };
-/* Power Stone 2: the disc keeps its music twice, as the files the game plays (ST_00_0, P_SELE, STAFF: with loops)
- * and as BGM_00 to BGM_26, the same pieces played out, in the order of the game's own list. Those are listed here,
- * with the titles of Capcom's album of the game's music (CPDA-10189), in the album's order: the two lists pair off
- * one to one (the three parts of the first stage, the three endings, the pieces around a lost round). Extra Stage
- * 1 to 3 are the pieces of the stage files ST_07 to ST_09. Not on the album: the Adventure mode's piece, the item
- * shop's and the network mode's (NET, which has no BGM file). Left out: the voices and sounds, the jingles of a
- * few seconds and BGM_26, which is BGM_24 again */
-static const mname N_POWERSTONE2[] = {
-    { "BGM_00", "Opening~Title" }, { "BGM_15", "Ranking Display" }, { "BGM_22", "Released Items Display" },
-    { "BGM_0F", "Player Select" }, { "BGM_10", "Stage Select" }, { "BGM_01", "Blue sky area 1" },
-    { "BGM_02", "Blue sky area 2" }, { "BGM_03", "Blue sky area 3" }, { "BGM_04", "Dark castle area 1" },
-    { "BGM_05", "Dark castle area 2" }, { "BGM_06", "Tomb area" }, { "BGM_07", "Iceberg area 1" },
-    { "BGM_08", "Iceberg area 2" }, { "BGM_09", "Space station area 1" }, { "BGM_0A", "Space station area 2" },
-    { "BGM_11", "Here Comes A New Challenger" }, { "BGM_0B", "Desert area" }, { "BGM_0C", "Chaos area 1" },
-    { "BGM_0D", "Boss Demo" }, { "BGM_0E", "Chaos area 2" }, { "BGM_16", "Winning" }, { "BGM_19", "Ending 1" },
-    { "BGM_1A", "Ending 2" }, { "BGM_1B", "Ending 3" }, { "BGM_1C", "Staff Roll" }, { "BGM_12", "Suddendeath" },
-    { "BGM_17", "Lose 1" }, { "BGM_18", "Lose 2" }, { "BGM_13", "Continue" }, { "BGM_14", "Game Over" },
-    { "BGM_24", "Extra Stage 1" }, { "BGM_25", "Extra Stage 2" }, { "BGM_1E", "Extra Stage 3" },
-    { "BGM_23", "Adventure" }, { "BGM_1D", "Item Shop" }, { "NET", "Network" },
-    { NULL, NULL } };
-/* Homeworld: its port's music program lists the streams of HW_Music.wxd by their place. The titles of Paul
- * Ruskay's soundtrack CD (1999), which names a mission's music by the mission and a place, for the streams
- * the engine plays in those missions (SoundMusic.h); mission 3's is Barber's Adagio for Strings in its choral
- * setting. The others by where they play: the cutscenes in the missions, the drawn scenes between them */
-static const mname N_HOMEWORLD[] = {
-    { "Track 30", "Opening" }, { "Track 11", "Mission 1: Kharak System" }, { "Track 01", "Mission 2: Great Wastelands" },
-    { "Track 12", "Mission 3: Adagio for Strings" }, { "Track 02", "Mission 5: Garden View" },
-    { "Track 03", "Mission 6: Diamond Shoals" }, { "Track 04", "Mission 7: Garden of Kadesh" },
-    { "Track 05", "Mission 9: Whispering Ocean" }, { "Track 06", "Mission 10: Super Nova Station" },
-    { "Track 07", "Missions 11 and 15" }, { "Track 08", "Mission 13: Ship Graveyard" },
-    { "Track 09", "Mission 14: Bridge of Sighs" }, { "Track 10", "Tutorial" },
-    { "Track 13", "Turanic Raiders Battle Music" }, { "Track 14", "Turanic Raiders Battle Music (short)" },
-    { "Track 15", "Swarmer Battle Music" }, { "Track 16", "Imperial Battle Music" },
-    { "Track 18", "Cutscene 1 (Kushan)" }, { "Track 19", "Cutscene 1 (Taiidan)" }, { "Track 20", "Cutscene 2" },
-    { "Track 21", "Cutscene 3" }, { "Track 22", "Cutscene 4" }, { "Track 23", "Cutscene 5" },
-    { "Track 24", "Cutscene 6" }, { "Track 25", "Cutscene 7" }, { "Track 26", "Cutscene 8" },
-    { "Track 27", "Cutscene 9" }, { "Track 28", "Cutscene 10" }, { "Track 17", "Cutscene (short)" },
-    { "Track 33", "Before mission 2" }, { "Track 34", "Before mission 3" }, { "Track 35", "Before mission 4" },
-    { "Track 36", "Before mission 5" }, { "Track 37", "Before mission 6" }, { "Track 38", "Before mission 7" },
-    { "Track 39", "Before mission 8" }, { "Track 40", "Before mission 9" }, { "Track 41", "Before mission 10" },
-    { "Track 42", "Before mission 11" }, { "Track 43", "Before mission 12" }, { "Track 44", "Before mission 13" },
-    { "Track 45", "Before mission 14" }, { "Track 46", "Before mission 15" }, { "Track 47", "Before mission 16" },
-    { "Track 48", "Ending" }, { "Track 29", "Credits" },
-    { NULL, NULL } };
+/* the titles' lists (tracks in ports/NAME/port.toml) and what goes by them */
+#include "gen/music_names.inc"
 #ifdef PND_OVERLAY
 #include "overlay/music_names_defs.inc"
 #endif
 static const struct { const char *id; const mname *names; int flags; } NAMES[] = {
-    { "quake", N_QUAKE, 0 },
-    { "q2", N_Q2, 0 },
-    { "reckoning", N_RECKONING, 0 },
-    { "groundzero", N_GROUNDZERO, 0 },
-    { "q3", N_Q3, 0 },
-    { "teamarena", N_TEAMARENA, 0 },
-    { "glexcess", N_GLEXCESS, MN_ORDER },
-    { "doom", N_DOOM, 0 },
-    { "doom2", N_DOOM2, 0 },
-    { "tnt", N_TNT, 0 },
-    { "plutonia", N_PLUTONIA, 0 },
-    { "heretic", N_HERETIC, 0 },
-    { "duke3d", N_DUKE3D, 0 },
-    { "th06", N_TH06, 0 },
-    { "th07", N_TH07, MN_ORDER },
-    { "cavestory", N_CAVESTORY, MN_ORDER },
-    { "openlara", N_OPENLARA, 0 },
-    { "darkforces", N_DARKFORCES, MN_ORDER },
-    { "tyrian", N_TYRIAN, 0 },
-    { "super-geometry-dust", N_SGD, MN_ORDER | MN_ONLY },
-    { "ikaruga", N_IKARUGA, 0 },
-    { "underdefeat", N_UNDERDEFEAT, 0 },
-    { "chaosfield", N_CHAOSFIELD, MN_ORDER },
-    { "borderdown", N_BORDERDOWN, MN_ORDER | MN_ONLY },
-    { "powerstone2", N_POWERSTONE2, MN_ORDER | MN_ONLY },
-    { "crazytaxi", N_CRAZYTAXI, 0 },
-    { "homeworld", N_HOMEWORLD, MN_ORDER },
+#include "gen/music_tables.inc"
 #ifdef PND_OVERLAY
 #include "overlay/music_names_rows.inc"
 #endif
@@ -1664,7 +1325,8 @@ int music_known(const char *id)
 }
 
 /* the tracks of one source: kind's scan of the place p (base: Hexen's second WAD, Touhou 7's archive) */
-static void scan_source(const char *kind, const char *p, const char *base, const char *id, int midi_ok, ilist *L)
+static void scan_source(const char *kind, unsigned rate, const char *p, const char *base, const char *id, int midi_ok,
+                        ilist *L)
 {
     int first = L->n;
     if (!strcmp(kind, "d"))
@@ -1695,12 +1357,14 @@ static void scan_source(const char *kind, const char *p, const char *base, const
         scan_afs(p, L);
     else if (!strcmp(kind, "gm"))
         scan_gm(p, L);
-    else if (!strcmp(kind, "ol"))
-        scan_outlaws(p, L);
     else if (!strcmp(kind, "th7") && base)
         scan_th7(p, base, L);
     else if (!strcmp(kind, "org"))
         scan_org(p, L);
+    else if (!strcmp(kind, "pck"))
+        scan_pck(p, L);
+    else if (!strcmp(kind, "pcm"))
+        scan_pcm(p, rate, L);
     /* Heretic's and Hexen's music as their engine plays it: its OPL player (0.20.0) */
     if ((!strcmp(kind, "wh") || !strcmp(kind, "wx")) && opl_exe[0])
         for (int i = first; i < L->n; i++)
@@ -1721,9 +1385,13 @@ int music_tracks(const char *dir, const char *id, int midi_ok, mtrack **out)
     snprintf(spec, sizeof spec, "%s", src);
     char *s1 = NULL;
     for (char *s = strtok_r(spec, ";", &s1); s; s = strtok_r(NULL, ";", &s1)) {
-        char kind[4] = "", place[200] = "";
-        if (sscanf(s, "%3s %199s", kind, place) != 2)
+        char kind[12] = "", place[200] = "";
+        if (sscanf(s, "%11s %199s", kind, place) != 2)
             continue;
+        char *colon = strchr(kind, ':');
+        unsigned rate = colon ? (unsigned)atoi(colon + 1) : 0;
+        if (colon)
+            *colon = 0;
         char base[200] = "", *plus = strchr(place, '+');
         if (plus) {
             snprintf(base, sizeof base, "%s", plus + 1);
@@ -1737,7 +1405,7 @@ int music_tracks(const char *dir, const char *id, int midi_ok, mtrack **out)
         int first = L.n;
         for (char *alt = strtok_r(place, "|", &s2); alt && L.n == first; alt = strtok_r(NULL, "|", &s2))
             if (ci_path(dir, alt, p, sizeof p))
-                scan_source(kind, p, base[0] ? bp : NULL, id, midi_ok, &L);
+                scan_source(kind, rate, p, base[0] ? bp : NULL, id, midi_ok, &L);
     }
     music_names(id, &L);
     if (!L.n) {
@@ -2513,8 +2181,8 @@ static SDL_RWops *gen_rw(void *ctx, void (*reset)(void *), void (*make)(void *, 
     return c;
 }
 
-/* plain sound in a file (Touhou 7's thbgm.dat), played as an ADX track is: the whole once, and one with a loop
- * to its end, its loop once more and GEN_FADE_S more of it fading out */
+/* plain sound in a file (Touhou 7's thbgm.dat, a .pcm file), played as an ADX track is: the whole once, and one
+ * with a loop to its end, its loop once more and GEN_FADE_S more of it fading out */
 #define GEN_FADE_S 8
 typedef struct {
     FILE *f;
@@ -2645,6 +2313,11 @@ static Mix_Music *open_track(const mtrack *t, void **mem, char *err, size_t en)
             uint8_t *mid = mus2mid(d, n, &n);
             free(d);
             d = mid;
+        }
+        if (d && n >= 4 && !memcmp(d, "RSRC", 4)) {     /* Godot 4's Ogg Vorbis: an Ogg file again (godotpck.h) */
+            uint8_t *ogg = gdp_ogg(d, n, &n);
+            free(d);
+            d = ogg;
         }
     } else {
         uint8_t lh[30];

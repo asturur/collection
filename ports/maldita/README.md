@@ -6,10 +6,10 @@ with the profile's driver. The core and the driver are in [`es2core`](../es2core
 
 ## Upstream
 
-- gmloader-next, <https://github.com/gmcnaught/gmloader-next>, commit `c1ea1c1`, GPL 2: the loader for
-  GameMaker's Android runner, with its MiSTer layer. Its own blitter is off here, so every GL call reaches Mesa.
-- `gmloader-gl-dir.patch`: `GMLOADER_GL_DIR` names the folder of Mesa's libraries. Without it gmloader looks for them
-  in its own folder, and each title would need a copy.
+- gmloader-next with GameMaker's Android runner, in [`gmloader`](../gmloader/), the folder the GameMaker games share:
+  its commit, its patches and where the runner comes from are described there. Since 0.2.0 the game runs on that
+  runner and not on the one of its own Android build: one program and one runner for Maldita Castilla and Cursed
+  Castilla.
 - The game: <https://www.locomalito.com>, under Creative Commons BY-NC-ND 4.0. Nothing of it is in this repository
   or the package.
 
@@ -19,22 +19,25 @@ Get the game downloads the game's MiSTer release, maldita.castilla-mister v0.4.2
 SHA-256 in `ports/config/install.c`), and takes only the game's own files out of it, as they are: `mygame.apk`,
 `game.droid` (the release's `saves/game.droid`), the licence and the author's readme. They go into the game's data
 folder (`/media/fat/games/pinedra/maldita` unless Pinedra Collection moved it), where the game also keeps its saves
-and options (the game's options include its own CRT effect).
+and options (the game's options include its own CRT effect). The game's data is `game.droid`; `mygame.apk` is not
+run any more, and Pinedra Collection takes the game's picture from it.
 
 ## Building
 
 ```sh
+bash ports/gmloader/build.sh work
 bash ports/maldita/build.sh work
 ```
 
-`build.sh` fetches gmloader-next at its commit with its submodules, applies the patch and builds it in its own docker
-image (`Dockerfile.gmloader-build`, `MISTER_BUILD=1 MISTER_NATIVE_VIDEO=1`). Out: `work/maldita-mister/`.
+The first builds the shared program (`work/gmloader-mister/`), the second lays out this game's start script:
+`work/maldita-mister/`.
 
 ## On the MiSTer
 
 `run.sh` writes `gmloader.json` into the data folder (the game and its saves there; a long path reaches the runner
 through `/tmp/s`, gmloader-next #45) and starts gmloader with `GMLOADER_PRESENT=egl`: its picture shown by
-`eglSwapBuffers` at the screen's refresh, its sound through ALSA (MiSTer's `/dev/MrAudio`).
+`eglSwapBuffers` at the screen's refresh, its sound through Pinedra's SDL (MiSTer's `/dev/MrAudio`), mixed at 44.1 kHz.
+The screen paces the game: the runner's own wait for the next step is off (`GMLOADER_FRAME_SLEEP=0`).
 
 The game's own picture is 320 x 240, drawn here at 640 x 480 for its CRT overlay, whose scanlines are too fine for 240
 lines: they turn into broad dark bands there. Resolution's 640 x 240 is for a CRT, which has scanlines of its own, so
@@ -55,5 +58,5 @@ Collection shows it.
 
 ## Licences
 
-gmloader-next's licence goes into the package as `LICENSE-gmloader-next.md`. The game is Locomalito's, under CC BY-NC-ND 4.0, whose text Get the
+gmloader-next's licence is in the shared folder. The game is Locomalito's, under CC BY-NC-ND 4.0, whose text Get the
 game installs with it.
