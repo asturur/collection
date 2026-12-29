@@ -49,6 +49,9 @@ differ. A distributor is not a publisher.
 | Homeworld (`homeworld`) | `publishers` | Sierra Studios | [wikipedia.org](https://en.wikipedia.org/wiki/Homeworld) |  |
 | MDK (`mdk`) | `publishers` | Playmates Interactive Entertainment | [wikipedia.org](https://en.wikipedia.org/wiki/MDK_(video_game)) | North America. For Europe the pages disagree: Shiny Entertainment or Interplay |
 | Pilotwings 64 (`pilotwings64`) | `publishers` | Nintendo | [wikipedia.org](https://en.wikipedia.org/wiki/Pilotwings_64) |  |
+| Rogue Squadron 3D (`rogue3d`) | `developers` | Factor 5, LucasArts | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_Rogue_Squadron) | The Windows version |
+| Rogue Squadron 3D (`rogue3d`) | `publishers` | LucasArts | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_Rogue_Squadron) | The Windows version |
+| Rogue Squadron 3D (`rogue3d`) | `year` | 1998 | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_Rogue_Squadron) | The Windows version |
 | Lumines (`lumines`) | `publishers` | Bandai, Ubisoft | [wikipedia.org](https://en.wikipedia.org/wiki/Lumines:_Puzzle_Fusion) | PSP: Japan, elsewhere |
 | Lumines II (`lumines2`) | `publishers` | Buena Vista Games, Namco Bandai Games | [wikipedia.org](https://en.wikipedia.org/wiki/Lumines_II) | North America and Europe, Japan |
 | Dark Forces (`darkforces`) | `publishers` | LucasArts | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_Dark_Forces) |  |
