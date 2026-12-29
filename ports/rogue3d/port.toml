@@ -31,6 +31,11 @@ Andrea Bogazzi. https://github.com/pinedra-collection/collection/tree/main/ports
 """
 size-mb = 32
 
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Star_Wars:_Rogue_Squadron"
+note = "The Windows version"
+
 [game.data]
 missing-msg = "GOG 2.0.0.3 installer or DATA.HDR and DATA.DAT"
 editions = [{ edition = "Campaign", file = "DATA.DAT" }]
