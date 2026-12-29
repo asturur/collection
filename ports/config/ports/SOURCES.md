@@ -52,6 +52,9 @@ differ. A distributor is not a publisher.
 | Lumines (`lumines`) | `publishers` | Bandai, Ubisoft | [wikipedia.org](https://en.wikipedia.org/wiki/Lumines:_Puzzle_Fusion) | PSP: Japan, elsewhere |
 | Lumines II (`lumines2`) | `publishers` | Buena Vista Games, Namco Bandai Games | [wikipedia.org](https://en.wikipedia.org/wiki/Lumines_II) | North America and Europe, Japan |
 | Dark Forces (`darkforces`) | `publishers` | LucasArts | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars:_Dark_Forces) |  |
+| Outlaws (`outlaws`) | `developers` | LucasArts | [wikipedia.org](https://en.wikipedia.org/wiki/Outlaws_(1997_video_game)) | The original, not the remaster |
+| Outlaws (`outlaws`) | `publishers` | LucasArts | [wikipedia.org](https://en.wikipedia.org/wiki/Outlaws_(1997_video_game)) | The original, not the remaster |
+| Outlaws (`outlaws`) | `year` | 1997 | [wikipedia.org](https://en.wikipedia.org/wiki/Outlaws_(1997_video_game)) | The original, not the remaster |
 | Crazy Taxi (`crazytaxi`) | `publishers` | Sega | [wikipedia.org](https://en.wikipedia.org/wiki/Crazy_Taxi_(video_game)) |  |
 | Zero Gunner 2 (`zerogunner2`) | `publishers` | Psikyo | [wikipedia.org](https://en.wikipedia.org/wiki/Zero_Gunner_2) | The arcade game |
 | KOF Neowave (`kofneowave`) | `publishers` | Sammy | [wikipedia.org](https://en.wikipedia.org/wiki/The_King_of_Fighters_Neowave) | The arcade game |
