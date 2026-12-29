@@ -1,5 +1,7 @@
 # Read only the choices offered by the Pilotwings page. No user text is run.
 pw64_settings() {
+    # The driver reads the override at context creation. Default to bilinear on every launch.
+    unset PND_THREE_POINT
     preset=normal
     size=auto
     PW64_ASPECT=4:3
@@ -15,6 +17,8 @@ pw64_settings() {
             case "$entry" in
                 pw_preset=enhanced|pw_preset=normal) preset=${entry#*=} ;;
                 pw_rate=60|pw_rate=30) PW64_RENDER_HZ=${entry#*=} ;;
+                pw_filter=three) export PND_THREE_POINT=1 ;;
+                pw_filter=bilinear) unset PND_THREE_POINT ;;
                 pw_aspect=4:3|pw_aspect=16:9) PW64_ASPECT=${entry#*=} ;;
                 pw_size=auto|pw_size=480) size=${entry#*=} ;;
                 pw_lod=125|pw_lod=100) PW64_LOD=${entry#*=} ;;

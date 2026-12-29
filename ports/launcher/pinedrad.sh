@@ -48,6 +48,7 @@
 # match.
 PND=/media/fat/pinedra
 FAT=/media/fat
+ETC=/etc
 # the menu folder: in the folder of MiSTer's menu that Pinedra Collection's Storage page chose
 # (settings/paths.cfg, menu=_Computer), at the menu's top without it or where that folder is gone
 menu_dir() {
@@ -71,6 +72,15 @@ menu_old() {
     rmdir "$old" 2> /dev/null || true
 }
 cores_dir() { if [ -n "${PND_CORES:-}" ]; then echo "$PND_CORES"; else menu_dir; fi; }
+# a title with its own button names (its folder's buttons.txt, Pinedra Collection 0.54.0) has an entry of the
+# arcade kind in the menu folder $1 in place of its shortcut: $2.mra, which names the buttons in main's dialog and
+# loads the core's copy in the folder cores beside it. Printed when the entry and that copy are there
+entry_mra() {
+    local m=$1/$2.mra r
+    [ -f "$m" ] || return 1
+    r=$(sed -n 's/.*<rbf>\(.*\)<\/rbf>.*/\1/p' "$m" | head -n 1)
+    [ -n "$r" ] && [ -f "$1/cores/$r.rbf" ] && echo "$m"
+}
 MENU=/media/fat/menu.rbf
 TABLE=$PND/cores.txt
 LOCK=/tmp/pinedrad.lock
@@ -504,6 +514,45 @@ last_game() {
     mkdir -p "$PND/settings" && echo "$1 $2" > "$PND/settings/last"
 }
 
+# The playing time, by which Pinedra Collection sorts its games (settings/played, "DIR SCRIPT SECONDS" a line): from a
+# game's core load to the next core's. Counted by the time since the boot, as the clock may jump (a MiSTer without one
+# gets the time from the network). Written at the game's end and every 5 minutes of it, for a MiSTer that is switched
+# off. A run of less than a minute does not count: a game only looked at, or one that failed
+play_of=                        # the game that runs ("DIR SCRIPT"), since when, and how much of it is written
+play_t=0
+play_put=0
+played_add() {                  # played_add "DIR SCRIPT" SECONDS
+    local d s n out= found= f=$PND/settings/played
+    if [ -f "$f" ]; then
+        while read -r d s n; do
+            [[ $n =~ ^[0-9]+$ ]] || continue
+            [ "$d $s" = "$1" ] && n=$((10#$n + $2)) found=1
+            out+="$d $s $n"$'\n'
+        done < "$f"
+    fi
+    [ -n "$found" ] || out+="$1 $2"$'\n'
+    mkdir -p "$PND/settings" && printf '%s' "$out" > "$f.new" && mv -f "$f.new" "$f"
+}
+played_tick() {                 # played_tick [LEAST]: writes what is not written yet, from LEAST seconds of it on
+    local u all
+    [ -n "$play_of" ] || return 0
+    read -r u _ < "${UPTIME:-/proc/uptime}"
+    all=$((${u%%.*} - play_t))
+    [ "$all" -ge 60 ] && [ $((all - play_put)) -ge "${1:-300}" ] || return 0
+    played_add "$play_of" $((all - play_put)) 2> /dev/null
+    play_put=$all
+}
+played_stop() { played_tick 1; play_of=; }
+played_go() {                   # played_go LINE: the core loaded, by its line in cores.txt ("" none of Pinedra's)
+    local d s u
+    IFS='|' read -r _ d s _ <<< "$1"
+    case "$d" in '' | - | config) played_stop; return 0 ;; esac
+    [ "$play_of" = "$d $s" ] && return 0        # (Main writes CORENAME more than once a load)
+    played_stop
+    read -r u _ < "${UPTIME:-/proc/uptime}"
+    play_of="$d $s" play_t=${u%%.*} play_put=0
+}
+
 # MiSTer's main program as it runs now. A section of MiSTer.ini that applies to a core can name
 # another one for it (main=FILE: Main restarts with that file); a player's card had such a section
 # for a core named as one of ours, and an older main program ran Quake alone (a report of "INI
@@ -551,6 +600,42 @@ failed_show() {                 # failed_show CORE: 0 Pinedra Collection starts 
     return 1
 }
 
+# The proxy the network's downloads go through, for what is started here (Pinedra Collection, with curl and
+# pinedra_engine.py below it, and the games): the daemon starts at boot, without a login's environment, so the
+# variables a player set never reached them. In this order: the daemon's own environment, /etc/environment,
+# /etc/profile and /etc/profile.d (lines "http_proxy=..." with or without export, only read, never run), then
+# http_proxy in downloader.ini, which Downloader and update_all use as well. http_proxy alone serves https too, as
+# there. Read at every start, so a change needs no restart of the MiSTer. The log names the host alone: the
+# address may hold a password.
+proxy_of() {                            # proxy_of NAME FILE...: the last value of NAME (either case) in the files
+    local n=$1; shift
+    cat "$@" 2> /dev/null | tr -d '\r' | sed 's/^[[:space:]]*[#;].*//' |
+        grep -oiE "(^|[[:space:];])$n[[:space:]]*=[[:space:]]*[^[:space:];]+" | sed "s/^[^=]*=[[:space:]]*//; s/[\"']//g" |
+        grep -v '[$`]' | grep . | tail -n 1
+}
+proxy_env() {
+    local h=${http_proxy:-${HTTP_PROXY:-}} s=${https_proxy:-${HTTPS_PROXY:-}} no=${no_proxy:-${NO_PROXY:-}} from=environment f shown
+    if [ -z "$h$s" ]; then
+        # (through cat: a grep may answer with an error for a file that is not there, whatever it found)
+        cat "$ETC/environment" "$ETC/profile" "$ETC"/profile.d/*.sh "$FAT/downloader.ini" 2> /dev/null |
+            grep -iE 'https?_proxy' > /dev/null || return 0
+        for f in "$ETC/environment" "$ETC/profile $ETC/profile.d/*.sh" "$FAT/downloader.ini"; do
+            # (unquoted: the second is a list)
+            h=$(proxy_of http_proxy $f) s=$(proxy_of https_proxy $f)
+            [ -n "$no" ] || no=$(proxy_of no_proxy $f)
+            from=${f%% *}
+            [ -z "$h$s" ] || break
+        done
+        [ -n "$h$s" ] || return 0
+    fi
+    [ -n "$s" ] || s=$h
+    no=${no:-localhost,127.0.0.1}
+    [ -z "$h" ] || export http_proxy="$h" HTTP_PROXY="$h"
+    export https_proxy="$s" HTTPS_PROXY="$s" no_proxy="$no" NO_PROXY="$no"
+    shown=${s##*@}; shown=${shown#*://}
+    log "downloads go through the proxy ${shown%%/*} ($from)"
+}
+
 run_game() {
     local core=$1 dir=$2 script=$3 prog p back=$MENU where="the menu"
     if [ "$dir" = - ]; then prog=$(user_prog "$script"); else prog=$PND/$dir/$script.sh; fi
@@ -577,13 +662,16 @@ run_game() {
            echo "pinedra: $core runs under the main program $m, not /media/fat/MiSTer (main= in MiSTer.ini)" >> /tmp/pinedra_launch.log ;;
         esac
         rm -f /tmp/pinedra_next
+        proxy_env
         [ "$dir" = - ] || last_game "$dir" "$script"
         note=/tmp/pinedra_gone.$BASHPID                 # the driver's note that the core went away
         rm -f "$note"
         # (not for a game on a core of its own: the shared core's clock, and its frame count, are not that core's)
         [ "$dir" != config ] && [ -z "$(own_core "$core")" ] && gpu_trial_due && gpu_trial "$core" &
+        update_wait
         pins_wait "$dir"
         log_at=$(stat -c %s /tmp/pinedra_launch.log 2> /dev/null || echo 0)      # (failed_keep: this start's lines)
+        [ "$dir" = - ] || [ "$dir" = config ] || osd_lines "$dir"
         PND_GONE_NOTE=$note "$prog" >> /tmp/pinedra_launch.log 2>&1 < /dev/null
         status=$?
         gone=; [ -f "$note" ] && gone=1; rm -f "$note"
@@ -622,7 +710,8 @@ run_game() {
             line=$(lookup "$d $s" game)
             name=${line%%|*}
             CORES=$(cores_dir)
-            rbf=$CORES/${name#p_}.mgl           # (a game's core p_NAME, its shortcut NAME.mgl)
+            # (a game's core p_NAME: its shortcut NAME.mgl, or its entry NAME.mra with the game's own button names)
+            rbf=$(entry_mra "$CORES" "${name#p_}") || rbf=$CORES/${name#p_}.mgl
             own=$(own_core_now "$name")
             if [ ! -f "$rbf" ] && [ -n "$line" ] && [ -f "$FAT/${own:-$SHARED}.rbf" ]; then
                 rbf=/tmp/pinedra_load.mgl       # no shortcut (its data on a drive not mounted yet)
@@ -810,6 +899,48 @@ game_scan() {
     [ -z "$sc$p240" ] || log "$1: its own analog video from Pinedra Collection:${sc:+ $sc kHz}${p240:+ 240p progressive}"
 }
 
+# A title's own lines in MiSTer's OSD (Pinedra Collection 0.55.0; a core of interface level 22, Pinedra GPU's
+# doc/CORE.md, section 6, "A program's own OSD lines"). A title's folder may hold osd.txt: options, actions
+# and pages of its own, which stand under Quit to Pinedra Collection (ports/README.md, "A title's own lines
+# in the OSD"). pinedra_osd.py beside this script (the Pinedra SDK's tool) writes the menu's text with them
+# into the core and prints the player's choices as PND_OSD_<NAME>=number, which the title's start script
+# gets in its environment, with PND_OSD_MAP and PND_OSD_PULSED, by which the driver's pnd_gl_osd_value and
+# pnd_gl_osd_pressed find the lines while the program runs. MiSTer keeps the choices under the title's
+# name when the player picks Save settings, and has them back in the core before this runs.
+# A core that takes no lines: every option at its first choice, as the tool prints them. A file with a
+# mistake, no tool or no python3: said in the log, and the title starts without the variables, as it does
+# on the core that is loaded under Pinedra Collection's name when its own shortcut is missing. Called in
+# the title's own shell, right before its start script. $1: the title's folder
+osd_lines() {
+    local f=$PND/$1/osd.txt rest=/tmp/pinedra_osd_rest out l n=0 shown=
+    [ -f "$f" ] || return 0
+    [ -f "$PND/pinedra_osd.py" ] && command -v python3 > /dev/null 2>&1 ||
+        { log "$1: osd.txt, but no pinedra_osd.py or no python3: no lines of its own in the OSD"; return 0; }
+    osd_rest > "$rest"
+    out=$(python3 "$PND/pinedra_osd.py" put "$f" --rest "$rest" 2>> /tmp/pinedra_launch.log < /dev/null) ||
+        { log "$1: no lines of its own in the OSD (osd.txt or the core: the launch log has the reason)"; return 0; }
+    while IFS= read -r l; do
+        # (a picked file is a path from / on, with whatever its name has)
+        [[ $l =~ ^PND_OSD_[A-Z0-9_]+=([A-Za-z0-9_:,]*|/.*)$ ]] || continue
+        export "$l"
+        case "$l" in PND_OSD_MAP=*) shown=1 ;; PND_OSD_PULSED=*) ;; *) n=$(( n + 1 )) ;; esac
+    done <<< "$out"
+    if [ -n "$shown" ]; then log "$1: its own lines in the OSD ($n options)"
+    else log "$1: this core shows no lines of a title: its $n options at their first choice"; fi
+}
+# What follows a title's lines in the menu's text, as the core's own text has it for Pinedra's titles: the
+# Video page with the two lines that say where its settings are, then the pad's button names and the
+# core's version (the control block's 0x58: patch, minor and major, 16 bits each). MiSTer's main program
+# draws none of the last three and finds a chosen line's item by counting every item that begins with a
+# letter, so they are the text's last. The same for every core of Pinedra's
+osd_rest() {
+    local lo=0 hi=0
+    lo=$(devmem 0x31000058 32 2> /dev/null) && hi=$(devmem 0x3100005C 32 2> /dev/null) || lo=0 hi=0
+    printf '%s\n' 'P1,Video;' 'P1-,Set in Pinedra Collection;' 'P1-,(Settings: Display);' '-;' \
+        'J,A,B,X,Y,L,R,Select,Start,L2,R2,L3,R3;' 'jn,A,B,X,Y,L,R,Select,Start;' \
+        "V,v$(( hi & 0xFFFF )).$(( lo >> 16 & 0xFFFF )).$(( lo & 0xFFFF ));"
+}
+
 # A core's interface level (Pinedra GPU's doc/CORE.md, section 6, "Levels"). A core of Pinedra's says two
 # things about itself at 0x10: its tag (the variant: "PNDR" the GL core, "PES2" the OpenGL ES 2
 # profile's, pinedra/es2core/Pinedra ES2) and its level, which each variant counts from 1 and which is its
@@ -864,12 +995,36 @@ quit_check() {
     mister_cmd "load_core $PND/config/Pinedra Collection.rbf"
 }
 
+# a game on a core of its own (own_core) whose shortcut still names the shared core: an update moved the game to
+# that core, and the shortcut is from before it (the shortcuts are brought up to date only after a program's
+# start, menu_sync). The right core is loaded once, by a shortcut made here. Status 0: loaded, that load starts
+# the game. Not again for the same name within 20 s: a load that didn't take leaves the game its error screen
+right_core_t=0 right_core_n=
+right_core() {
+    local name=$1 own now p
+    own=$(own_core_now "$name")
+    [ -n "$own" ] && [ -f "$FAT/$own.rbf" ] || return 1
+    case "$(cat /tmp/RBFNAME 2> /dev/null)" in "Pinedra Collection"* | "Pinedra Config" | Pinedra) ;; *) return 1 ;; esac
+    now=$(date +%s)
+    [ "$right_core_n" = "$name" ] && [ $((now - right_core_t)) -lt 20 ] && return 1
+    right_core_n=$name right_core_t=$now
+    # Pinedra Collection's Launch stays one over the second load (run_game)
+    p=$(cat /tmp/pinedra_from_collection 2> /dev/null)
+    [[ $p =~ ^[0-9]+$ ]] && [ $((now - p)) -lt 20 ] && echo "$now" > /tmp/pinedra_from_collection
+    printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname>%s</setname>\n</mistergamedescription>\n' \
+        "$own" "$name" > /tmp/pinedra_load.mgl
+    log "$name: its shortcut loaded the shared core, loading ${own##*/}"
+    mister_cmd "load_core /tmp/pinedra_load.mgl"
+    return 0
+}
+
 # a core load (or, with "start", the core loaded when the daemon starts)
 handle() {
     local name line p i
     quit_bit=
     name=$(corename)
-    line=$(lookup "$name") || { background_go; return 0; }
+    line=$(lookup "$name") || { played_stop; background_go; return 0; }
+    played_go "$line"
     if [[ $line == *"|-|"* ]]; then
         # a program of others: on Pinedra's core only, which this daemon writes to
         case "$(cat /tmp/RBFNAME 2> /dev/null)" in
@@ -905,6 +1060,9 @@ handle() {
         else
             log "$name: its own main program starts it (not from Pinedra Collection: the OSD's own settings)"
         fi
+        return 0
+    fi
+    if [[ $line != *"|-|"* ]] && { [ "$mode" != start ] || [ -z "$(programs)" ]; } && right_core "$name"; then
         return 0
     fi
     hello
@@ -956,7 +1114,8 @@ self_stamp() { stat -c '%Y %s' "$PND/pinedrad.sh" 2> /dev/null; }
 started_as=$(self_stamp)
 newer() { [ -n "$started_as" ] && [ "$(self_stamp)" != "$started_as" ] && [ -z "$(programs)" ]; }
 
-# executable: the scripts and the engines (the install's GAMES, release/install.sh); a development
+# executable: the scripts, Pinedra Collection's programs and the engines (cores.txt's lines "#program NAME", from
+# the titles' ports/NAME/port.toml); a development
 # setup's own engines in overlay/executables beside, names separated by blanks or lines. Only where
 # the card's file system keeps the bit: on exFAT and FAT (their numbers in stat's %t) the mount gives
 # it to every file, and the walk through the folder found nothing there at every start
@@ -964,9 +1123,8 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
 since() { awk -v a="$1" -v b="$(up)" 'BEGIN { printf "%.1f", b - a }'; }
 keeps_bit() { case "$(stat -f -c %t "$PND" 2> /dev/null)" in 2011bab0 | 4d44) return 1 ;; esac; return 0; }
 if keeps_bit; then
-    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader"
+    _pnd_x="pinedra-config innoextract lha 7zr cdrip $(sed -n 's/^#program //p' "$TABLE")"
     [ -f "$PND/overlay/executables" ] && _pnd_x="$_pnd_x $(cat "$PND/overlay/executables")"
-    _pnd_x="$_pnd_x opentie"
     _pnd_f=
     for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
     find "$PND" -maxdepth 4 -type f \( -name '*.sh' $_pnd_f \) ! -perm -u+x -exec chmod +x {} + 2> /dev/null
@@ -995,6 +1153,18 @@ pins_wait() {                   # pins_wait DIR, before DIR's game starts
     flock -n "$l" true 2> /dev/null && return 0
     log "$1: its programs are being unpacked, the start waits"
     flock -w 180 "$l" true 2> /dev/null || log "$1: still being unpacked after 180 s, started with what is there"
+}
+
+# Pinedra updated from inside Pinedra Collection (pinedra_engine.py update, which holds /tmp/pinedra_update.lock
+# from its first step to its last): while it puts the new files in place no program starts on a half of them.
+# The engine ends before that step when Pinedra Collection's core is taken away, so the wait is that step's
+# seconds. Up to 60 s, then the program starts with what is there
+update_wait() {                 # before a program starts (a test names another lock)
+    local l=${1:-/tmp/pinedra_update.lock}
+    [ -e "$l" ] && command -v flock > /dev/null 2>&1 || return 0
+    flock -n "$l" true 2> /dev/null && return 0
+    log "Pinedra is being updated, the start waits"
+    flock -w 60 "$l" true 2> /dev/null || log "still being updated after 60 s, started with what is there"
 }
 
 menu_sync() {
@@ -1083,7 +1253,7 @@ mode=load
 # daemon's); inotifywait ends with the daemon (--stop), not at its next event
 exec 3< <(exec inotifywait -m -q -e close_write -e moved_to --format '%f' /tmp 2> /dev/null 9>&-)
 watch_pid=$!
-trap 'background_go wait; kill $watch_pid $shot_pid 2> /dev/null; exit 0' TERM INT
+trap 'played_stop; background_go wait; kill $watch_pid $shot_pid 2> /dev/null; exit 0' TERM INT
 sync_go
 # a second without an event: the OSD's Quit to Pinedra Collection looked at (quit_check); the end of
 # inotifywait's output ends the loop, as before
@@ -1092,6 +1262,7 @@ while :; do
     r=$?
     if [ $r -gt 128 ]; then
         quit_check
+        played_tick
         continue
     fi
     [ $r -eq 0 ] || break
@@ -1099,6 +1270,7 @@ while :; do
     tag_off                     # (before the wait for the shortcuts: it counts the milliseconds since the write)
     sync_wait
     if newer; then
+        played_stop
         log "pinedrad.sh was updated: the new one takes over"
         kill $watch_pid $shot_pid 2> /dev/null
         exec "$PND/pinedrad.sh" --detached

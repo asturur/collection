@@ -234,6 +234,8 @@ static uint8_t *big_entry(FILE *f, const uint8_t *h, const char *name, size_t *n
     return r;
 }
 
+/* a title's own file format (ports/NAME/art_containers.inc), and how arc_entry knows it (art_container_dispatch.inc) */
+#include "gen/art_containers.inc"
 #ifdef PND_OVERLAY
 #include "overlay/art_containers.inc"
 #endif
@@ -290,6 +292,42 @@ static uint8_t *zip_entry(FILE *f, const char *name, size_t *n)
     return r;
 }
 
+/* Godot's .pck: "GDPC", the format, the engine's version (three numbers). Format 1 (Godot 3, Donut Dodo) then has 64
+ * bytes unused, format 2 (Godot 4, Cash Cow DX) the flags (1: the directory is encrypted), where the files start (8
+ * bytes) and the 64 unused. The count follows, then an entry each: its name's length, the name ("res://...", zeros after
+ * it), its place (in format 2 from the files' start) and its size (8 bytes each), an MD5 and in format 2 its flags (1:
+ * encrypted). NAME goes without the res:// */
+static uint8_t *pck_entry(FILE *f, const char *name, size_t *n)
+{
+    uint8_t h[100], e[36] = { 0 };
+    char nm[1024];
+    if (fseek(f, 0, SEEK_SET) || fread(h, 1, 88, f) != 88)
+        return NULL;
+    unsigned fmt = rd32(h + 4), cnt = rd32(h + 84);
+    uint64_t base = 0;
+    if (fmt == 2) {
+        if (fread(h + 88, 1, 12, f) != 12 || (rd32(h + 20) & 1))
+            return NULL;
+        base = rd32(h + 24) | (uint64_t)rd32(h + 28) << 32, cnt = rd32(h + 96);
+    } else if (fmt != 1)
+        return NULL;
+    for (size_t en = fmt == 2 ? 36 : 32; cnt; cnt--) {
+        unsigned nl;
+        if (fread(e, 1, 4, f) != 4 || (nl = rd32(e)) >= sizeof nm || fread(nm, 1, nl, f) != nl ||
+            fread(e, 1, en, f) != en)
+            return NULL;
+        nm[nl] = 0;
+        if (strncmp(nm, "res://", 6) || !name_eq(nm + 6, strlen(nm + 6), name))
+            continue;
+        uint64_t off = base + (rd32(e) | (uint64_t)rd32(e + 4) << 32), len = rd32(e + 8) | (uint64_t)rd32(e + 12) << 32;
+        if ((en == 36 && (rd32(e + 32) & 1)) || off > 0x7fffffff || len > (64u << 20))
+            return NULL;
+        *n = (size_t)len;
+        return read_at(f, (long)off, *n);
+    }
+    return NULL;
+}
+
 /* the entry NAME of the archive at PATH, whichever kind it is by its first bytes */
 static uint8_t *arc_entry(const char *path, const char *name, size_t *n)
 {
@@ -329,6 +367,9 @@ static uint8_t *arc_entry(const char *path, const char *name, size_t *n)
         r = grp_entry(f, h, name, n);
     else if (hn >= 15 && !memcmp(h, "RBF1.23", 7))
         r = big_entry(f, h, name, n);
+    else if (hn >= 4 && !memcmp(h, "GDPC", 4))
+        r = pck_entry(f, name, n);
+#include "gen/art_container_dispatch.inc"
 #ifdef PND_OVERLAY
 #include "overlay/art_container_dispatch.inc"
 #endif
@@ -1003,134 +1044,7 @@ typedef struct { const char *id; int special; layer l[3]; } recipe;
 
 #define WHOLE { 0, 0, 0, 0 }
 static const recipe RECIPES[] = {
-    /* the console's background: the game's mark (Quake's and the mission packs' own) */
-    { "quake", SP_NONE, { { "id1/pak0.pak", "gfx/conback.lmp", K_PIC, "id1/pak0.pak", "gfx/palette.lmp", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "armagon", SP_NONE, { { "hipnotic/pak0.pak", "gfx/conback.lmp", K_PIC, "id1/pak0.pak", "gfx/palette.lmp", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "dissolution", SP_NONE, { { "rogue/pak0.pak", "gfx/conback.lmp", K_PIC, "id1/pak0.pak", "gfx/palette.lmp", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "q2", SP_NONE, { { "baseq2/pak0.pak|q2demo/pak0.pak", "pics/conback.pcx", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
-    { "reckoning", SP_NONE, { { "xatrix/pak0.pak", "pics/conback.pcx", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
-    { "groundzero", SP_NONE, { { "rogue/pak0.pak", "pics/conback.pcx", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
-    /* Quake III: its mark, the name from the arena's banner under it */
-    { "q3", SP_NONE, { { "baseq3/pak0.pk3|demoq3/pak0.pk3", "textures/sfx/logo512.jpg", K_PIC, NULL, NULL, WHOLE,
-                { 0.1f, 0.0f, 0.9f, 0.78f }, FIT_CONTAIN },
-              { "baseq3/pak0.pk3|demoq3/pak0.pk3", "textures/base_wall/main_q3abanner.tga", K_PIC, NULL, NULL, WHOLE,
-                { 0.18f, 0.77f, 0.82f, 0.97f }, FIT_CONTAIN } } },
-    { "teamarena", SP_NONE, { { "missionpack/pak0.pk3", "ui/assets/backscreen.tga", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
-    /* the title screens */
-    { "doom", SP_NONE, { { "doom.wad|shareware/doom1.wad", "TITLEPIC", K_DOOMPIC, NULL, "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "doom2", SP_NONE, { { "doom2/doom2.wad", "TITLEPIC", K_DOOMPIC, NULL, "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH } } },
-    /* a recipe's second entry is tried when the first makes nothing (art_make). Doom 3: BFG Edition's
-     * doom2.wad has no TITLEPIC (a player's tile stayed empty: 14,691,821 bytes): its menu's
-     * picture instead, the logo (M_DOOM) twice its size over the background (DMENUPIC), as its menu has
-     * them. Its doom.wad keeps its TITLEPIC; the entry is there for one without */
-    { "doom2", SP_NONE, { { "doom2/doom2.wad", "DMENUPIC", K_DOOMPIC, NULL, "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH },
-                          { "doom2/doom2.wad", "M_DOOM", K_DOOMLOGO, NULL, "PLAYPAL", WHOLE,
-                            { 0.14f, 0.20f, 0.86f, 0.72f }, FIT_CONTAIN } } },
-    { "doom", SP_NONE, { { "doom.wad", "DMENUPIC", K_DOOMPIC, NULL, "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH },
-                         { "doom.wad", "M_DOOM", K_DOOMLOGO, NULL, "PLAYPAL", WHOLE,
-                           { 0.14f, 0.20f, 0.86f, 0.72f }, FIT_CONTAIN } } },
-    { "plutonia", SP_NONE, { { "plutonia/plutonia.wad", "TITLEPIC", K_DOOMPIC, NULL, "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "tnt", SP_NONE, { { "tnt/tnt.wad", "TITLEPIC", K_DOOMPIC, NULL, "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "hexen", SP_NONE, { { "hexen.wad", "TITLE", K_RAW320, NULL, "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "deathkings", SP_NONE, { { "deathkings/hexdd.wad", "TITLE", K_RAW320, "hexen.wad", "PLAYPAL", WHOLE, WHOLE, FIT_STRETCH } } },
-    { "heretic", SP_NONE, { { "heretic/heretic.wad|heretic/shareware/heretic1.wad", "TITLE", K_RAW320, NULL, "PLAYPAL", WHOLE, WHOLE,
-                     FIT_STRETCH } } },
-    { "duke3d", SP_DUKE, { { .arch = "DUKE3D.GRP|shareware/DUKE3D.GRP" } } },
-    { "openlara", SP_NONE, { { "", "DATA/TITLEH.PCX", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
-    /* Cave Story: the moonlit sky of its ending's balcony, the title's name over it (the left part of
-     * the title's sheet, its own black background on the sky's) */
-    { "cavestory", SP_NONE, { { "", "data/bkMoon.pbm", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH },
-              { "", "data/Title.pbm", K_PIC, NULL, NULL, { 0.0f, 0.0f, 0.43f, 0.69f }, { 0.12f, 0.06f, 0.88f, 0.40f },
-                FIT_CONTAIN } } },
-    /* The game files may be under data/ on a manual install. Keep the icon as a fallback. */
-    { "abuse", SP_FIRST, { { "", "art/title.spe|data/art/title.spe", K_ABUSE, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH },
-                           { "", "icon.bmp|data/icon.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
-    /* Tyrian: the painting of the player's ship in flight that the freeware's ship editor shows */
-    { "tyrian", SP_NONE, { { "", "tshp2.pcx", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
-    /* GLExcess (0.25.0): the demo's title, the blue face with its logo (data/logoxs.raw, 512 x 512) */
-    { "glexcess", SP_NONE, { { "", "data/logoxs.raw", K_GLXS, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Super Geometry Dust (Turbochop's port, 0.29.0): the game's own logo (sgd.png, see-through) over one
-     * of its preview pictures, a planet in play (screen2.png), darkened; both from its Pandora package */
-    { "super-geometry-dust", SP_NONE, { { "", "screen2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER | FIT_DIM },
-              { "", "sgd.png", K_PIC, NULL, NULL, { 0.03f, 0.30f, 0.97f, 0.68f }, { 0.06f, 0.22f, 0.94f, 0.78f },
-                FIT_CONTAIN } } },
-    /* Marvel vs. Capcom 2 (gibletto's port, 0.21.0): from its Dreamcast disc, the game's logo of
-     * its web pages over its wallpaper's tile (the texture's lower left quarter), repeated and
-     * darkened */
-    { "mvc2", SP_NONE, { { "disc", "DPTEX/WALLPAPER.PVR", K_PIC, NULL, NULL, { 0.0f, 0.5f, 0.5f, 1.0f }, WHOLE, FIT_TILE },
-              { "disc", "DPWWW/TITLE.GIF", K_PIC, NULL, NULL, WHOLE, { 0.08f, 0.15f, 0.92f, 0.85f }, FIT_CONTAIN } } },
-    /* Capcom vs. SNK 2 (gibletto's port): from its Dreamcast disc, the game's logo of its web pages
-     * over Shinkiro's art of its fighters from the same pages (its upper part: their faces),
-     * darkened */
-    { "cvs2", SP_NONE, { { "disc", "DPWWW/SHINKIRO1.GIF", K_PIC, NULL, NULL, { 0.0f, 0.0f, 1.0f, 0.82f }, WHOLE,
-                FIT_COVER | FIT_DIM },
-              { "disc", "DPWWW/LOGO.GIF", K_PIC, NULL, NULL, WHOLE, { 0.08f, 0.13f, 0.92f, 0.87f }, FIT_CONTAIN } } },
-    /* Ikaruga (hust's port): the arcade game's title screen, which its first start unpacks from the GD-ROM
-     * (data/romfs/MISC/TITLE01.PVR: 480 x 640 of a 512 x 1024 texture, the game's screen standing), a 4:3
-     * band of it around the logo and the ship */
-    { "ikaruga", SP_NONE, { { "", "data/romfs/MISC/TITLE01.PVR", K_PIC, NULL, NULL, { 0.0f, 0.1025f, 0.9375f, 0.4541f }, WHOLE,
-                FIT_COVER } } },
-    /* the title screens libretro-thumbnails has (0.35.0: art_thumb), for a game whose own files give no picture:
-     * ID@thumb, made from the file downloaded into the pictures' folder (config.c, art_thumb_get) as the
-     * others are. Marvel vs. Capcom 2's and Capcom vs. SNK 2's are the picture's size; Ikaruga's stands (480 x
-     * 640): the band of its own recipe's. Voodoo Lights' is this repository's own (its textures are .3df
-     * files, which the pictures do not read): its title screen on the Pinedra GPU, 800 x 600 */
-    { "mvc2@thumb", SP_NONE, { { "", "mvc2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    { "cvs2@thumb", SP_NONE, { { "", "cvs2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    { "ikaruga@thumb", SP_NONE, { { "", "ikaruga.png", K_PIC, NULL, NULL, { 0.0f, 0.164f, 1.0f, 0.727f }, WHOLE,
-                FIT_COVER } } },
-    /* Under Defeat (hust's port): its title screen stands too (480 x 640), a 4:3 band around its logo. Its own
-     * files give none (its title is in a .PVK, which the pictures do not read) */
-    { "underdefeat@thumb", SP_NONE, { { "", "underdefeat.png", K_PIC, NULL, NULL, { 0.0f, 0.06f, 1.0f, 0.6225f }, WHOLE,
-                FIT_COVER } } },
-    /* Crazy Taxi (Pinedra's ports for the SPEC VR2 core): the arcade game's title screen, whole. The arcade's ROM
-     * set gives none that is read here, and the Dreamcast's files are there only after the first start */
-    { "crazytaxi@thumb", SP_NONE, { { "", "crazytaxi.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Maldita Castilla: the title in the game's Android build, the 4:3 part around it */
-    { "maldita", SP_NONE, { { "mygame.apk", "assets/splash.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    { "pilotwings64@thumb", SP_NONE, { { "", "pilotwings64.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Animal Crossing (kimchiman52's port): the title screen from libretro-thumbnails */
-    { "animalcrossing@thumb", SP_NONE, { { "", "animalcrossing.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Touhou 6 and 7 (kimchiman52's ports): title.jpg, which the port's package installs beside the game */
-    { "th06", SP_NONE, { { "", "title.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    { "th07", SP_NONE, { { "", "title.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Giga Wing 2 (Tourniquet's port for the SPEC VR2 core): its title screen, whole. The ROM set gives none that is
-     * read here */
-    { "gigawing2@thumb", SP_NONE, { { "", "gigawing2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Zero Gunner 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
-    { "zerogunner2@thumb", SP_NONE, { { "", "zerogunner2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* KOF Neowave (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
-    { "kofneowave@thumb", SP_NONE, { { "", "kofneowave.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Chaos Field (hust's port for the SPEC VR2 core): its title screen, whole, as Crazy Taxi's */
-    { "chaosfield@thumb", SP_NONE, { { "", "chaosfield.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Virtua Tennis 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
-    { "virtuatennis2@thumb", SP_NONE, { { "", "virtuatennis2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Border Down (hust's port for the SPEC VR2 core): as Chaos Field */
-    { "borderdown@thumb", SP_NONE, { { "", "borderdown.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Power Stone 2 (kimchiman52's port for the SPEC VR2 core): the game's logo, from its web pages' title picture on
-     * the disc (DPWWW/GIF/TITLE.GIF, 250 x 175, its "HOME PAGE" line below cut off), in the disc's files prepare.sh
-     * takes out */
-    { "powerstone2", SP_NONE, { { "", "data/DPWWW/GIF/TITLE.GIF", K_PIC, NULL, NULL, { 0.0f, 0.0f, 1.0f, 0.77f }, WHOLE,
-                FIT_CONTAIN } } },
-    /* Homeworld: one of the game's own screenshots, the Mothership with a fighter wing (Homeworld.big's
-     * screenshots/r1mothership.jpg, 800 x 600, stored) */
-    { "homeworld", SP_NONE, { { "Homeworld.big", "screenshots/r1mothership.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE,
-                FIT_STRETCH } } },
-    /* the Homeworld Remastered Collection's classic game has no screenshots in its archive: the galaxy
-     * map of a mission's loading screen (640 x 480, the map in its right panel), the last mission's
-     * with the whole journey drawn in, or the one before where that one is packed */
-    { "homeworld", SP_NONE, { { "Homeworld.big", "singleplayer/mission16/loading.jpg|singleplayer/mission15/loading.jpg|"
-                "singleplayer/mission14/loading.jpg", K_PIC, NULL, NULL, { 0.36f, 0.275f, 0.935f, 0.685f }, WHOLE,
-                FIT_COVER } } },
-    { "voodoo-lights@thumb", SP_NONE, { { "", "voodoo-lights.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    { "darkforces", SP_NONE, { { "TEXTURES.GOB", "WAIT.BM", K_DF_WAIT, "DARK.GOB", "WAIT.PAL",
-                                 WHOLE, WHOLE, FIT_STRETCH } } },
-    { "mdk", SP_NONE, { { "", "MISC/MDKS_001.GIF", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* MDK's and Dark Forces' title screens from libretro-thumbnails, which go before the pictures above
-     * (art_thumb_first: those are a credits screen and the "loading mission" screen). MDK's is 320 x 240, whole;
-     * Dark Forces' 320 x 200, a 4:3 screen's as its own picture: stretched */
-    { "mdk@thumb", SP_NONE, { { "", "mdk.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    { "darkforces@thumb", SP_NONE, { { "", "darkforces.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
+#include "gen/art_recipes.inc"
 #ifdef PND_OVERLAY
 #include "overlay/art_recipes.inc"
 #endif
@@ -1149,43 +1063,15 @@ int art_known(const char *id) { return recipe_of(id) != NULL; }
 
 /* where libretro-thumbnails keeps a game's title screen (its own name for the arcade set Pinedra Collection
  * installs), NULL none: the games whose own files may give no picture (gibletto's ports with their arcade
- * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing), and MDK and Dark Forces
+ * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing, Cursed Castilla and Undertale,
+ * whose logo it is), and MDK and Dark Forces
  * (art_thumb_first). Voodoo Lights': this repository's ports/voodoo-lights/title.png, as no file of the game
- * gives one */
+ * gives one, and Sunstreak's ports/sunstreak/title.png, which its author made for it. Bar Hop's: PortMaster's picture
+ * of the game, at the commit its files come from (install.c) */
 const char *art_thumb(const char *id)
 {
     static const struct { const char *id, *url; } T[] = {
-        { "mvc2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                  "Marvel%20Vs.%20Capcom%202_%20New%20Age%20of%20Heroes%20%28Export%2C%20Korea%2C%20Rev%20A%29.png" },
-        { "cvs2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                  "Capcom%20Vs.%20SNK%202_%20Mark%20Of%20The%20Millennium%202001%20%28USA%29%20%28GDL-0008%29.png" },
-        { "ikaruga", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                     "Ikaruga%20%28GDL-0010%29.png" },
-        { "underdefeat", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                         "Under%20Defeat%20%28Japan%29%20%28GDL-0035%29.png" },
-        { "voodoo-lights", "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/voodoo-lights/"
-                           "title.png" },
-        { "crazytaxi", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                       "Crazy%20Taxi.png" },
-        { "pilotwings64", "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/"
-                          "Named_Titles/Pilotwings%2064%20%28USA%29.png" },
-        { "animalcrossing", "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/"
-                            "Named_Titles/Animal%20Crossing%20%28USA%29.png" },
-        { "gigawing2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                       "Giga%20Wing%202.png" },
-        { "zerogunner2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                         "Zero%20Gunner%202.png" },
-        { "kofneowave", "https://raw.githubusercontent.com/libretro-thumbnails/Atomiswave/master/Named_Titles/"
-                        "The%20King%20of%20Fighters%20Neowave.png" },
-        { "chaosfield", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                        "Chaos%20Field%20%28Japan%29%20%28GDL-0025%29.png" },
-        { "mdk", "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/MDK.png" },
-        { "darkforces", "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/"
-                        "Star%20Wars_%20Dark%20Forces.png" },
-        { "virtuatennis2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                           "Virtua%20Tennis%202%20_%20Power%20Smash%202%20%28Rev%20A%29%20%28GDS-0015A%29.png" },
-        { "borderdown", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
-                        "Border%20Down%20%28Rev%20A%29%20%28GDL-0023A%29.png" },
+#include "gen/art_thumbs.inc"
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
         if (!strcmp(T[i].id, id))

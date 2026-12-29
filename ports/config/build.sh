@@ -1,6 +1,6 @@
 #!/bin/bash
 # build.sh - Pinedra Collection (config.c, ui.c, scene.c, install.c, gamecfg.c, art.c, gdrom.c, storage.c, addons.c, music.c, clock.c,
-# bgcheck.c, fade.c) for the MiSTer, drawing with the
+# bgcheck.c, fade.c, padnames.c) for the MiSTer, drawing with the
 # Pinedra GPU through the ports' runtime. Builds in the pinedra-arm docker image, on the build
 # server, after the runtime in the same WORKDIR:
 #
@@ -110,6 +110,7 @@ cp /w/7zip-src/DOC/License.txt /w/7zip-$SEVENZIP/LICENSE-7-Zip.txt
 '
 fi
 
+"$REPO/tools/titles.py"                 # the titles' rows of the tables (gen/)
 mkdir -p "$W/config-build"
 CV=$(cat "$HERE/VERSION")              # Config's own version (SemVer), on its System page
 # the titles not released yet: overlay/ beside this script (the private repository's), unless
@@ -121,8 +122,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$W:/w" -v "$REPO:/repo:ro" -w /w pine
 arm-linux-gnueabihf-gcc -O2 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -Wall -Wextra -DCONFIG_VERSION=\\\"$CV\\\" $OV \
     -I/w/stb-$STB -I/repo/assets/branding -I/w/runtime/include -I/w/runtime/sdl2/include \
     -o /w/config-build/pinedra-config /repo/ports/config/config.c /repo/ports/config/ui.c /repo/ports/config/scene.c /repo/ports/config/season.c \
-    /repo/ports/config/install.c /repo/ports/config/tr1psx.c /repo/ports/config/gamecfg.c /repo/ports/config/art.c /repo/ports/config/gdrom.c /repo/ports/config/storage.c \
-    /repo/ports/config/addons.c /repo/ports/config/music.c /repo/ports/config/clock.c /repo/ports/config/bgcheck.c /repo/ports/config/fade.c -L/w/runtime/lib -lSDL2 -lGL -lm \
+    /repo/ports/config/install.c /repo/ports/config/tr1psx.c /repo/ports/config/gamecfg.c /repo/ports/config/gamelist.c /repo/ports/config/art.c /repo/ports/config/gdrom.c /repo/ports/config/storage.c \
+    /repo/ports/config/addons.c /repo/ports/config/music.c /repo/ports/config/clock.c /repo/ports/config/bgcheck.c /repo/ports/config/fade.c /repo/ports/config/padnames.c -L/w/runtime/lib -lSDL2 -lGL -lm \
     -lpthread -ldl
 arm-linux-gnueabihf-strip /w/config-build/pinedra-config
 # cdrip: a CD image's music as Ogg Vorbis (install.c), libvorbis and libogg linked in

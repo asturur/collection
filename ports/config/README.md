@@ -13,10 +13,11 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   On (`art_thumb`). For MDK and Dark Forces that title screen goes first (0.49.1, `art_thumb_first`):
   their own files give a credits screen and a loading screen, which show until the title screen is
   there, and on a MiSTer that cannot download it. A game that cannot start yet
-  shows its state (NO DATA, DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
+  shows its state (NO DATA, FREE for a game that is free as a whole, FREE DEMO for one with a free demo,
+  DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
   game files, Get the demo, Get the game), its settings, a description, its data, size and drive.
-- **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` in any
-  layout: a folder copied from a GOG or Steam installation, the game's folders alone, a CD's files, a
+- **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` or at the
+  top of a USB drive (copied from there, `usb_collect`), in any layout: a folder copied from a GOG or Steam installation, the game's folders alone, a CD's files, a
   GOG setup file (listed and unpacked with innoextract), a `.7z` archive (7-Zip's `7zr`), a CD image
   (its audio tracks encoded to Ogg Vorbis by `cdrip`). Rules per game find the files by name and place;
   they are moved (a rename on the same drive), never written over a file that is there.
@@ -57,6 +58,67 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the same popup, not with the game started.
 - **Engines with their games.** A game's engine is installed when its data is, from the offline
   package or update_all's database (`pinedra_engine.py`, `ports/launcher`).
+- **Pinedra's own update (0.53.0).** update_all updates Pinedra, and a player who does not run it never learns
+  that a release is out. At its start, unless Check for updates is Off, Pinedra Collection asks update_all's
+  database (`su_check_thread`, `pinedra_engine.py check`: the database, the release's `VERSIONS` and its
+  changelog, nothing written; five tries a minute apart where the network is not up yet). A release newer than
+  the installed one, by its name, gets a notice with the top of its changelog, **Update now** and **Later**
+  (`su_notice`): once for a release (`settings/update_seen`), after What's new and the clocks' questions, and
+  not in its first 0.7 s for a button that was meant for the page under it. From then on a mark stands at the
+  Settings tab (`su_badge`) and Settings has a category **Update**, the last one, with the same button
+  (`su_panel`). In both, the changelog's lines scroll where they do not all fit (Up and Down, a bar at the
+  right as What's new has it: `su_items_view`), which at 640x480 is nearly always. The update is
+  `pinedra_engine.py update` in a window of its own (`su_window`): the install
+  window's ring, the steps Check, Download, Install and Restart in a line, B cancels until the files are put in
+  place. The engine takes the files update_all would bring to this card (the drop-in's filter, a file the
+  player keeps left alone), compares them with the card's, downloads those that differ beside the old ones and
+  puts them in place only when all are there, `VERSIONS` last: an update cut short changed nothing or is taken
+  up by the next. Then Pinedra Collection leaves and has the daemon load its core again
+  (`/tmp/pinedra_next`: `mgl ROOT/config/Pinedra Collection.rbf`), which starts the new program on the new core
+  and driver, and a new daemon takes over at that load. What's new opens there as after any update. The engine
+  ends with nothing changed when Pinedra Collection's core is taken away, and the daemon waits for its last
+  step before it starts a program (`update_wait`). Files the new release no longer has stay until the next
+  update_all, which finds the others as its database has them, whatever its own record says, and downloads
+  none of them again (MiSTer's Downloader hashes a file whose recorded hash differs: "No changes"). It counts
+  them as installed, though, so it restarts the MiSTer once at its end when the release brought a new daemon,
+  whose entry carries the database's reboot mark. **An offline install** has no entry of update_all's for
+  Pinedra, which is where the database's address is read from. There the check asks Pinedra's public database
+  (the engine's `noentry`, `PUBLIC_DB`), and the notice and the category say that Update now also adds Pinedra
+  to update_all: the update is `pinedra_engine.py update --entry DIR ...` with the games whose files are there
+  (`filter_dirs`), and once its files are in place it writes the entry, `downloader_pinedra_gpu.ini` in the
+  card's top folder with the filter line. The card is one like any other from then on: the next releases come
+  from the entry's database, a game installed later too (the kept package is the old release's, `from_package`),
+  and update_all, where the player runs it, updates Pinedra as well. Nothing is written when the update fails
+  or is stopped, and Later leaves the card as it is. A MiSTer that is not online gets no answer and no notice.
+  Host test:
+  `tests/self_update.sh`. Pictures: the demo's tokens `update` (the notice, once the check has an answer) and
+  `updating1`, `updating2`, `updating3`, `updatingf` (the window at a step, and after a failure).
+- **A title's own button names (0.54.0).** MiSTer's button dialog names the buttons after the core, A, B, X
+  and Y for every game. A title with a file `buttons.txt` in its folder (`ports/README.md`, "The buttons'
+  names") gets an entry of the arcade kind in the menu folder, `Name.mra` in place of `Name.mgl`: MiSTer's
+  main program takes the dialog's names from such an entry (`padnames.c`: `pad_parse`, `pad_mra`). The
+  entry starts the game as the shortcut does, by its set name, and Launch loads it too. Main looks for the
+  entry's core in a folder `cores` beside the entry, so `cores_sync` keeps a copy of the core file the
+  entry names there (the shared core, the 125 MHz one, a title's own core) and takes away the copies no
+  entry needs. A new core file is copied at Collection's next start or the MiSTer's. Not for a port with
+  its own MiSTer main, and not while the menu folder is inside another of the menu's folders, where main
+  would look for the core in that other folder. Such an entry also makes main read `MiSTer.ini`'s section
+  `[arcade]` for the title. For a player who has that section, Collection works out the lines that give
+  each title back the settings it has without it, as main reads the file (`ini_block`: sections by the
+  core's own name and the set name, `+` lines, the last value counts). It asks once whether it may add them
+  at the end of `MiSTer.ini`, between two comment lines that mark them as its own. After a yes it keeps its
+  lines up to date by itself and takes them out when no title needs them. After "Not now" it does not ask
+  again, and Settings, General has a row, Arcade settings, that opens the question. The file as it was
+  before Collection's last change is kept as `settings/MiSTer.ini.before`. Only `MiSTer.ini` is handled,
+  not the alternative ini files, and the few settings that are lists in main cannot be taken back.
+- **A title's own lines in MiSTer's OSD (0.55.0).** A title with a file `osd.txt` in its folder
+  (`ports/README.md`, "A title's own lines in the OSD") gets options, actions and pages of its own in the
+  OSD, under Quit to Pinedra Collection. This is the daemon's work, not the program's: right before a
+  title's start script, `pinedrad.sh` (`osd_lines`) has `pinedra_osd.py`, the Pinedra SDK's tool beside
+  it, write the menu's text into the core and gives the start script the player's choices as
+  `PND_OSD_<NAME>`. The lines need a core of interface level 22 (Pinedra GPU's core 1.7.0). On an older
+  core, or with a mistake in the file, the title starts with every option at its first choice, and the
+  daemon's log says why. Host test: `tests/osd_lines.sh`.
 - **A game's new program, in the background (0.49.0).** A title whose program is its own repository's
   release (`pinedra/DIR/source.txt`'s `unpack` lines) gets a new pin's programs while Pinedra Collection runs,
   by itself, one game after the other (`bgu_next`, `pinedra_engine.py pinned DIR`). A line at the footer's right
@@ -102,8 +164,10 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   allows. The themes' scenes draw what they spread over the width closer to the middle (`scene.c`, `narrow`),
   so the four candles and the snow stay in sight. The CRT picture's two position rows change names there and
   their values say the way as seen (`pos_options`): the signal's left is the top of a screen turned clockwise.
-  Not turned: the games, the music player's visualizer, and the OSD, whose rotation word from MiSTer's main
-  program the cores do not take.
+  Not turned: the games and the music player's visualizer. The OSD is turned by the core, not by Collection:
+  MiSTer's main program hands `osd_rotate` over with the OSD's show command, and Pinedra GPU's core takes it
+  from 1.7.0 on (its `doc/FRAMEWORK_INTERFACE.md`, section 31). The Pinedra ES2 and Pinedra SPEC VR2 cores
+  as released do not take it yet.
 - **Background check** (`bgcheck.c`). A thread reads `/proc` every 2 seconds and keeps the last 30
   seconds: each other program's time on a processor core (its threads' `schedstat`, and the programs it
   started and waited for, `cutime` and `cstime`, so a shell loop's short programs count as its own) and
@@ -121,15 +185,23 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   (0.52.0: Border Down's `data/romfs`, an arcade disc's, which `gd_files` opens as `gd_open` opens a Dreamcast
   disc's by its `1ST_READ.BIN`; Power Stone 2's `data`, where the titles' table leaves the voices and sounds out),
   the Ogg Vorbis songs inside
-  GameMaker's `game.droid` (Maldita Castilla), Touhou 7's `thbgm.dat` with its loop points from
+   GameMaker's `game.droid` (Maldita Castilla, Bar Hop, and Cursed Castilla, whose pieces go by the titles of its
+   soundtrack: the data names them by the place alone), Touhou 7's `thbgm.dat` with its loop points from
   `th07.dat`, and Cave Story's Organya songs, which `organya.h` plays with the game's wave table and
   drums as its engine does. Ikaruga's, Under Defeat's, Tyrian's and Homeworld's pieces are played by a
   program of their ports. The Visualizer button opens projectM (`ports/projectm`).
+- **A Godot game's music** (0.56.0: Donut Dodo, Cash Cow DX). The game's `.pck` holds no `.ogg` file but what the
+  engine's import made of each, and `godotpck.h` reads both forms. Godot 3 keeps the file whole inside a resource:
+  the track is that range of the `.pck`. Godot 4 keeps only the Vorbis packets, page by page, with each page's
+  position: `gdp_ogg` puts them back into Ogg pages with their checksums when a track is opened, and the mixer
+  plays the result as any Ogg file. The titles' tables name the levels' music by the soundtracks' titles and leave
+  the jingles and sounds out. Donut Dodo's levels start with a few seconds of their own before the piece the game
+  repeats: the list has the piece (`tests/godottest.c`).
 - **One `naomi.zip` for every game that takes it** (0.52.0). The install moved the NAOMI's BIOS set into the first
   game installed with it, and the next one found none: Chaos Field or Border Down first, and Crazy Taxi's arcade
   version had nothing to install. A rule can now say that its file is shared (`RC` in `install.c`, `inst_file`'s
   `keep`): the file is copied and the install folder's stays. Crazy Taxi's, Chaos Field's and Border Down's
-  `naomi.zip` rules say so (`tests/crazytaxi_install.sh`).
+  `naomi.zip` rules say so (`ports/crazytaxi/install_test.sh`).
 - **Homeworld's music** (0.51.0). The game's `HW_Music.wxd` holds its music in a format of the engine's own, so
   its port's `homeworld-music` plays it (`ports/homeworld/homeworld-music.c`: the engine's decoder, built with the
   engine's sources, Homeworld 0.1.2), as Tyrian's `tyrian-music` plays Tyrian's: its list by `-l`, a piece as
@@ -160,8 +232,13 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   while the page shows), and saves a bug report (`bugreport.sh`).
 
 Controls: the arrows or the d-pad move, Enter or A chooses, Escape or B goes back, Page Up/Down, Q/E or
-the shoulder buttons change the page, P or Start plays the chosen game, F or Y switches the grid between
-all games and the installed ones.
+the shoulder buttons change the page, P or Start plays the chosen game, F or Y opens the grid's menu (Sort by,
+Category, System, Show), X makes the chosen game a favorite.
+
+The grid's list: the order and Show are kept in `settings/view.cfg`, Category and System in `/tmp/pinedra_view`, so they
+end when the MiSTer is switched off. System comes from `platform` in the titles' `port.toml` (`SYSTEMS` in
+`tools/titles.py`). The first-person shooters are a list in `config.c` (`fps_game`). The playing time is counted by the
+daemon (`ports/launcher/pinedrad.sh`, `played_go`), from a game's core load to the next one.
 
 ## Source files
 
@@ -175,23 +252,29 @@ all games and the installed ones.
 | `art.c`, `art.h` | The games' pictures from their own files: Quake's PAK, Doom's WAD, Build's GRP, Relic's BIG (stored entries), ZIP; PCX, LMP, Doom patches, Build ART tiles, JPEG, PNG, TGA, BMP (stb_image); kept as JPEG |
 | `gamecfg.c`, `gamecfg.h` | A game's window size in the game's own configuration file, as each engine writes it |
 | `music.c`, `music.h` | The music player: where each game keeps its music, MUS as MIDI, playing through SDL2_mixer (opened with `dlopen`) |
+| `godotpck.h` | The Ogg Vorbis pieces inside a Godot game's `.pck` for the music player: Godot 3's files, Godot 4's packets as an Ogg file again |
 | `addons.c`, `addons.h` | The add-ons of the Doom-engine games: which WADs, folders and DeHackEd patches in `addons/` fit which game, read from the WAD's directory |
 | `storage.c`, `storage.h` | The MiSTer's drives: the SD card, USB drives `/media/usb0` to `usb7`, the network share; names and free space |
 | `gdrom.c`, `gdrom.h` | A Dreamcast GD-ROM's files from a `.cue`, `.gdi` or `.iso` image or a copied disc, read-only (for gibletto's ports) |
 | `clock.c`, `clock.h` | The processor clock's test: two workers whose results must match the board's own clock's |
+| `gamelist.c`, `gamelist.h` | The grid's list: its orders, the favorites, the playing time read, when a game was added |
+| `padnames.c`, `padnames.h` | A title's own button names: its `buttons.txt`, the menu entry made from it, and the lines for `MiSTer.ini` that keep its section `[arcade]` from such a title |
 | `cdrip.c` | `cdrip [-j JOBS] CUE OUTDIR [QUALITY]`: a CD image's audio tracks as Ogg Vorbis files |
 | `res.h`, `hz.h` | The Resolution menu's places and which Frame rate options a TV is offered |
 | `ghrel.h` | GitHub's answer for a latest release: its tag, its notes, and of one file the SHA-256, size and address |
 | `build.sh`, `run.sh`, `VERSION` | The build, the start on the MiSTer, Collection's own version (SemVer) |
+| `ports/` | The schema and the guide for the titles' `port.toml` |
+| `gen/` | The tables' rows made by `tools/titles.py` (not in Git) |
 | `tests/` | The host tests |
 
 ## The per-title tables
 
 Each title has entries in tables across the sources: `config.c` (`GAMES`: id, name, folders, start
-script, engine, data files; the core names, descriptions and settings defaults), `install.c` (the
-install rules, the downloads, the CD music, the sizes), `art.c` (the picture recipes), `gamecfg.c`
-(the configuration file and its size lines) and `music.c` (where the music lies). `CONTRIBUTING.md`
-lists what a new title needs.
+script, engine, data files; the core names, descriptions and settings), `install.c` (the install rules, the
+downloads, the CD music, the sizes), `art.c` (the picture recipes), `gamecfg.c` (the configuration file and its size
+lines) and `music.c` (where the music lies). The rows are not in the sources: `tools/titles.py` makes them
+out of each title's `ports/NAME/port.toml` into `gen/`, which the tables include (`ports/README.md` here).
+`build.sh` and `tests/run.sh` run it; for a compiler by hand, run it first.
 
 Each table ends with a hook:
 
@@ -213,6 +296,7 @@ without changing the public tables. A public build never defines `PND_OVERLAY`.
 | `/media/fat/pinedra/settings/config.cfg` | Collection's own (its screen size) |
 | `/media/fat/pinedra/settings/paths.cfg` | `menu=` the menu folder's place, `games=` the default games folder, `data.DIR=` each game's data folder |
 | `/media/fat/pinedra/settings/last`, `news`, `view.cfg`, `input.cfg`, `art/` | The game that ran last, the changelog seen, the grid's view, the input hints, the pictures kept |
+| `/media/fat/pinedra/settings/played`, `favorites`, `added` | The playing time (`DIR SCRIPT SECONDS`, written by the daemon), the favorites (an id a line), the order the games were added in (`NUMBER ID`) |
 | `/media/fat/games/pinedra/<dir>/` | A game's data folder by default (a USB drive's or the share's `games/pinedra/<dir>` comes first) |
 | `/media/fat/pinedra/install/` | The install folder |
 | `/media/fat/pinedra/meta/pnd_titles.json`, `meta/tiles/ID.png` | The games ready to play and their pictures, for other programs (below) |
@@ -242,7 +326,7 @@ every game ready to play:
 | `id` | Pinedra's own short name of the game. It stays the same from release to release |
 | `name` | The name as Pinedra Collection shows it |
 | `setname` | The core's name while the game runs, as `/tmp/CORENAME` has it |
-| `shortcut` | The MGL file that starts the game, in the menu folder the player chose |
+| `shortcut` | The file that starts the game, in the menu folder the player chose: `Name.mgl`, or `Name.mra` for a title with its own button names. MiSTer's `load_core` takes either |
 | `description` | The text of the game's page |
 | `tile` | The game's picture as the Games page shows it, a PNG of 512 x 384, or `null` while Pinedra Collection has not made it yet |
 
@@ -303,8 +387,13 @@ The host tests build with a plain C compiler and include the source they test:
 
 | Test | Checks |
 |---|---|
-| `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it |
-| `hh_install.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
+| `padtest.c` | A title's `buttons.txt` and the menu entry made from it, the folder main takes the entry's core from, and the lines for `MiSTer.ini` on files laid out as players' are |
+| `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there |
+| `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it. The titles' `install_test.sh` use it |
+| `titles.sh` | What `tools/titles.py` makes out of the titles' files, the mistakes in them that it refuses, and the files against `port.schema.json` |
+| `../hexen/install_test.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
+| `usb_install.sh` | Game files at the top of a USB drive: they are copied and stay, the consoles' folders are not read, an archive there is unpacked on the card, one drive mounted twice counts once |
+| `proxy.sh` | The proxy the daemon finds for the downloads (`proxy_env`), and that no password reaches the log |
 | `gog_language.sh` | The languages of a GOG setup file that holds a file once per language: both of innoextract's calls name the language, the plan lists the languages and takes English, the one asked for, or the first there is (a stand-in innoextract) |
 | `addontest.c`, `addons_test.sh` | Which `addons/` entries each Doom-engine game is offered, and the arguments the Doom and Hexen ports' `run.sh` give their engines (`doom-gog-setup.list`; `ADDON_WADS=DIR` adds real add-ons) |
 | `artfmt.c` | The picture containers and formats on files made by the test |

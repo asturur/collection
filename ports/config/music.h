@@ -8,7 +8,8 @@
  * MIDI) and Duke Nukem 3D's .MID files in its GRP. MIDI plays through SDL2_mixer's Timidity with the
  * instruments in pinedra/timidity (installed with Doom, Hexen or Duke Nukem 3D). Single games' own
  * formats too: a Dreamcast disc's CRI ADX songs, alone or in an AFS archive, GameMaker's game.droid,
- * Touhou 7's thbgm.dat, Cave Story's Organya songs (organya.h).
+ * Touhou 7's thbgm.dat, Cave Story's Organya songs (organya.h), the Ogg Vorbis pieces inside a Godot game's
+ * .pck (godotpck.h).
  *
  * The list shows a track by its title where the piece has one (music.c's titles' tables). */
 #ifndef PND_MUSIC_H
@@ -36,9 +37,9 @@ typedef struct {
                                          * len its length, ulen its fade (ms). 2: Homeworld's, which its port's
                                          * homeworld-music plays the same way from the game's HW_Music.wxd (the
                                          * engine's own decoder) */
-    unsigned char pcm;                  /* sound without a header, 16-bit stereo at 44100 Hz (Touhou 7's
-                                         * thbgm.dat): off and len its bytes in the file, ulen those before its
-                                         * loop */
+    unsigned short pcm;                 /* sound without a header, 16-bit stereo at this rate (Touhou 7's
+                                         * thbgm.dat, a folder's .pcm files): off and len its bytes in the file,
+                                         * ulen those before its loop (all of them: none) */
     unsigned char org;                  /* Cave Story's song (path its .org), made by music.c's Organya player */
 } mtrack;
 

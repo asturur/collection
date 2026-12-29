@@ -8,7 +8,7 @@ Fixed and Classic Float are also available. F10 cycles the three during play.
 ## Installation
 
 Copy your installed PC game's four archives and the complete LFD directory into
-Collection's install folder. Select **Dark Forces** and install. The installer
+Collection's install folder or to the top of a USB drive. Select **Dark Forces** and install. The installer
 recognises mixed-case filenames and nested folders. It checks for DARK.GOB,
 SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB, LFD/AGENTMNU.LFD and LFD/MENU.LFD.
 Keep the other LFD files with them for briefings, menus and films.
@@ -29,6 +29,11 @@ Collection and the Graphics panel share seven resolutions, from 640 × 360 to
 scale, crosshair, MSAA, bilinear filtering, mipmaps and bloom. Bloom can cost
 frames at higher resolutions. Lighting, sky and transparency can differ between
 the GPU and software renderers.
+
+With Pinedra 3D selected, open **Graphics → Lasers**. **Normal** (the default)
+uses the original red and green blaster bolts. **Cool** gives them a white core,
+a coloured glow and a tapered tail. It works with bloom and dynamic lighting
+on or off. The game saves the selection on normal exit.
 
 The Graphics panel also offers dynamic lighting, sprite and weapon lighting,
 smooth distance lighting, texture-aware lighting and shadows. These options

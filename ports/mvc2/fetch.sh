@@ -1,4 +1,4 @@
-# fetch.sh - sourced by ports/mvc2/build.sh and ports/cvs2/build.sh, and by kimchiman52's ports/th06, th07 and
+# fetch.sh - sourced by ports/mvc2/build.sh, ports/cvs2/build.sh and ports/cvspro/build.sh, and by kimchiman52's ports/th06, th07 and
 # animalcrossing (W, NAME, REPO, V, SHA set; TAG, the release's tag, when it is not V itself): the
 # address and the SHA-256 pinned in build.sh checked against his release on GitHub (its API names each
 # file's SHA-256 and size: nothing is downloaded, so his downloads count only players' installs), then

@@ -4,7 +4,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
-PIN=3b63814d9a99d3ef2189f7af16239aff0eecf478
+PIN=fae9aa2a1920616479d0f52822556492e305f801
 test -f "$W/runtime/lib/libGL.so.1" || { echo "Run the top-level build.sh WORKDIR darkforces first"; exit 1; }
 
 # Use the same pinned ARMv7 cross compiler as MDK.
